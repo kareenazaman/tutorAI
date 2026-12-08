@@ -24,7 +24,9 @@ const ctx = vm.createContext({ window, document, matchMedia: window.matchMedia, 
 const T = window.TutorAI, m = T.mockData, db = T.api.dev.inspect();
 const quizzes = db.quizzes.filter(q => q.status === 'ready');
 const out = {
-  users: m.users, courses: m.courses, lectures: m.lectures, activity: m.activity, lectureTopics: m.lectureTopics,
+  users: m.users, courses: m.courses, lectures: m.lectures, lectureTopics: m.lectureTopics,
+  // the store's activity: the seed rows plus the generated month of study (quiz_submitted, lecture_viewed, chat_message…)
+  activity: db.activity.filter(a => m.users.some(u => u.id === a.userId)),
   lecturePages: Object.fromEntries(Object.entries(T.mockLectureContent).map(([k, v]) => [k, v.map(p => ({ heading: p.heading, body: p.text }))])),
   quizzes,
   attempts: db.attempts.filter(a => quizzes.some(q => q.id === a.quizId))

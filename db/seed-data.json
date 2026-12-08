@@ -13,7 +13,7 @@
    "avatarColor": "lavender",
    "bio": "",
    "createdAt": "2026-09-02T16:00:00Z",
-   "lastLoginAt": "2026-12-08T04:18:22.130Z",
+   "lastLoginAt": "2026-12-08T04:22:33.110Z",
    "status": "active"
   },
   {
@@ -29,7 +29,7 @@
    "avatarColor": "powder",
    "bio": "",
    "createdAt": "2026-10-05T18:00:00.000Z",
-   "lastLoginAt": "2026-12-08T21:18:22.130Z",
+   "lastLoginAt": "2026-12-08T21:22:33.110Z",
    "status": "active"
   },
   {
@@ -45,7 +45,7 @@
    "avatarColor": "sage",
    "bio": "",
    "createdAt": "2026-10-11T22:00:00.000Z",
-   "lastLoginAt": "2026-12-07T21:18:22.130Z",
+   "lastLoginAt": "2026-12-07T21:22:33.110Z",
    "status": "active"
   },
   {
@@ -109,7 +109,7 @@
    "avatarColor": "lavender",
    "bio": "",
    "createdAt": "2026-11-12T22:00:00.000Z",
-   "lastLoginAt": "2026-12-08T18:18:22.130Z",
+   "lastLoginAt": "2026-12-08T18:22:33.110Z",
    "status": "active"
   },
   {
@@ -173,7 +173,7 @@
    "avatarColor": "pink",
    "bio": "",
    "createdAt": "2026-12-05T18:00:00.000Z",
-   "lastLoginAt": "2026-12-07T17:18:22.130Z",
+   "lastLoginAt": "2026-12-07T17:22:33.110Z",
    "status": "active"
   },
   {
@@ -190,7 +190,7 @@
    "avatarColor": "peach",
    "bio": "",
    "createdAt": "2026-08-15T16:00:00Z",
-   "lastLoginAt": "2026-12-08T20:18:22.130Z",
+   "lastLoginAt": "2026-12-08T20:22:33.110Z",
    "status": "active"
   }
  ],
@@ -206,7 +206,7 @@
    "status": "active",
    "description": "Server-side web development with PHP and MySQL: HTTP, REST APIs, sessions, authentication and deployment.",
    "createdAt": "2026-09-04T17:00:00Z",
-   "lastAccessedAt": "2026-12-08T22:38:22.130Z"
+   "lastAccessedAt": "2026-12-08T22:42:33.110Z"
   },
   {
    "id": "crs_2002",
@@ -271,7 +271,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-10-06T19:00:00.000Z",
-   "lastAccessedAt": "2026-12-08T21:18:22.130Z"
+   "lastAccessedAt": "2026-12-08T21:22:33.110Z"
   },
   {
    "id": "crs_2007",
@@ -297,7 +297,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-10-12T23:00:00.000Z",
-   "lastAccessedAt": "2026-12-07T21:18:22.130Z"
+   "lastAccessedAt": "2026-12-07T21:22:33.110Z"
   },
   {
    "id": "crs_2009",
@@ -336,7 +336,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-11-13T23:00:00.000Z",
-   "lastAccessedAt": "2026-12-08T18:18:22.130Z"
+   "lastAccessedAt": "2026-12-08T18:22:33.110Z"
   },
   {
    "id": "crs_2012",
@@ -349,7 +349,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-12-05T18:00:00.000Z",
-   "lastAccessedAt": "2026-12-07T17:18:22.130Z"
+   "lastAccessedAt": "2026-12-07T17:22:33.110Z"
   }
  ],
  "lectures": [
@@ -447,7 +447,7 @@
    "fileSizeKb": 5320,
    "pageCount": 8,
    "status": "ready",
-   "uploadedAt": "2026-12-08T22:33:22.130Z"
+   "uploadedAt": "2026-12-08T22:37:33.110Z"
   },
   {
    "id": "lec_3009",
@@ -519,7 +519,7 @@
    "fileSizeKb": 2400,
    "pageCount": null,
    "status": "processing",
-   "uploadedAt": "2026-12-08T23:14:22.130Z"
+   "uploadedAt": "2026-12-08T23:18:33.110Z"
   },
   {
    "id": "lec_3015",
@@ -603,9 +603,22 @@
    "fileSizeKb": 2950,
    "pageCount": null,
    "status": "uploading",
-   "uploadedAt": "2026-12-08T23:16:22.130Z"
+   "uploadedAt": "2026-12-08T23:20:33.110Z"
   }
  ],
+ "lectureTopics": {
+  "lec_3001": "Web platform",
+  "lec_3002": "HTTP methods & status codes",
+  "lec_3003": "Sessions & authentication",
+  "lec_3004": "REST API design",
+  "lec_3005": "Relational algebra",
+  "lec_3006": "Normalization",
+  "lec_3007": "Linear regression",
+  "lec_3008": "Gradient descent",
+  "lec_3009": "Conditional probability",
+  "lec_3010": "Bayes’ theorem",
+  "lec_3011": "HTML semantics"
+ },
  "activity": [
   {
    "id": "act_7001",
@@ -613,7 +626,7 @@
    "type": "lecture_uploaded",
    "courseId": "crs_2003",
    "title": "Uploaded “Gradient descent”",
-   "createdAt": "2026-12-08T22:33:22.130Z"
+   "createdAt": "2026-12-08T22:37:33.110Z"
   },
   {
    "id": "act_7003",
@@ -637,7 +650,7 @@
    "type": "lecture_uploaded",
    "courseId": "crs_2006",
    "title": "Uploaded “Binary search trees”",
-   "createdAt": "2026-12-08T23:14:22.130Z"
+   "createdAt": "2026-12-08T23:18:33.110Z"
   },
   {
    "id": "act_7102",
@@ -645,7 +658,7 @@
    "type": "lecture_uploaded",
    "courseId": "crs_2012",
    "title": "Uploaded “The cell membrane”",
-   "createdAt": "2026-12-08T23:16:22.130Z"
+   "createdAt": "2026-12-08T23:20:33.110Z"
   },
   {
    "id": "act_7103",
@@ -653,7 +666,7 @@
    "type": "quiz_submitted",
    "courseId": "crs_2011",
    "title": "Submitted a quiz",
-   "createdAt": "2026-12-08T18:18:22.130Z"
+   "createdAt": "2026-12-08T18:22:33.110Z"
   },
   {
    "id": "act_7104",
@@ -661,7 +674,7 @@
    "type": "chat_message",
    "courseId": "crs_2011",
    "title": "Asked the AI Tutor",
-   "createdAt": "2026-12-08T17:58:22.130Z"
+   "createdAt": "2026-12-08T18:02:33.110Z"
   },
   {
    "id": "act_7105",
@@ -669,7 +682,7 @@
    "type": "lecture_viewed",
    "courseId": "crs_2008",
    "title": "Read “Simple linear regression”",
-   "createdAt": "2026-12-07T21:18:22.130Z"
+   "createdAt": "2026-12-07T21:22:33.110Z"
   },
   {
    "id": "act_7106",
@@ -718,21 +731,413 @@
    "courseId": null,
    "title": "Generated study notes",
    "createdAt": "2026-12-02T20:00:00.000Z"
+  },
+  {
+   "id": "act_7112",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2001",
+   "refId": "att_1",
+   "title": "Scored 92% on “Web platform basics”",
+   "createdAt": "2026-11-30T02:00:00.000Z"
+  },
+  {
+   "id": "act_7113",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2001",
+   "refId": "att_2",
+   "title": "Scored 80% on “HTTP & REST fundamentals”",
+   "createdAt": "2026-12-08T04:00:00.000Z"
+  },
+  {
+   "id": "act_7114",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2001",
+   "refId": "att_3",
+   "title": "Scored 58% on “Sessions & cookies”",
+   "createdAt": "2026-12-05T01:00:00.000Z"
+  },
+  {
+   "id": "act_7115",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2002",
+   "refId": "att_5",
+   "title": "Scored 73% on “Relational algebra”",
+   "createdAt": "2026-11-27T00:00:00.000Z"
+  },
+  {
+   "id": "act_7116",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2002",
+   "refId": "att_6",
+   "title": "Scored 50% on “Normal forms”",
+   "createdAt": "2026-12-03T00:00:00.000Z"
+  },
+  {
+   "id": "act_7117",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2002",
+   "refId": "att_7",
+   "title": "Scored 70% on “Normal forms”",
+   "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+   "id": "act_7118",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2001",
+   "refId": "att_8",
+   "title": "Scored 70% on “Midterm review: web & HTTP”",
+   "createdAt": "2026-11-25T03:00:00.000Z"
+  },
+  {
+   "id": "act_7119",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2003",
+   "refId": "att_9",
+   "title": "Scored 70% on “Linear regression basics”",
+   "createdAt": "2026-12-06T23:00:00.000Z"
+  },
+  {
+   "id": "act_7120",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2004",
+   "refId": "att_10",
+   "title": "Scored 88% on “Conditional probability”",
+   "createdAt": "2026-11-30T20:00:00.000Z"
+  },
+  {
+   "id": "act_7121",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2004",
+   "refId": "att_11",
+   "title": "Scored 94% on “Conditional probability II”",
+   "createdAt": "2026-12-03T20:00:00.000Z"
+  },
+  {
+   "id": "act_7122",
+   "userId": "usr_1001",
+   "type": "quiz_submitted",
+   "courseId": "crs_2005",
+   "refId": "att_12",
+   "title": "Scored 89% on “Semantic HTML”",
+   "createdAt": "2026-02-21T20:00:00.000Z"
+  },
+  {
+   "id": "act_7123",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2002",
+   "refId": "lec_3006",
+   "title": "Read “Normalization (1NF to BCNF)”",
+   "createdAt": "2026-12-07T17:15:00.000Z"
+  },
+  {
+   "id": "act_7124",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3002",
+   "title": "Read “HTTP & REST fundamentals”",
+   "createdAt": "2026-12-06T17:15:00.000Z"
+  },
+  {
+   "id": "act_7125",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2003",
+   "refId": "lec_3007",
+   "title": "Read “Linear regression”",
+   "createdAt": "2026-12-05T17:15:00.000Z"
+  },
+  {
+   "id": "act_7126",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2001",
+   "refId": null,
+   "title": "Asked the AI Tutor about REST APIs with PHP",
+   "createdAt": "2026-12-06T04:30:00.000Z"
+  },
+  {
+   "id": "act_7127",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3003",
+   "title": "Read “PHP sessions & authentication”",
+   "createdAt": "2026-12-04T17:15:00.000Z"
+  },
+  {
+   "id": "act_7128",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2003",
+   "refId": "lec_3008",
+   "title": "Read “Gradient descent”",
+   "createdAt": "2026-12-03T17:15:00.000Z"
+  },
+  {
+   "id": "act_7129",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2004",
+   "refId": "lec_3009",
+   "title": "Read “Conditional probability”",
+   "createdAt": "2026-12-01T17:15:00.000Z"
+  },
+  {
+   "id": "act_7130",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2002",
+   "refId": "lec_3005",
+   "title": "Read “The relational model”",
+   "createdAt": "2026-11-30T17:15:00.000Z"
+  },
+  {
+   "id": "act_7131",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3001",
+   "title": "Read “Introduction to the web platform”",
+   "createdAt": "2026-11-29T17:15:00.000Z"
+  },
+  {
+   "id": "act_7132",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2001",
+   "refId": null,
+   "title": "Asked the AI Tutor about Introduction to the web platform",
+   "createdAt": "2026-11-30T04:30:00.000Z"
+  },
+  {
+   "id": "act_7133",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2002",
+   "refId": "lec_3006",
+   "title": "Read “Normalization (1NF to BCNF)”",
+   "createdAt": "2026-11-28T17:15:00.000Z"
+  },
+  {
+   "id": "act_7134",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3002",
+   "title": "Read “HTTP & REST fundamentals”",
+   "createdAt": "2026-11-27T17:15:00.000Z"
+  },
+  {
+   "id": "act_7135",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2003",
+   "refId": "lec_3007",
+   "title": "Read “Linear regression”",
+   "createdAt": "2026-11-26T17:15:00.000Z"
+  },
+  {
+   "id": "act_7136",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2001",
+   "refId": null,
+   "title": "Asked the AI Tutor about REST APIs with PHP",
+   "createdAt": "2026-11-27T04:30:00.000Z"
+  },
+  {
+   "id": "act_7137",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2003",
+   "refId": "lec_3008",
+   "title": "Read “Gradient descent”",
+   "createdAt": "2026-11-24T17:15:00.000Z"
+  },
+  {
+   "id": "act_7138",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3004",
+   "title": "Read “REST APIs with PHP”",
+   "createdAt": "2026-11-23T17:15:00.000Z"
+  },
+  {
+   "id": "act_7139",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2003",
+   "refId": null,
+   "title": "Asked the AI Tutor about Linear regression",
+   "createdAt": "2026-11-24T04:30:00.000Z"
+  },
+  {
+   "id": "act_7140",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2004",
+   "refId": "lec_3009",
+   "title": "Read “Conditional probability”",
+   "createdAt": "2026-11-22T17:15:00.000Z"
+  },
+  {
+   "id": "act_7141",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2002",
+   "refId": "lec_3005",
+   "title": "Read “The relational model”",
+   "createdAt": "2026-11-21T17:15:00.000Z"
+  },
+  {
+   "id": "act_7142",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3001",
+   "title": "Read “Introduction to the web platform”",
+   "createdAt": "2026-11-20T17:15:00.000Z"
+  },
+  {
+   "id": "act_7143",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2001",
+   "refId": null,
+   "title": "Asked the AI Tutor about Introduction to the web platform",
+   "createdAt": "2026-11-21T04:30:00.000Z"
+  },
+  {
+   "id": "act_7144",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2002",
+   "refId": "lec_3006",
+   "title": "Read “Normalization (1NF to BCNF)”",
+   "createdAt": "2026-11-19T17:15:00.000Z"
+  },
+  {
+   "id": "act_7145",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2003",
+   "refId": "lec_3007",
+   "title": "Read “Linear regression”",
+   "createdAt": "2026-11-17T17:15:00.000Z"
+  },
+  {
+   "id": "act_7146",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2001",
+   "refId": null,
+   "title": "Asked the AI Tutor about REST APIs with PHP",
+   "createdAt": "2026-11-18T04:30:00.000Z"
+  },
+  {
+   "id": "act_7147",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3003",
+   "title": "Read “PHP sessions & authentication”",
+   "createdAt": "2026-11-16T17:15:00.000Z"
+  },
+  {
+   "id": "act_7148",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2003",
+   "refId": "lec_3008",
+   "title": "Read “Gradient descent”",
+   "createdAt": "2026-11-15T17:15:00.000Z"
+  },
+  {
+   "id": "act_7149",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3004",
+   "title": "Read “REST APIs with PHP”",
+   "createdAt": "2026-11-14T17:15:00.000Z"
+  },
+  {
+   "id": "act_7150",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2003",
+   "refId": null,
+   "title": "Asked the AI Tutor about Linear regression",
+   "createdAt": "2026-11-15T04:30:00.000Z"
+  },
+  {
+   "id": "act_7151",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2004",
+   "refId": "lec_3009",
+   "title": "Read “Conditional probability”",
+   "createdAt": "2026-11-13T17:15:00.000Z"
+  },
+  {
+   "id": "act_7152",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2002",
+   "refId": "lec_3005",
+   "title": "Read “The relational model”",
+   "createdAt": "2026-11-12T17:15:00.000Z"
+  },
+  {
+   "id": "act_7153",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2002",
+   "refId": "lec_3006",
+   "title": "Read “Normalization (1NF to BCNF)”",
+   "createdAt": "2026-11-10T17:15:00.000Z"
+  },
+  {
+   "id": "act_7154",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2001",
+   "refId": "lec_3002",
+   "title": "Read “HTTP & REST fundamentals”",
+   "createdAt": "2026-11-09T17:15:00.000Z"
+  },
+  {
+   "id": "act_7155",
+   "userId": "usr_1001",
+   "type": "lecture_viewed",
+   "courseId": "crs_2003",
+   "refId": "lec_3007",
+   "title": "Read “Linear regression”",
+   "createdAt": "2026-11-08T17:15:00.000Z"
+  },
+  {
+   "id": "act_7156",
+   "userId": "usr_1001",
+   "type": "chat_message",
+   "courseId": "crs_2001",
+   "refId": null,
+   "title": "Asked the AI Tutor about REST APIs with PHP",
+   "createdAt": "2026-11-09T04:30:00.000Z"
   }
  ],
- "lectureTopics": {
-  "lec_3001": "Web platform",
-  "lec_3002": "HTTP methods & status codes",
-  "lec_3003": "Sessions & authentication",
-  "lec_3004": "REST API design",
-  "lec_3005": "Relational algebra",
-  "lec_3006": "Normalization",
-  "lec_3007": "Linear regression",
-  "lec_3008": "Gradient descent",
-  "lec_3009": "Conditional probability",
-  "lec_3010": "Bayes’ theorem",
-  "lec_3011": "HTML semantics"
- },
  "lecturePages": {
   "lec_3001": [
    {
@@ -3738,7 +4143,7 @@
     "timeLimitMin": null
    },
    "status": "ready",
-   "createdAt": "2026-12-08T23:06:22.130Z",
+   "createdAt": "2026-12-08T23:10:33.110Z",
    "questions": [
     {
      "id": "q_90",
@@ -5617,7 +6022,7 @@
     "q_44"
    ],
    "shuffleOptions": false,
-   "startedAt": "2026-12-08T18:18:22.130Z",
+   "startedAt": "2026-12-08T18:22:33.110Z",
    "deadlineAt": null,
    "submittedAt": null,
    "score": null,

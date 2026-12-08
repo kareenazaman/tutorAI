@@ -22,7 +22,8 @@ if (PHP_SAPI !== 'cli') {
     header('Content-Type: text/plain; charset=utf-8');
 }
 
-require_once dirname(__DIR__) . '/api/db.php';
+require_once dirname(__DIR__) . '/api/quiz_lib.php';   // the PHP grader (also loads db.php)
+$gradeMismatches = [];
 date_default_timezone_set('UTC');
 
 const DEMO_PASSWORD = 'Practise2026!';
@@ -114,6 +115,31 @@ try {
         }
     }
 
+    // Attempts: answers as the mock store recorded them, GRADED HERE by the PHP grader
+    $attStmt = $pdo->prepare('INSERT INTO attempts (attempt_id, quiz_id, user_id, status, current_index, flagged, question_order, shuffle_options,
+        score, total, percent, started_at, submitted_at, results_viewed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $ansStmt = $pdo->prepare('INSERT INTO attempt_answers (attempt_id, question_id, selected_answer, is_correct, points_awarded, feedback) VALUES (?, ?, ?, ?, ?, ?)');
+    $mapQ = fn(string $mockId): string => 'q_' . $questionIds[$mockId];
+    foreach ($data['attempts'] ?? [] as $at) {
+        $aid = $num($at['id']);
+        $answers = [];
+        foreach ($at['answers'] as $mockQ => $v) if (isset($questionIds[$mockQ])) $answers[$mapQ($mockQ)] = $v;
+        $questions = quiz_questions($num($at['quizId']));
+        $g = $at['status'] === 'submitted' ? grade_attempt($questions, $answers) : null;
+        if ($g && $g['percent'] !== (int)$at['percent']) $gradeMismatches[] = "{$at['id']}: JS {$at['percent']}% vs PHP {$g['percent']}%";
+        $attStmt->execute([$aid, $num($at['quizId']), $num($at['userId']), $at['status'], $at['currentIndex'] ?? 0,
+            json_encode(array_map($mapQ, $at['flagged'] ?? [])), json_encode(array_map($mapQ, $at['order'])), !empty($at['shuffleOptions']) ? 1 : 0,
+            $g['score'] ?? null, count($questions), $g['percent'] ?? null, $dt($at['startedAt']), $dt($at['submittedAt'] ?? null), $dt($at['resultsViewedAt'] ?? null)]);
+        $graded = $g ? array_column($g['perQuestion'], null, 'questionId') : [];
+        foreach ($questions as $q) {
+            $v = $answers[$q['id']] ?? null;
+            $r = $graded[$q['id']] ?? null;
+            if (!$r && !is_answered($q, $v)) continue;
+            $ansStmt->execute([$aid, parse_id('q', $q['id']), is_answered($q, $v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : null,
+                $r ? ($r['correct'] ? 1 : 0) : null, $r['points'] ?? 0, isset($r['feedback']) ? json_encode($r['feedback'], JSON_UNESCAPED_UNICODE) : null]);
+        }
+    }
+
     $pdo->commit();
 } catch (Throwable $e) {
     $pdo->rollBack();
@@ -123,5 +149,7 @@ try {
 
 printf("Seeded %d users, %d courses, %d lectures, %d lecture pages, %d activity rows, %d quizzes (%d questions).\n",
     count($data['users']), count($data['courses']), count($data['lectures']), $pageTotal, $acts, count($data['quizzes'] ?? []), count($questionIds));
+printf("Seeded %d attempts — PHP grading matched the mock store's scores%s\n", count($data['attempts'] ?? []),
+    $gradeMismatches ? ' EXCEPT: ' . implode('; ', $gradeMismatches) : ' for every submitted attempt.');
 echo "Demo student: maya.chen@university.ca / " . DEMO_PASSWORD . "\n";
 echo "Admin:        owner@tutorai.app / " . DEMO_PASSWORD . "\n";
