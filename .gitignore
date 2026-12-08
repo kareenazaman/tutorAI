@@ -3,3 +3,8 @@ __pycache__/
 
 # Design PDF: kept locally, not in the repo
 *.pdf
+
+# Local secrets and uploaded PDFs
+.env
+uploads/*
+!uploads/.htaccess

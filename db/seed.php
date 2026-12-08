@@ -1,0 +1,104 @@
+<?php
+/**
+ * TutorAI — demo seed
+ *   php db/seed.php                         (XAMPP: /Applications/XAMPP/bin/php db/seed.php)
+ *   or open http://localhost/tutorai/db/seed.php  (only from this computer)
+ *
+ * Loads db/seed-data.json (exported from assets/js/data/mock-data.js and
+ * lecture-content.js) into MySQL with the SAME ids the frontend uses:
+ *   • demo student  maya.chen@university.ca  (usr_1001)
+ *   • admin         owner@tutorai.app — Kareena Zaman (usr_9001)
+ *   • the other sample students (so the admin console has data)
+ *   • their courses, lectures, lecture_pages and activity
+ * Every account's password is password_hash('Practise2026!').
+ * Safe to re-run: the seeded rows are deleted and inserted again.
+ */
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    if (!in_array($ip, ['127.0.0.1', '::1'], true)) { http_response_code(403); exit('Run the seed from this computer only.'); }
+    header('Content-Type: text/plain; charset=utf-8');
+}
+
+require_once dirname(__DIR__) . '/api/db.php';
+date_default_timezone_set('UTC');
+
+const DEMO_PASSWORD = 'Practise2026!';
+
+$data = json_decode(file_get_contents(__DIR__ . '/seed-data.json'), true, 512, JSON_THROW_ON_ERROR);
+$num = fn(string $id): int => (int)substr($id, strpos($id, '_') + 1);
+$dt = function (?string $iso): ?string {
+    if (!$iso) return null;
+    return (new DateTime($iso))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s.v');
+};
+
+$pdo = db();
+$pdo->beginTransaction();
+try {
+    // Remove earlier seeded rows (courses, lectures, pages, activity… cascade with the users)
+    $ids = array_map(fn($u) => $num($u['id']), $data['users']);
+    $emails = array_map(fn($u) => strtolower($u['email']), $data['users']);
+    $in = fn(array $a) => implode(',', array_fill(0, count($a), '?'));
+    q('DELETE FROM users WHERE user_id IN (' . $in($ids) . ') OR email IN (' . $in($emails) . ')', [...$ids, ...$emails]);
+
+    $hash = password_hash(DEMO_PASSWORD, PASSWORD_DEFAULT);
+    $userStmt = $pdo->prepare('INSERT INTO users (user_id, role, first_name, last_name, email, password_hash, institution, program,
+        year_of_study, bio, title, avatar_color, status, status_changed_at, created_at, last_login_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    foreach ($data['users'] as $u) {
+        $userStmt->execute([
+            $num($u['id']), $u['role'], $u['firstName'], $u['lastName'] ?? '', strtolower($u['email']), $hash,
+            $u['institution'] ?? '', $u['program'] ?? '', $u['yearOfStudy'] ?? null, $u['bio'] ?? '', $u['title'] ?? null,
+            $u['avatarColor'] ?? 'lavender', $u['status'] ?? 'active', $dt($u['statusChangedAt'] ?? null),
+            $dt($u['createdAt']), $dt($u['lastLoginAt'] ?? null),
+        ]);
+    }
+
+    $courseStmt = $pdo->prepare('INSERT INTO courses (course_id, user_id, code, title, instructor, term, color, description, status, created_at, last_accessed_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    foreach ($data['courses'] as $c) {
+        $courseStmt->execute([
+            $num($c['id']), $num($c['userId']), $c['code'], $c['title'], $c['instructor'] ?? '', $c['term'] ?? '',
+            $c['color'] ?? 'lavender', mb_substr($c['description'] ?? '', 0, 500), $c['status'] ?? 'active',
+            $dt($c['createdAt']), $dt($c['lastAccessedAt'] ?? null),
+        ]);
+    }
+
+    $lecStmt = $pdo->prepare('INSERT INTO lectures (lecture_id, course_id, title, lecture_number, topic, description, file_name,
+        file_size_kb, storage_path, page_count, status, failure_reason, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $pageStmt = $pdo->prepare('INSERT INTO lecture_pages (lecture_id, page_number, heading, body) VALUES (?, ?, ?, ?)');
+    $pageTotal = 0;
+    foreach ($data['lectures'] as $l) {
+        $pages = $data['lecturePages'][$l['id']] ?? [];
+        $topic = $data['lectureTopics'][$l['id']] ?? ($l['status'] === 'ready' ? $l['title'] : '');
+        $lecStmt->execute([
+            $num($l['id']), $num($l['courseId']), $l['title'], $l['lectureNumber'] ?? null, $topic, $l['description'] ?? '',
+            $l['fileName'], (int)$l['fileSizeKb'], 'seed/' . $l['fileName'],   // demo rows: no PDF on disk
+            $pages ? count($pages) : ($l['pageCount'] ?? null), $l['status'],
+            $l['status'] === 'failed' ? ($l['failureReason'] ?? 'The file could not be read.') : null, $dt($l['uploadedAt']),
+        ]);
+        foreach ($pages as $i => $p) {
+            $pageStmt->execute([$num($l['id']), $i + 1, mb_substr($p['heading'], 0, 200), $p['body']]);
+            $pageTotal++;
+        }
+    }
+
+    $actStmt = $pdo->prepare('INSERT INTO activity_log (activity_id, user_id, type, course_id, ref_id, title, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    $acts = 0;
+    foreach ($data['activity'] ?? [] as $a) {
+        $actStmt->execute([$num($a['id']), $num($a['userId']), $a['type'], $a['courseId'] ? $num($a['courseId']) : null, $a['refId'] ?? null, $a['title'], $dt($a['createdAt'])]);
+        $acts++;
+    }
+
+    $pdo->commit();
+} catch (Throwable $e) {
+    $pdo->rollBack();
+    echo 'Seed failed: ' . $e->getMessage() . PHP_EOL;
+    exit(1);
+}
+
+printf("Seeded %d users, %d courses, %d lectures, %d lecture pages, %d activity rows.\n",
+    count($data['users']), count($data['courses']), count($data['lectures']), $pageTotal, $acts);
+echo "Demo student: maya.chen@university.ca / " . DEMO_PASSWORD . "\n";
+echo "Admin:        owner@tutorai.app / " . DEMO_PASSWORD . "\n";

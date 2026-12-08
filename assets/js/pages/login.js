@@ -23,7 +23,8 @@ document.addEventListener('tutorai:ready', () => {
   // Demo only: bring back the sample student (e.g. after "Delete account")
   const resetBtn = document.querySelector('[data-action="reset-demo"]');
   if (resetBtn) {
-    if (!T.config.useMockData) resetBtn.closest('p').hidden = true;
+    // Accounts live in MySQL once auth is real (php db/seed.php restores them)
+    if (!T.config.useMockData || (T.config.realServices && T.config.realServices.auth)) resetBtn.closest('p').hidden = true;
     resetBtn.addEventListener('click', async () => {
       T.ui.setButtonLoading(resetBtn, true);
       try {

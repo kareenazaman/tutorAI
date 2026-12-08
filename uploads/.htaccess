@@ -1,0 +1,2 @@
+# Uploaded PDFs are never served directly
+Require all denied

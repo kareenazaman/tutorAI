@@ -224,8 +224,40 @@
     return fd;
   }
 
-  /** Route a request to mock or HTTP. */
-  function request(method, path, { body, base, mock, latency } = {}) {
+  /* ---- Real PHP services (switched per service in config.realServices) ---- */
+  const isReal = (service) => !!(cfg.realServices && cfg.realServices[service]);
+  /** Absolute URL of the api/ folder, wherever the project is served from. */
+  const phpBase = () => new URL(T.utils.url(cfg.apiBaseUrl), window.location.href).href.replace(/\/$/, '');
+  /** Call api/{file}.php?action=…&…query — the PHP envelope is unwrapped by fromHttp. */
+  function php(method, file, action, { query = {}, body } = {}) {
+    const qs = new URLSearchParams({ action });
+    Object.entries(query).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') qs.set(k, v); });
+    return fromHttp(method, `/${file}.php?${qs}`, { body, base: phpBase() });
+  }
+
+  /**
+   * Bridge: the real session user is copied into the mock store so the
+   * services that are still mock see the same signed-in account.
+   */
+  function adoptUser(user) {
+    if (!db) return user;
+    if (!user) {
+      if (db.session.userId) { db.session.userId = null; save(); }
+      return user;
+    }
+    const i = db.users.findIndex(u => u.id === user.id);
+    if (i >= 0) db.users[i] = { ...db.users[i], ...clone(user) };
+    else db.users.push(clone(user));
+    db.session.userId = user.id;
+    save();
+    return user;
+  }
+
+  /** Route a request to mock or HTTP. `real` = { service, file, action, query } for PHP-backed calls. */
+  function request(method, path, { body, base, mock, latency, real } = {}) {
+    if (real && isReal(real.service)) {
+      return php(method, real.file, real.action, { query: real.query, body });
+    }
     if (cfg.useMockData) {
       if (typeof mock !== 'function') {
         return Promise.reject(new ApiError(`No mock handler for ${method} ${path}`, 501));
@@ -1057,6 +1089,7 @@
        */
       login: ({ email, password, remember = false } = {}) => request('POST', '/auth/login', {
         body: { email, password, remember },
+        real: { service: 'auth', file: 'auth', action: 'login' },
         mock: () => {
           const user = userByEmail(email);
           if (!user || password !== fixtures.demoPassword) {
@@ -1069,7 +1102,7 @@
           db.session.userId = user.id;       // PHP: session_regenerate_id(); $_SESSION['user_id'] = …
           return user;
         }
-      }),
+      }).then(adoptUser),
 
       /**
        * POST /api/auth/register → api/auth/register.php
@@ -1078,6 +1111,7 @@
        */
       register: ({ firstName, lastName = '', email, password, acceptTerms } = {}) => request('POST', '/auth/register', {
         body: { firstName, lastName, email, password, acceptTerms },
+        real: { service: 'auth', file: 'auth', action: 'register' },
         mock: () => {
           if (!acceptTerms) return invalid('Please accept the terms to continue.', { acceptTerms: 'You must accept the terms to create an account.' });
           if (emailTaken(email)) {
@@ -1093,7 +1127,7 @@
           db.session.userId = user.id;       // signed in straight away, like register.php will do
           return user;
         }
-      }),
+      }).then(adoptUser),
 
       /**
        * POST /api/auth/forgot-password → api/auth/forgot-password.php
@@ -1102,6 +1136,7 @@
        */
       requestPasswordReset: ({ email } = {}) => request('POST', '/auth/forgot-password', {
         body: { email },
+        real: { service: 'auth', file: 'auth', action: 'forgot-password' },
         mock: () => ({ ok: true })
       }),
 
@@ -1112,13 +1147,17 @@
        */
       resetPassword: ({ token, password } = {}) => request('POST', '/auth/reset-password', {
         body: { token, password },
+        real: { service: 'auth', file: 'auth', action: 'reset-password' },
         mock: () => (token === fixtures.validResetToken
           ? { ok: true }
           : new ApiError('This reset link is invalid or has expired.', 410))
       }),
 
       /** POST /api/auth/logout → api/auth/logout.php (destroys the PHP session) */
-      logout: () => request('POST', '/auth/logout', { mock: () => { db.session.userId = null; return { ok: true }; } }),
+      logout: () => request('POST', '/auth/logout', {
+        real: { service: 'auth', file: 'auth', action: 'logout' },
+        mock: () => { db.session.userId = null; return { ok: true }; }
+      }).then((r) => { adoptUser(null); return r; }),
 
       /**
        * GET /api/auth/session → api/auth/session.php
@@ -1127,17 +1166,18 @@
        */
       session: () => request('GET', '/auth/session', {
         latency: 0,
+        real: { service: 'auth', file: 'auth', action: 'session' },
         mock: () => {
           const user = sessionUser();
           if (user && user.status !== 'active') { db.session.userId = null; save(); return { user: null }; }
           return { user };
         }
-      })
+      }).then((r) => { adoptUser(r && r.user); return r; })
     },
 
     users: {
       /** GET /api/users/me → api/users/me.php — 401 when signed out */
-      me: () => request('GET', '/users/me', { mock: () => sessionUser() }),
+      me: () => request('GET', '/users/me', { real: { service: 'users', file: 'users', action: 'me' }, mock: () => sessionUser() }).then(adoptUser),
 
       /**
        * PATCH /api/users/me → api/users/update-profile.php
@@ -1146,6 +1186,7 @@
        */
       updateProfile: (changes = {}) => request('PATCH', '/users/me', {
         body: changes,
+        real: { service: 'users', file: 'users', action: 'me' },
         mock: () => {
           const user = sessionUser();
           if (changes.email !== undefined && emailTaken(changes.email, user.id)) {
@@ -1156,7 +1197,7 @@
           });
           return user;
         }
-      }),
+      }).then(adoptUser),
 
       /**
        * POST /api/users/me/password → api/users/change-password.php
@@ -1166,6 +1207,7 @@
        */
       changePassword: ({ currentPassword, newPassword } = {}) => request('POST', '/users/me/password', {
         body: { currentPassword, newPassword },
+        real: { service: 'users', file: 'users', action: 'password' },
         mock: () => {
           if (currentPassword !== fixtures.demoPassword) {
             return invalid('Your current password is incorrect.', { currentPassword: 'Your current password is incorrect.' });
@@ -2213,6 +2255,7 @@
        * activity in the last 7 days.
        */
       summary: () => request('GET', '/admin/summary', {
+        real: { service: 'admin', file: 'admin', action: 'summary' },
         mock: () => {
           const denied = requireAdmin(); if (denied) return denied;
           const students = db.users.filter(u => u.role === 'student');
@@ -2243,6 +2286,7 @@
        * AI Tutor conversations) — never their content. Newest accounts first.
        */
       users: ({ q = '', status = '' } = {}) => request('GET', `/admin/users?${new URLSearchParams(Object.entries({ q, status }).filter(([, v]) => v))}`, {
+        real: { service: 'admin', file: 'admin', action: 'users', query: { q, status } },
         mock: () => {
           const denied = requireAdmin(); if (denied) return denied;
           const term = str(q).toLowerCase();
@@ -2263,6 +2307,7 @@
        */
       setUserStatus: (id, { status, reason } = {}) => request('PATCH', `/admin/users/${encodeURIComponent(id)}/status`, {
         body: { status, reason },
+        real: { service: 'admin', file: 'admin', action: 'user-status', query: { id } },
         mock: () => {
           const denied = requireAdmin(); if (denied) return denied;
           const user = db.users.find(u => u.id === id && u.role === 'student');
@@ -2291,6 +2336,7 @@
        * student — never the lecture text).
        */
       lectures: () => request('GET', '/admin/lectures', {
+        real: { service: 'admin', file: 'admin', action: 'lectures' },
         mock: () => {
           const denied = requireAdmin(); if (denied) return denied;
           const counts = Object.fromEntries(LECTURE_STATUSES.map(st => [st, db.lectures.filter(l => l.status === st).length]));
@@ -2313,6 +2359,7 @@
        * Tutor", "Submitted a quiz") — no message text, scores or answers.
        */
       activity: ({ limit = 12 } = {}) => request('GET', `/admin/activity?limit=${limit}`, {
+        real: { service: 'admin', file: 'admin', action: 'activity', query: { limit } },
         mock: () => {
           const denied = requireAdmin(); if (denied) return denied;
           return db.activity

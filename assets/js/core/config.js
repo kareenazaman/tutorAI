@@ -19,7 +19,7 @@ window.TutorAI = window.TutorAI || {};
 TutorAI.config = Object.freeze({
   appName: 'TutorAI',
   tagline: 'Learn. Practise. Improve.',
-  version: '1.0.3',
+  version: '1.1.0',
 
   /**
    * Data source switch.
@@ -38,8 +38,22 @@ TutorAI.config = Object.freeze({
   mockAiLatencyMs: 900,
   mockAiFailRate: 0,
 
-  /** PHP + MySQL REST endpoints (e.g. /api/courses → api/courses.php) */
-  apiBaseUrl: '/api',
+  /**
+   * Per-service backend switch (while useMockData is true).
+   *   true  → the service calls the real PHP + MySQL API (api/*.php)
+   *   false → the service stays on the mock store
+   * A real service's results are mirrored into the mock store so the
+   * services that are still mock (quizzes, AI…) keep seeing the same
+   * user, courses and lectures.
+   */
+  realServices: Object.freeze({
+    auth: true,       // api/auth.php   — sign in/out, register, password reset
+    users: true,      // api/users.php  — profile, change password
+    admin: true       // api/admin.php  — admin console (role checked in PHP)
+  }),
+
+  /** PHP + MySQL endpoints, relative to the project root (api/auth.php …) */
+  apiBaseUrl: 'api',
 
   /** Python FastAPI service for AI features (tutor chat, quiz generation) */
   aiBaseUrl: 'http://localhost:8000',

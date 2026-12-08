@@ -1,0 +1,1050 @@
+{
+ "users": [
+  {
+   "id": "usr_1001",
+   "role": "student",
+   "firstName": "Maya",
+   "lastName": "Chen",
+   "email": "maya.chen@university.ca",
+   "institution": "Thompson Rivers University",
+   "program": "BSc Computer Science",
+   "yearOfStudy": 3,
+   "avatarUrl": null,
+   "avatarColor": "lavender",
+   "bio": "",
+   "createdAt": "2026-09-02T16:00:00Z",
+   "lastLoginAt": "2026-12-08T03:59:04.154Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1002",
+   "role": "student",
+   "firstName": "Jordan",
+   "lastName": "Okoro",
+   "email": "jordan.okoro@student.example.edu",
+   "institution": "Thompson Rivers University",
+   "program": "BSc Computer Science",
+   "yearOfStudy": 2,
+   "avatarUrl": null,
+   "avatarColor": "powder",
+   "bio": "",
+   "createdAt": "2026-10-05T18:00:00.000Z",
+   "lastLoginAt": "2026-12-08T20:59:04.154Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1003",
+   "role": "student",
+   "firstName": "Aisha",
+   "lastName": "Rahman",
+   "email": "aisha.rahman@student.example.edu",
+   "institution": "Thompson Rivers University",
+   "program": "BSc Data Science",
+   "yearOfStudy": 3,
+   "avatarUrl": null,
+   "avatarColor": "sage",
+   "bio": "",
+   "createdAt": "2026-10-11T22:00:00.000Z",
+   "lastLoginAt": "2026-12-07T20:59:04.154Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1004",
+   "role": "student",
+   "firstName": "Lucas",
+   "lastName": "Moreau",
+   "email": "lucas.moreau@student.example.edu",
+   "institution": "Okanagan College",
+   "program": "Diploma in Web Development",
+   "yearOfStudy": 1,
+   "avatarUrl": null,
+   "avatarColor": "butter",
+   "bio": "",
+   "createdAt": "2026-10-28T16:00:00.000Z",
+   "lastLoginAt": "2026-12-06T04:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1005",
+   "role": "student",
+   "firstName": "Priya",
+   "lastName": "Nair",
+   "email": "priya.nair@student.example.edu",
+   "institution": "Thompson Rivers University",
+   "program": "BBA Information Systems",
+   "yearOfStudy": 4,
+   "avatarUrl": null,
+   "avatarColor": "pink",
+   "bio": "",
+   "createdAt": "2026-11-01T21:00:00.000Z",
+   "lastLoginAt": "2026-11-27T02:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1006",
+   "role": "student",
+   "firstName": "Ethan",
+   "lastName": "Walker",
+   "email": "ethan.walker@student.example.edu",
+   "institution": "Okanagan College",
+   "program": "BSc Computer Science",
+   "yearOfStudy": 2,
+   "avatarUrl": null,
+   "avatarColor": "peach",
+   "bio": "",
+   "createdAt": "2026-11-05T18:00:00.000Z",
+   "lastLoginAt": "2026-11-09T00:00:00.000Z",
+   "status": "deactivated"
+  },
+  {
+   "id": "usr_1007",
+   "role": "student",
+   "firstName": "Sofia",
+   "lastName": "Rossi",
+   "email": "sofia.rossi@student.example.edu",
+   "institution": "Thompson Rivers University",
+   "program": "BSc Mathematics",
+   "yearOfStudy": 3,
+   "avatarUrl": null,
+   "avatarColor": "lavender",
+   "bio": "",
+   "createdAt": "2026-11-12T22:00:00.000Z",
+   "lastLoginAt": "2026-12-08T17:59:04.154Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1008",
+   "role": "student",
+   "firstName": "Noah",
+   "lastName": "Kim",
+   "email": "noah.kim@student.example.edu",
+   "institution": "Thompson Rivers University",
+   "program": "BSc Computer Science",
+   "yearOfStudy": 1,
+   "avatarUrl": null,
+   "avatarColor": "powder",
+   "bio": "",
+   "createdAt": "2026-11-19T20:00:00.000Z",
+   "lastLoginAt": "2026-12-06T17:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1009",
+   "role": "student",
+   "firstName": "Fatima",
+   "lastName": "Haddad",
+   "email": "fatima.haddad@student.example.edu",
+   "institution": "Okanagan College",
+   "program": "Diploma in Business Analytics",
+   "yearOfStudy": 2,
+   "avatarUrl": null,
+   "avatarColor": "sage",
+   "bio": "",
+   "createdAt": "2026-11-27T00:00:00.000Z",
+   "lastLoginAt": "2026-11-30T03:00:00.000Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_1010",
+   "role": "student",
+   "firstName": "Liam",
+   "lastName": "O’Connor",
+   "email": "liam.oconnor@student.example.edu",
+   "institution": "Thompson Rivers University",
+   "program": "BEng Software Engineering",
+   "yearOfStudy": 4,
+   "avatarUrl": null,
+   "avatarColor": "butter",
+   "bio": "",
+   "createdAt": "2026-11-30T19:00:00.000Z",
+   "lastLoginAt": "2026-11-30T19:00:00.000Z",
+   "status": "deactivated"
+  },
+  {
+   "id": "usr_1011",
+   "role": "student",
+   "firstName": "Mei",
+   "lastName": "Tanaka",
+   "email": "mei.tanaka@student.example.edu",
+   "institution": "Thompson Rivers University",
+   "program": "BSc Biology",
+   "yearOfStudy": 2,
+   "avatarUrl": null,
+   "avatarColor": "pink",
+   "bio": "",
+   "createdAt": "2026-12-05T18:00:00.000Z",
+   "lastLoginAt": "2026-12-07T16:59:04.154Z",
+   "status": "active"
+  },
+  {
+   "id": "usr_9001",
+   "role": "admin",
+   "firstName": "Kareena",
+   "lastName": "Zaman",
+   "email": "owner@tutorai.app",
+   "institution": "",
+   "program": "",
+   "title": "Platform Owner",
+   "yearOfStudy": null,
+   "avatarUrl": null,
+   "avatarColor": "peach",
+   "bio": "",
+   "createdAt": "2026-08-15T16:00:00Z",
+   "lastLoginAt": "2026-12-08T19:59:04.154Z",
+   "status": "active"
+  }
+ ],
+ "courses": [
+  {
+   "id": "crs_2001",
+   "userId": "usr_1001",
+   "code": "COMP 3610",
+   "title": "Advanced Web Programming",
+   "instructor": "Dr. Priya Raman",
+   "term": "Fall 2026",
+   "color": "lavender",
+   "status": "active",
+   "description": "Server-side web development with PHP and MySQL: HTTP, REST APIs, sessions, authentication and deployment.",
+   "createdAt": "2026-09-04T17:00:00Z",
+   "lastAccessedAt": "2026-12-08T22:19:04.154Z"
+  },
+  {
+   "id": "crs_2002",
+   "userId": "usr_1001",
+   "code": "COMP 3410",
+   "title": "Database Systems",
+   "instructor": "Prof. Alan Moore",
+   "term": "Fall 2026",
+   "color": "powder",
+   "status": "active",
+   "description": "Relational modelling, SQL, normalization, transactions and indexing.",
+   "createdAt": "2026-09-04T17:05:00Z",
+   "lastAccessedAt": "2026-12-08T03:00:00.000Z"
+  },
+  {
+   "id": "crs_2003",
+   "userId": "usr_1001",
+   "code": "COMP 3520",
+   "title": "Machine Learning",
+   "instructor": "Dr. Sofia Lindqvist",
+   "term": "Fall 2026",
+   "color": "sage",
+   "status": "active",
+   "description": "Supervised learning, regression, optimisation with gradient descent and model evaluation.",
+   "createdAt": "2026-09-05T17:00:00Z",
+   "lastAccessedAt": "2026-12-07T00:00:00.000Z"
+  },
+  {
+   "id": "crs_2004",
+   "userId": "usr_1001",
+   "code": "STAT 2000",
+   "title": "Probability & Statistics",
+   "instructor": "Dr. Kenji Watanabe",
+   "term": "Fall 2026",
+   "color": "butter",
+   "status": "active",
+   "description": "Probability rules, random variables, distributions and an introduction to inference.",
+   "createdAt": "2026-09-06T17:00:00Z",
+   "lastAccessedAt": "2026-12-03T19:00:00.000Z"
+  },
+  {
+   "id": "crs_2005",
+   "userId": "usr_1001",
+   "code": "COMP 2680",
+   "title": "Web Site Design",
+   "instructor": "Ms. Hannah Brooks",
+   "term": "Winter 2026",
+   "color": "peach",
+   "status": "archived",
+   "description": "HTML, CSS and accessible, responsive layout.",
+   "createdAt": "2026-01-08T17:00:00Z",
+   "lastAccessedAt": "2026-06-01T17:00:00.000Z"
+  },
+  {
+   "id": "crs_2006",
+   "userId": "usr_1002",
+   "code": "COMP 2230",
+   "title": "Data Structures",
+   "instructor": "Dr. Alan Fox",
+   "term": "Fall 2026",
+   "color": "powder",
+   "status": "active",
+   "description": "",
+   "createdAt": "2026-10-06T19:00:00.000Z",
+   "lastAccessedAt": "2026-12-08T20:59:04.154Z"
+  },
+  {
+   "id": "crs_2007",
+   "userId": "usr_1002",
+   "code": "MATH 2120",
+   "title": "Discrete Mathematics",
+   "instructor": "Dr. Ruth Lee",
+   "term": "Fall 2026",
+   "color": "butter",
+   "status": "active",
+   "description": "",
+   "createdAt": "2026-10-09T19:00:00.000Z",
+   "lastAccessedAt": "2026-12-04T23:00:00.000Z"
+  },
+  {
+   "id": "crs_2008",
+   "userId": "usr_1003",
+   "code": "STAT 3050",
+   "title": "Regression Analysis",
+   "instructor": "Dr. Omar Siddiq",
+   "term": "Fall 2026",
+   "color": "sage",
+   "status": "active",
+   "description": "",
+   "createdAt": "2026-10-12T23:00:00.000Z",
+   "lastAccessedAt": "2026-12-07T20:59:04.154Z"
+  },
+  {
+   "id": "crs_2009",
+   "userId": "usr_1004",
+   "code": "WEB 1100",
+   "title": "Intro to Web Development",
+   "instructor": "Ms. Clara Dumont",
+   "term": "Fall 2026",
+   "color": "peach",
+   "status": "active",
+   "description": "",
+   "createdAt": "2026-10-29T17:00:00.000Z",
+   "lastAccessedAt": "2026-12-06T04:00:00.000Z"
+  },
+  {
+   "id": "crs_2010",
+   "userId": "usr_1005",
+   "code": "BUSN 3300",
+   "title": "Information Systems",
+   "instructor": "Dr. Ken Ito",
+   "term": "Fall 2026",
+   "color": "pink",
+   "status": "active",
+   "description": "",
+   "createdAt": "2026-11-02T22:00:00.000Z",
+   "lastAccessedAt": "2026-11-27T02:00:00.000Z"
+  },
+  {
+   "id": "crs_2011",
+   "userId": "usr_1007",
+   "code": "MATH 3400",
+   "title": "Linear Algebra II",
+   "instructor": "Dr. Ruth Lee",
+   "term": "Fall 2026",
+   "color": "lavender",
+   "status": "active",
+   "description": "",
+   "createdAt": "2026-11-13T23:00:00.000Z",
+   "lastAccessedAt": "2026-12-08T17:59:04.154Z"
+  },
+  {
+   "id": "crs_2012",
+   "userId": "usr_1011",
+   "code": "BIOL 2200",
+   "title": "Cell Biology",
+   "instructor": "Dr. Grace Obi",
+   "term": "Fall 2026",
+   "color": "sage",
+   "status": "active",
+   "description": "",
+   "createdAt": "2026-12-05T18:00:00.000Z",
+   "lastAccessedAt": "2026-12-07T16:59:04.154Z"
+  }
+ ],
+ "lectures": [
+  {
+   "id": "lec_3001",
+   "courseId": "crs_2001",
+   "title": "Introduction to the web platform",
+   "lectureNumber": 1,
+   "description": "Clients, servers, URLs and the request/response cycle.",
+   "fileName": "COMP3610-L01-web-platform.pdf",
+   "fileSizeKb": 1320,
+   "pageCount": 7,
+   "status": "ready",
+   "uploadedAt": "2026-09-29T17:00:00.000Z"
+  },
+  {
+   "id": "lec_3002",
+   "courseId": "crs_2001",
+   "title": "HTTP & REST fundamentals",
+   "lectureNumber": 2,
+   "description": "Methods, status codes, headers and resource design.",
+   "fileName": "COMP3610-L02-http-rest.pdf",
+   "fileSizeKb": 2210,
+   "pageCount": 8,
+   "status": "ready",
+   "uploadedAt": "2026-10-06T17:00:00.000Z"
+  },
+  {
+   "id": "lec_3003",
+   "courseId": "crs_2001",
+   "title": "PHP sessions & authentication",
+   "lectureNumber": 3,
+   "description": "",
+   "fileName": "COMP3610-L03-sessions.pdf",
+   "fileSizeKb": 1640,
+   "pageCount": 8,
+   "status": "ready",
+   "uploadedAt": "2026-10-14T17:00:00.000Z"
+  },
+  {
+   "id": "lec_3004",
+   "courseId": "crs_2001",
+   "title": "REST APIs with PHP",
+   "lectureNumber": 6,
+   "description": "Routing, JSON responses and error handling.",
+   "fileName": "COMP3610-L06-rest-apis.pdf",
+   "fileSizeKb": 1840,
+   "pageCount": 8,
+   "status": "ready",
+   "uploadedAt": "2026-12-07T18:00:00.000Z"
+  },
+  {
+   "id": "lec_3005",
+   "courseId": "crs_2002",
+   "title": "The relational model",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "COMP3410-L01-relational.pdf",
+   "fileSizeKb": 980,
+   "pageCount": 6,
+   "status": "ready",
+   "uploadedAt": "2026-10-01T16:00:00.000Z"
+  },
+  {
+   "id": "lec_3006",
+   "courseId": "crs_2002",
+   "title": "Normalization (1NF to BCNF)",
+   "lectureNumber": 4,
+   "description": "Functional dependencies and decomposition.",
+   "fileName": "COMP3410-L04-normalization.pdf",
+   "fileSizeKb": 1210,
+   "pageCount": 8,
+   "status": "ready",
+   "uploadedAt": "2026-11-26T17:00:00.000Z"
+  },
+  {
+   "id": "lec_3007",
+   "courseId": "crs_2003",
+   "title": "Linear regression",
+   "lectureNumber": 7,
+   "description": "",
+   "fileName": "COMP3520-L07-regression.pdf",
+   "fileSizeKb": 3020,
+   "pageCount": 7,
+   "status": "ready",
+   "uploadedAt": "2026-11-29T23:00:00.000Z"
+  },
+  {
+   "id": "lec_3008",
+   "courseId": "crs_2003",
+   "title": "Gradient descent",
+   "lectureNumber": 8,
+   "description": "Batch, stochastic and mini-batch gradient descent.",
+   "fileName": "COMP3520-L08-gradient.pdf",
+   "fileSizeKb": 5320,
+   "pageCount": 8,
+   "status": "ready",
+   "uploadedAt": "2026-12-08T22:14:04.154Z"
+  },
+  {
+   "id": "lec_3009",
+   "courseId": "crs_2004",
+   "title": "Conditional probability",
+   "lectureNumber": 3,
+   "description": "",
+   "fileName": "STAT2000-L03-conditional.pdf",
+   "fileSizeKb": 860,
+   "pageCount": 7,
+   "status": "ready",
+   "uploadedAt": "2026-11-23T21:00:00.000Z"
+  },
+  {
+   "id": "lec_3010",
+   "courseId": "crs_2004",
+   "title": "Bayes’ theorem",
+   "lectureNumber": 5,
+   "description": "",
+   "fileName": "STAT2000-L05-bayes.pdf",
+   "fileSizeKb": 14300,
+   "pageCount": 0,
+   "status": "failed",
+   "uploadedAt": "2026-12-04T21:00:00.000Z"
+  },
+  {
+   "id": "lec_3011",
+   "courseId": "crs_2005",
+   "title": "Semantic HTML",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "COMP2680-L01-html.pdf",
+   "fileSizeKb": 740,
+   "pageCount": 6,
+   "status": "ready",
+   "uploadedAt": "2026-02-11T18:00:00.000Z"
+  },
+  {
+   "id": "lec_3012",
+   "courseId": "crs_2006",
+   "title": "Linked lists",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "COMP2230-L01-linked-lists.pdf",
+   "fileSizeKb": 1180,
+   "pageCount": null,
+   "status": "ready",
+   "uploadedAt": "2026-10-19T17:00:00.000Z"
+  },
+  {
+   "id": "lec_3013",
+   "courseId": "crs_2006",
+   "title": "Stacks and queues",
+   "lectureNumber": 2,
+   "description": "",
+   "fileName": "COMP2230-L02-stacks.pdf",
+   "fileSizeKb": 960,
+   "pageCount": null,
+   "status": "ready",
+   "uploadedAt": "2026-10-26T17:00:00.000Z"
+  },
+  {
+   "id": "lec_3014",
+   "courseId": "crs_2006",
+   "title": "Binary search trees",
+   "lectureNumber": 3,
+   "description": "",
+   "fileName": "COMP2230-L03-bst.pdf",
+   "fileSizeKb": 2400,
+   "pageCount": null,
+   "status": "processing",
+   "uploadedAt": "2026-12-08T22:55:04.154Z"
+  },
+  {
+   "id": "lec_3015",
+   "courseId": "crs_2007",
+   "title": "Propositional logic",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "MATH2120-L01-logic.pdf",
+   "fileSizeKb": 700,
+   "pageCount": null,
+   "status": "ready",
+   "uploadedAt": "2026-10-14T16:00:00.000Z"
+  },
+  {
+   "id": "lec_3016",
+   "courseId": "crs_2008",
+   "title": "Simple linear regression",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "STAT3050-L01-slr.pdf",
+   "fileSizeKb": 1550,
+   "pageCount": null,
+   "status": "ready",
+   "uploadedAt": "2026-10-17T21:00:00.000Z"
+  },
+  {
+   "id": "lec_3017",
+   "courseId": "crs_2008",
+   "title": "Residual diagnostics",
+   "lectureNumber": 2,
+   "description": "",
+   "fileName": "STAT3050-L02-residuals.pdf",
+   "fileSizeKb": 19800,
+   "pageCount": 0,
+   "status": "failed",
+   "uploadedAt": "2026-12-07T00:00:00.000Z"
+  },
+  {
+   "id": "lec_3018",
+   "courseId": "crs_2009",
+   "title": "HTML basics",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "WEB1100-W01-html.pdf",
+   "fileSizeKb": 640,
+   "pageCount": null,
+   "status": "ready",
+   "uploadedAt": "2026-10-31T18:00:00.000Z"
+  },
+  {
+   "id": "lec_3019",
+   "courseId": "crs_2010",
+   "title": "Enterprise systems",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "BUSN3300-L01-erp.pdf",
+   "fileSizeKb": 1320,
+   "pageCount": null,
+   "status": "ready",
+   "uploadedAt": "2026-11-08T21:00:00.000Z"
+  },
+  {
+   "id": "lec_3020",
+   "courseId": "crs_2011",
+   "title": "Eigenvalues",
+   "lectureNumber": 4,
+   "description": "",
+   "fileName": "MATH3400-L04-eigen.pdf",
+   "fileSizeKb": 1890,
+   "pageCount": null,
+   "status": "ready",
+   "uploadedAt": "2026-12-02T23:00:00.000Z"
+  },
+  {
+   "id": "lec_3021",
+   "courseId": "crs_2012",
+   "title": "The cell membrane",
+   "lectureNumber": 1,
+   "description": "",
+   "fileName": "BIOL2200-L01-membrane.pdf",
+   "fileSizeKb": 2950,
+   "pageCount": null,
+   "status": "uploading",
+   "uploadedAt": "2026-12-08T22:57:04.154Z"
+  }
+ ],
+ "activity": [
+  {
+   "id": "act_7001",
+   "userId": "usr_1001",
+   "type": "lecture_uploaded",
+   "courseId": "crs_2003",
+   "title": "Uploaded “Gradient descent”",
+   "createdAt": "2026-12-08T22:14:04.154Z"
+  },
+  {
+   "id": "act_7003",
+   "userId": "usr_1001",
+   "type": "lecture_uploaded",
+   "courseId": "crs_2001",
+   "title": "Uploaded “REST APIs with PHP”",
+   "createdAt": "2026-12-07T18:00:00.000Z"
+  },
+  {
+   "id": "act_7007",
+   "userId": "usr_1001",
+   "type": "lecture_failed",
+   "courseId": "crs_2004",
+   "title": "Processing failed: “Bayes’ theorem” (file unreadable)",
+   "createdAt": "2026-12-04T21:00:00.000Z"
+  },
+  {
+   "id": "act_7101",
+   "userId": "usr_1002",
+   "type": "lecture_uploaded",
+   "courseId": "crs_2006",
+   "title": "Uploaded “Binary search trees”",
+   "createdAt": "2026-12-08T22:55:04.154Z"
+  },
+  {
+   "id": "act_7102",
+   "userId": "usr_1011",
+   "type": "lecture_uploaded",
+   "courseId": "crs_2012",
+   "title": "Uploaded “The cell membrane”",
+   "createdAt": "2026-12-08T22:57:04.154Z"
+  },
+  {
+   "id": "act_7103",
+   "userId": "usr_1007",
+   "type": "quiz_submitted",
+   "courseId": "crs_2011",
+   "title": "Submitted a quiz",
+   "createdAt": "2026-12-08T17:59:04.154Z"
+  },
+  {
+   "id": "act_7104",
+   "userId": "usr_1007",
+   "type": "chat_message",
+   "courseId": "crs_2011",
+   "title": "Asked the AI Tutor",
+   "createdAt": "2026-12-08T17:39:04.154Z"
+  },
+  {
+   "id": "act_7105",
+   "userId": "usr_1003",
+   "type": "lecture_viewed",
+   "courseId": "crs_2008",
+   "title": "Read “Simple linear regression”",
+   "createdAt": "2026-12-07T20:59:04.154Z"
+  },
+  {
+   "id": "act_7106",
+   "userId": "usr_1003",
+   "type": "lecture_failed",
+   "courseId": "crs_2008",
+   "title": "Processing failed: “Residual diagnostics” (file too large to process)",
+   "createdAt": "2026-12-07T00:00:00.000Z"
+  },
+  {
+   "id": "act_7107",
+   "userId": "usr_1008",
+   "type": "course_created",
+   "courseId": null,
+   "title": "Added a course",
+   "createdAt": "2026-12-06T17:00:00.000Z"
+  },
+  {
+   "id": "act_7108",
+   "userId": "usr_1004",
+   "type": "quiz_submitted",
+   "courseId": "crs_2009",
+   "title": "Submitted a quiz",
+   "createdAt": "2026-12-06T04:00:00.000Z"
+  },
+  {
+   "id": "act_7109",
+   "userId": "usr_1011",
+   "type": "course_created",
+   "courseId": "crs_2012",
+   "title": "Added “BIOL 2200”",
+   "createdAt": "2026-12-05T18:00:00.000Z"
+  },
+  {
+   "id": "act_7110",
+   "userId": "usr_1002",
+   "type": "chat_message",
+   "courseId": "crs_2006",
+   "title": "Asked the AI Tutor",
+   "createdAt": "2026-12-04T23:00:00.000Z"
+  },
+  {
+   "id": "act_7111",
+   "userId": "usr_1005",
+   "type": "notes_generated",
+   "courseId": null,
+   "title": "Generated study notes",
+   "createdAt": "2026-12-02T20:00:00.000Z"
+  }
+ ],
+ "lectureTopics": {
+  "lec_3001": "Web platform",
+  "lec_3002": "HTTP methods & status codes",
+  "lec_3003": "Sessions & authentication",
+  "lec_3004": "REST API design",
+  "lec_3005": "Relational algebra",
+  "lec_3006": "Normalization",
+  "lec_3007": "Linear regression",
+  "lec_3008": "Gradient descent",
+  "lec_3009": "Conditional probability",
+  "lec_3010": "Bayes’ theorem",
+  "lec_3011": "HTML semantics"
+ },
+ "lecturePages": {
+  "lec_3001": [
+   {
+    "heading": "Course overview",
+    "body": "This course is about building the server side of web applications. You will write PHP that talks to a MySQL database, expose data through REST APIs and secure it with sessions and authentication.\n\nBy the end you should be able to design, build and deploy a small but complete web application."
+   },
+   {
+    "heading": "Clients and servers",
+    "body": "The web is a **client–server** system. A *client* (usually a browser) sends a request; a *server* receives it, does some work and sends back a response.\n\nThe server never contacts the client first. Every interaction starts with a request, which is why the request/response cycle is the most important idea in this course."
+   },
+   {
+    "heading": "Anatomy of a URL",
+    "body": "A URL tells the client where a resource lives.\n\n- **Scheme** — `https`\n- **Host** — `tutorai.app`\n- **Port** — `443` (implied for HTTPS)\n- **Path** — `/courses/2001`\n- **Query string** — `?tab=lectures`\n\nThe path identifies the resource; the query string adds options such as filters or sorting."
+   },
+   {
+    "heading": "The request/response cycle",
+    "body": "1. The browser resolves the host name with DNS.\n2. It opens a TCP connection and negotiates TLS for HTTPS.\n3. It sends an HTTP request: a method, a path, headers and an optional body.\n4. The server runs code (PHP in this course) and builds a response.\n5. The browser renders the response body, often HTML, and fetches any linked CSS, JS and images."
+   },
+   {
+    "heading": "Static and dynamic pages",
+    "body": "A **static** page is a file sent exactly as it is stored. A **dynamic** page is generated per request, for example by PHP reading from a database.\n\nDynamic pages let each user see their own data, but every request costs server work, so caching and efficient queries matter."
+   },
+   {
+    "heading": "The LAMP stack",
+    "body": "We use the classic **LAMP** stack: Linux, Apache, MySQL and PHP. Apache receives the request, hands `.php` files to the PHP interpreter, and PHP connects to MySQL with PDO.\n\n~~~php\n<?php\n$pdo = new PDO('mysql:host=localhost;dbname=tutorai', $user, $pass);\necho 'Connected';\n~~~"
+   },
+   {
+    "heading": "Developer tools",
+    "body": "The browser's developer tools are your best debugging friend. The **Network** tab shows every request with its method, status code, headers and timing. The **Console** shows JavaScript errors.\n\nCheck the Network tab first whenever a page \"does nothing\": the request may be failing with a 404 or 500."
+   }
+  ],
+  "lec_3002": [
+   {
+    "heading": "What HTTP is",
+    "body": "HTTP (Hypertext Transfer Protocol) is a text-based, **stateless** protocol. Stateless means each request is independent: the server does not remember the previous request unless we add something such as a cookie or session."
+   },
+   {
+    "heading": "HTTP methods",
+    "body": "The method says what the client wants to do with a resource.\n\n- **GET** — read a resource. Safe and idempotent.\n- **POST** — create a resource or trigger an action. Not idempotent.\n- **PUT** — replace a resource. Idempotent.\n- **PATCH** — change part of a resource.\n- **DELETE** — remove a resource. Idempotent.\n\n*Idempotent* means sending the same request twice has the same effect as sending it once."
+   },
+   {
+    "heading": "Status codes",
+    "body": "Status codes are grouped by their first digit.\n\n- **2xx success** — 200 OK, 201 Created, 204 No Content\n- **3xx redirection** — 301 Moved Permanently, 304 Not Modified\n- **4xx client error** — 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable Entity\n- **5xx server error** — 500 Internal Server Error, 503 Service Unavailable\n\nUse 401 when the user is not signed in and 403 when they are signed in but not allowed."
+   },
+   {
+    "heading": "Headers",
+    "body": "Headers carry metadata about a request or response. Common ones:\n\n- `Content-Type: application/json` — the format of the body\n- `Accept` — formats the client can handle\n- `Authorization` — credentials such as a bearer token\n- `Cache-Control` — how long a response may be cached\n- `Set-Cookie` / `Cookie` — how sessions travel between browser and server"
+   },
+   {
+    "heading": "What makes an API RESTful",
+    "body": "REST (Representational State Transfer) is a style for designing APIs around **resources**. Each resource has a URL, and the HTTP method expresses the action.\n\nKey constraints: client–server separation, statelessness, cacheable responses, and a uniform interface where URLs name *things*, not actions."
+   },
+   {
+    "heading": "Designing resource URLs",
+    "body": "Use plural nouns and nesting for ownership:\n\n~~~text\nGET    /api/courses              list courses\nPOST   /api/courses              create a course\nGET    /api/courses/2001         one course\nPATCH  /api/courses/2001         update part of it\nDELETE /api/courses/2001         delete it\nGET    /api/courses/2001/lectures lectures in a course\n~~~\n\nAvoid verbs in paths such as `/getCourses` — the method already says \"get\"."
+   },
+   {
+    "heading": "JSON payloads",
+    "body": "Most modern APIs exchange **JSON**. Keep responses predictable with an envelope:\n\n~~~json\n{ \"success\": true, \"data\": { \"id\": \"crs_2001\", \"code\": \"COMP 3610\" } }\n~~~\n\nOn errors, return a useful message and, for validation problems, the field that failed with status 422."
+   },
+   {
+    "heading": "Idempotency in practice",
+    "body": "Idempotency matters when networks fail. If a PUT times out, the client can safely retry it. Retrying a POST might create a duplicate, so APIs often accept an **idempotency key** header so the server can detect a repeated create."
+   }
+  ],
+  "lec_3003": [
+   {
+    "heading": "Why sessions exist",
+    "body": "Because HTTP is stateless, the server cannot tell that two requests come from the same user. A **session** solves this: the server stores data for a visitor and gives the browser a random **session ID** in a cookie. The browser sends the cookie back with each request, and the server looks up the data."
+   },
+   {
+    "heading": "Starting a session in PHP",
+    "body": "Call `session_start()` before any output. PHP then reads the session cookie (named `PHPSESSID` by default) or creates a new session.\n\n~~~php\n<?php\nsession_start();\n$_SESSION['user_id'] = 1001;\necho 'Signed in as user ' . $_SESSION['user_id'];\n~~~\n\nData in `$_SESSION` stays on the server; only the ID travels in the cookie."
+   },
+   {
+    "heading": "Cookies and their flags",
+    "body": "Session cookies should be locked down:\n\n- **HttpOnly** — JavaScript cannot read the cookie, which limits XSS damage.\n- **Secure** — only sent over HTTPS.\n- **SameSite=Lax** or **Strict** — not sent on most cross-site requests, which helps against CSRF.\n\n~~~php\nsession_set_cookie_params(['httponly' => true, 'secure' => true, 'samesite' => 'Lax']);\n~~~"
+   },
+   {
+    "heading": "Hashing passwords",
+    "body": "Never store plain-text passwords. Store a slow, salted **hash** using PHP's built-in functions:\n\n~~~php\n$hash = password_hash($password, PASSWORD_DEFAULT);\n// later, at sign-in\nif (password_verify($attempt, $hash)) { /* correct */ }\n~~~\n\n`password_hash` picks a strong algorithm (bcrypt or Argon2) and adds a random salt automatically."
+   },
+   {
+    "heading": "A login flow",
+    "body": "1. The user submits email and password over HTTPS.\n2. Look up the user by email with a prepared statement.\n3. Check the password with `password_verify`.\n4. On success call `session_regenerate_id(true)` and store the user ID in the session.\n5. Redirect to the dashboard. On failure, show one generic error: \"Incorrect email or password\"."
+   },
+   {
+    "heading": "Session fixation and regeneration",
+    "body": "In a **session fixation** attack, an attacker tricks a victim into using a session ID the attacker already knows. If the ID stays the same after login, the attacker shares the signed-in session.\n\nCalling `session_regenerate_id(true)` right after a successful login issues a fresh ID and destroys the old one."
+   },
+   {
+    "heading": "Protecting against CSRF",
+    "body": "Cross-Site Request Forgery tricks a signed-in browser into sending a request the user did not intend. Defences:\n\n- Put a random **CSRF token** in each form and check it on POST.\n- Use `SameSite` cookies.\n- Never change data with GET requests."
+   },
+   {
+    "heading": "Logging out",
+    "body": "A complete logout clears the data, deletes the cookie and destroys the session:\n\n~~~php\n$_SESSION = [];\nsetcookie(session_name(), '', time() - 3600, '/');\nsession_destroy();\n~~~"
+   }
+  ],
+  "lec_3004": [
+   {
+    "heading": "A REST API in PHP",
+    "body": "A PHP REST API is a set of endpoints that read JSON, talk to MySQL and return JSON. A **front controller** (one `index.php`) receives every request and routes it by method and path."
+   },
+   {
+    "heading": "Routing requests",
+    "body": "~~~php\n<?php\n$method = $_SERVER['REQUEST_METHOD'];\n$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);\n\nif ($method === 'GET' && $path === '/api/courses') {\n    listCourses();\n} elseif ($method === 'POST' && $path === '/api/courses') {\n    createCourse();\n} else {\n    http_response_code(404);\n}\n~~~\n\nLarger apps use a router library, but the idea is the same: match method + path, call a handler."
+   },
+   {
+    "heading": "Reading JSON input",
+    "body": "For JSON requests `$_POST` is empty. Read the raw body instead:\n\n~~~php\n$input = json_decode(file_get_contents('php://input'), true);\nif (!is_array($input)) {\n    http_response_code(400);\n    exit;\n}\n~~~"
+   },
+   {
+    "heading": "Returning JSON responses",
+    "body": "Set the status code and content type, then encode:\n\n~~~php\nfunction respond(int $status, array $data): void {\n    http_response_code($status);\n    header('Content-Type: application/json');\n    echo json_encode(['success' => $status < 400, 'data' => $data]);\n    exit;\n}\n~~~"
+   },
+   {
+    "heading": "Prepared statements",
+    "body": "Never build SQL by joining strings with user input — that enables **SQL injection**. Use prepared statements with placeholders:\n\n~~~php\n$stmt = $pdo->prepare('SELECT * FROM courses WHERE user_id = ? AND id = ?');\n$stmt->execute([$userId, $courseId]);\n$course = $stmt->fetch(PDO::FETCH_ASSOC);\n~~~"
+   },
+   {
+    "heading": "Validation and error handling",
+    "body": "Validate every field on the server, even if the browser already did. Return **422** with the failing fields:\n\n~~~json\n{ \"message\": \"Check the highlighted fields.\", \"errors\": { \"code\": \"Enter a course code.\" } }\n~~~\n\nCatch database exceptions and return a 500 without leaking SQL details to the client."
+   },
+   {
+    "heading": "Authentication for APIs",
+    "body": "Session-based APIs check `$_SESSION['user_id']` at the top of each protected endpoint and return **401** if it is missing. Always scope queries to the signed-in user so one student can never read another's courses — this is called *authorisation*."
+   },
+   {
+    "heading": "CORS basics",
+    "body": "Browsers block JavaScript from calling an API on a different origin unless the server allows it with **CORS** headers such as `Access-Control-Allow-Origin`. If the frontend and API share an origin, you don't need CORS at all."
+   }
+  ],
+  "lec_3005": [
+   {
+    "heading": "Relations, tuples and attributes",
+    "body": "The **relational model** stores data in *relations* (tables). Each row is a *tuple* and each column an *attribute* with a domain (type). Row order does not matter, and every tuple must be unique."
+   },
+   {
+    "heading": "Keys",
+    "body": "- A **superkey** is any set of attributes that uniquely identifies a row.\n- A **candidate key** is a minimal superkey.\n- The **primary key** is the candidate key we choose.\n- A **foreign key** references the primary key of another table, linking them."
+   },
+   {
+    "heading": "Integrity constraints",
+    "body": "Constraints keep data valid:\n\n- **Entity integrity** — a primary key is never NULL.\n- **Referential integrity** — a foreign key must match an existing row (or be NULL).\n- **Domain constraints** — values must fit the attribute's type and checks.\n\n~~~sql\nCREATE TABLE lectures (\n  id INT PRIMARY KEY,\n  course_id INT NOT NULL REFERENCES courses(id) ON DELETE CASCADE\n);\n~~~"
+   },
+   {
+    "heading": "Relational algebra: selection and projection",
+    "body": "**Selection** $\\sigma$ keeps rows that satisfy a condition; **projection** $\\pi$ keeps chosen columns.\n\n$$\\pi_{code,\\,title}(\\sigma_{term='Fall\\ 2026'}(Courses))$$\n\nIn SQL this is `SELECT code, title FROM courses WHERE term = 'Fall 2026'`."
+   },
+   {
+    "heading": "Joins",
+    "body": "A **natural join** $\\bowtie$ combines tuples from two relations that agree on common attributes. An *inner join* keeps only matches; *outer joins* keep unmatched rows too, filling missing values with NULL.\n\n~~~sql\nSELECT c.code, l.title\nFROM courses c\nJOIN lectures l ON l.course_id = c.id;\n~~~"
+   },
+   {
+    "heading": "From algebra to SQL",
+    "body": "SQL is declarative: you say *what* you want and the optimiser picks *how*. Internally, the query is translated into a relational algebra expression and rearranged — for example, applying selections before joins to shrink intermediate results."
+   }
+  ],
+  "lec_3006": [
+   {
+    "heading": "Why normalize",
+    "body": "Poorly designed tables repeat data, which causes **anomalies**:\n\n- *Update anomaly* — changing a fact in one row but not its copies.\n- *Insertion anomaly* — not being able to add a fact without unrelated data.\n- *Deletion anomaly* — losing a fact when deleting a row.\n\nNormalization removes redundancy by splitting tables using functional dependencies."
+   },
+   {
+    "heading": "Functional dependencies",
+    "body": "A **functional dependency** $X \\rightarrow Y$ means that rows with the same values of $X$ always have the same values of $Y$. For example, `student_id → student_name`.\n\nDependencies come from the meaning of the data, not from the current rows."
+   },
+   {
+    "heading": "First normal form (1NF)",
+    "body": "A table is in **1NF** when every attribute holds a single, atomic value — no lists or repeating groups in one cell. A column such as `phones = \"555-1234, 555-9876\"` breaks 1NF; move phone numbers into their own table."
+   },
+   {
+    "heading": "Second normal form (2NF)",
+    "body": "A table is in **2NF** if it is in 1NF and no non-key attribute depends on only *part* of a composite key (no **partial dependency**).\n\nIn `Enrolment(student_id, course_id, course_title)`, `course_title` depends only on `course_id`, so move it to a `Courses` table."
+   },
+   {
+    "heading": "Third normal form (3NF)",
+    "body": "A table is in **3NF** if it is in 2NF and no non-key attribute depends on another non-key attribute (no **transitive dependency**).\n\nIf `student_id → advisor_id` and `advisor_id → advisor_office`, then `advisor_office` belongs in an `Advisors` table."
+   },
+   {
+    "heading": "Boyce–Codd normal form (BCNF)",
+    "body": "**BCNF** is a stricter 3NF: for every non-trivial dependency $X \\rightarrow Y$, $X$ must be a superkey. Most 3NF tables are already in BCNF; the exceptions involve overlapping candidate keys."
+   },
+   {
+    "heading": "Decomposition",
+    "body": "To normalize, **decompose** a table into smaller ones. A good decomposition is:\n\n- **Lossless** — joining the pieces gives back exactly the original rows.\n- **Dependency-preserving** — every dependency can still be checked within one table.\n\nBCNF always allows a lossless decomposition but may not preserve every dependency; 3NF can guarantee both."
+   },
+   {
+    "heading": "Worked example",
+    "body": "Start with `Orders(order_id, customer_id, customer_email, product_id, qty, price)`.\n\n1. `order_id, product_id` is the key.\n2. `customer_id → customer_email` is transitive → `Customers` table.\n3. `product_id → price` is partial → `Products` table.\n\n~~~sql\nCREATE TABLE order_items (order_id INT, product_id INT, qty INT, PRIMARY KEY (order_id, product_id));\n~~~"
+   }
+  ],
+  "lec_3007": [
+   {
+    "heading": "Supervised learning recap",
+    "body": "In **supervised learning** we learn a function from labelled examples $(x_i, y_i)$. When the target $y$ is a continuous number, the task is **regression**."
+   },
+   {
+    "heading": "The linear model",
+    "body": "Linear regression predicts with a weighted sum of the features:\n\n$$\\hat{y} = w_0 + w_1 x_1 + \\dots + w_d x_d = \\mathbf{w}^\\top \\mathbf{x}$$\n\n$w_0$ is the intercept (bias) and each $w_j$ says how much the prediction changes when feature $x_j$ increases by one."
+   },
+   {
+    "heading": "Mean squared error",
+    "body": "We measure fit with the **mean squared error** over $n$ examples:\n\n$$\\text{MSE}(\\mathbf{w}) = \\frac{1}{n} \\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2$$\n\nSquaring makes all errors positive and punishes large errors more than small ones."
+   },
+   {
+    "heading": "The normal equation",
+    "body": "For linear regression the best weights have a closed form:\n\n$$\\mathbf{w}^* = (X^\\top X)^{-1} X^\\top \\mathbf{y}$$\n\nIt is exact but costs about $O(d^3)$ to invert, so for many features we use gradient descent instead."
+   },
+   {
+    "heading": "Example: predicting study time",
+    "body": "Suppose $\\hat{y} = 2 + 0.5x$, where $x$ is lecture pages and $\\hat{y}$ is hours of study. A 20-page lecture predicts $2 + 0.5 \\times 20 = 12$ hours.\n\n~~~python\nimport numpy as np\nX = np.array([[1, 10], [1, 20], [1, 30]])\ny = np.array([7, 12, 17])\nw = np.linalg.solve(X.T @ X, X.T @ y)   # [2.0, 0.5]\n~~~"
+   },
+   {
+    "heading": "Evaluating a regression model",
+    "body": "Report error on a **held-out test set**, not the training data. Common metrics:\n\n- **RMSE** $= \\sqrt{\\text{MSE}}$, in the same units as $y$\n- **$R^2$** — the share of variance explained, where 1 is perfect\n\nA large gap between training and test error suggests **overfitting**."
+   },
+   {
+    "heading": "Assumptions and limits",
+    "body": "Linear regression assumes a roughly linear relationship, independent errors and constant error variance. Outliers can pull the line strongly because errors are squared. Adding polynomial features lets a linear model fit curves."
+   }
+  ],
+  "lec_3008": [
+   {
+    "heading": "Why gradient descent",
+    "body": "When there is no closed-form solution, or the data is too large to invert $X^\\top X$, we **minimise the loss iteratively**. Gradient descent repeatedly takes small steps downhill on the loss surface."
+   },
+   {
+    "heading": "The update rule",
+    "body": "At each step we move the weights against the gradient:\n\n$$\\mathbf{w} \\leftarrow \\mathbf{w} - \\eta \\, \\nabla_{\\mathbf{w}} L(\\mathbf{w})$$\n\n$\\eta$ is the **learning rate**. The gradient points uphill, so subtracting it moves towards lower loss."
+   },
+   {
+    "heading": "Gradient of MSE",
+    "body": "For linear regression with MSE the gradient is:\n\n$$\\nabla_{\\mathbf{w}} \\text{MSE} = -\\frac{2}{n} X^\\top (\\mathbf{y} - X\\mathbf{w})$$\n\nEach step uses the current residuals $\\mathbf{y} - X\\mathbf{w}$ to decide which way to move."
+   },
+   {
+    "heading": "Choosing the learning rate",
+    "body": "- **Too small** — progress is very slow.\n- **Too large** — steps overshoot and the loss can diverge.\n- **Just right** — the loss falls quickly and then levels off.\n\nPlot the loss per epoch: a smooth decreasing curve means a good learning rate."
+   },
+   {
+    "heading": "Batch, stochastic and mini-batch",
+    "body": "- **Batch GD** uses all $n$ examples per step: stable but slow on big data.\n- **Stochastic GD (SGD)** uses one example per step: fast and noisy.\n- **Mini-batch GD** uses small batches (e.g. 32): the usual compromise, and it suits GPUs."
+   },
+   {
+    "heading": "Implementation",
+    "body": "~~~python\ndef gradient_descent(X, y, lr=0.01, epochs=1000):\n    w = np.zeros(X.shape[1])\n    for _ in range(epochs):\n        residual = y - X @ w\n        grad = -2 / len(y) * X.T @ residual\n        w -= lr * grad\n    return w\n~~~"
+   },
+   {
+    "heading": "Convergence",
+    "body": "For convex losses such as MSE, gradient descent with a small enough learning rate converges to the global minimum. Stop when the change in loss falls below a tolerance or after a fixed number of epochs. **Feature scaling** (standardising each feature) makes convergence much faster."
+   },
+   {
+    "heading": "Beyond plain gradient descent",
+    "body": "Momentum adds a fraction of the previous step to smooth out zig-zags. Adaptive methods such as **Adam** keep a per-weight learning rate. These are the default optimisers for training neural networks."
+   }
+  ],
+  "lec_3009": [
+   {
+    "heading": "Probability refresher",
+    "body": "A probability $P(A)$ is a number between 0 and 1. For any events, $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$, and the complement rule gives $P(A^c) = 1 - P(A)$."
+   },
+   {
+    "heading": "Conditional probability",
+    "body": "The probability of $A$ **given** that $B$ has happened is\n\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\quad P(B) > 0$$\n\nConditioning shrinks the sample space to the outcomes where $B$ is true."
+   },
+   {
+    "heading": "The multiplication rule",
+    "body": "Rearranging the definition gives the **multiplication rule**:\n\n$$P(A \\cap B) = P(A \\mid B)\\,P(B) = P(B \\mid A)\\,P(A)$$\n\nIt is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+   },
+   {
+    "heading": "Independence",
+    "body": "Events $A$ and $B$ are **independent** if knowing one tells you nothing about the other:\n\n$$P(A \\mid B) = P(A) \\iff P(A \\cap B) = P(A)\\,P(B)$$\n\nIndependent is not the same as mutually exclusive: exclusive events with positive probability are always *dependent*."
+   },
+   {
+    "heading": "The law of total probability",
+    "body": "If $B_1, \\dots, B_k$ split the sample space into disjoint pieces,\n\n$$P(A) = \\sum_{i=1}^{k} P(A \\mid B_i)\\,P(B_i)$$\n\nUse it when $A$ is easier to analyse within each case $B_i$."
+   },
+   {
+    "heading": "Worked example: drawing cards",
+    "body": "Draw two cards without replacement. Probability both are aces:\n\n$$P(A_1 \\cap A_2) = P(A_1)\\,P(A_2 \\mid A_1) = \\frac{4}{52} \\times \\frac{3}{51} = \\frac{1}{221} \\approx 0.0045$$\n\nThe second probability changes because one ace is already gone — the draws are not independent."
+   },
+   {
+    "heading": "Tree diagrams",
+    "body": "A **tree diagram** lays out conditional probabilities branch by branch. Multiply along a path to get the probability of that sequence; add the paths that lead to the event you want. Trees are the easiest way to set up total-probability and Bayes problems."
+   }
+  ],
+  "lec_3011": [
+   {
+    "heading": "What semantic HTML means",
+    "body": "**Semantic HTML** uses elements for their meaning, not their look. A `<nav>` says \"this is navigation\"; a `<div class=\"nav\">` says nothing. Meaning helps screen readers, search engines and other developers."
+   },
+   {
+    "heading": "Page landmarks",
+    "body": "~~~html\n<header>…</header>\n<nav aria-label=\"Main\">…</nav>\n<main>…</main>\n<aside>…</aside>\n<footer>…</footer>\n~~~\n\nScreen-reader users jump between these landmarks, so use exactly one `<main>` per page."
+   },
+   {
+    "heading": "Headings and outline",
+    "body": "Use one `<h1>` for the page title and nest `<h2>`–`<h6>` in order without skipping levels. Many screen-reader users navigate by headings, so the outline should read like a table of contents."
+   },
+   {
+    "heading": "Article and section",
+    "body": "- `<article>` is self-contained content that would make sense on its own, such as a blog post.\n- `<section>` groups related content and usually has a heading.\n\nIf you just need a styling hook, use a `<div>`."
+   },
+   {
+    "heading": "Accessible forms",
+    "body": "Every input needs a `<label>` connected with `for`/`id`. Group related controls with `<fieldset>` and `<legend>`, and use the right input `type` (email, number, date) for better keyboards on mobile."
+   },
+   {
+    "heading": "Buttons versus links",
+    "body": "A **link** (`<a href>`) goes somewhere; a **button** does something on the current page. Using a `<div>` with a click handler breaks keyboard access — buttons and links are focusable and work with Enter or Space for free."
+   }
+  ]
+ }
+}

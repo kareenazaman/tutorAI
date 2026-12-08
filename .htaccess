@@ -1,0 +1,7 @@
+# TutorAI (Apache / XAMPP)
+# Never serve dotfiles (.env, .git) or the raw seed export
+<FilesMatch "^\.|^seed-data\.json$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.git
+Options -Indexes

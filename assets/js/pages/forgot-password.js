@@ -20,8 +20,9 @@ document.addEventListener('tutorai:ready', () => {
     onSubmit: async (values) => {
       T.ui.setButtonLoading(submit, true);
       try {
-        await T.api.auth.requestPasswordReset({ email: values.email.trim() });
+        const result = await T.api.auth.requestPasswordReset({ email: values.email.trim() }) || {};
         success.querySelector('[data-sent-email]').textContent = values.email.trim();
+        showDemoLink(result);
         view.hidden = true;
         success.hidden = false;
         success.focus();
@@ -32,6 +33,24 @@ document.addEventListener('tutorai:ready', () => {
       }
     }
   });
+
+  /**
+   * No email server: in demo mode the PHP API returns the reset link and the
+   * page shows it (labelled "Demo: email not configured"). Mock mode keeps
+   * the fixed ?token=demo link.
+   */
+  function showDemoLink(result) {
+    const box = success.querySelector('[data-demo-reset]');
+    const hasLink = success.querySelector('[data-demo-has-link]');
+    const noLink = success.querySelector('[data-demo-no-link]');
+    if (result.expiresInMinutes) success.querySelector('[data-expires-minutes]').textContent = result.expiresInMinutes;
+    if (result.demoResetLink) {
+      success.querySelector('[data-demo-reset-link]').href = T.utils.url(result.demoResetLink);
+      hasLink.hidden = false; noLink.hidden = true; box.hidden = false;
+    } else if (T.config.realServices && T.config.realServices.auth) {
+      hasLink.hidden = true; noLink.hidden = false; box.hidden = false;
+    }
+  }
 
   success.querySelector('[data-action="try-again"]').addEventListener('click', () => {
     form.reset();
