@@ -211,3 +211,70 @@ function log_activity(int $userId, string $type, ?int $courseId, string $title, 
     q('INSERT INTO activity_log (user_id, type, course_id, ref_id, title) VALUES (?, ?, ?, ?, ?)',
       [$userId, $type, $courseId, $refId, mb_substr($title, 0, 200)]);
 }
+
+/* ---- Courses & lectures (shared by courses.php, lectures.php, ai/) ---- */
+const COURSE_COLORS = ['lavender', 'powder', 'sage', 'butter', 'pink', 'peach'];
+const LECTURE_PIPELINE = ['uploading', 'extracting', 'processing'];
+
+/** The course if it belongs to this user, else a 404 (never reveals other users' courses). */
+function own_course(array $user, $courseId): array
+{
+    $id = parse_id('crs', $courseId);
+    $c = $id ? q('SELECT * FROM courses WHERE course_id = ? AND user_id = ?', [$id, $user['user_id']])->fetch() : null;
+    if (!$c) json_error('Course not found', 404);
+    return $c;
+}
+
+/** The lecture if its course belongs to this user, else a 404. */
+function own_lecture(array $user, $lectureId): array
+{
+    $id = parse_id('lec', $lectureId);
+    $l = $id ? q('SELECT l.* FROM lectures l JOIN courses c ON c.course_id = l.course_id
+                  WHERE l.lecture_id = ? AND c.user_id = ?', [$id, $user['user_id']])->fetch() : null;
+    if (!$l) json_error('Lecture not found', 404);
+    return $l;
+}
+
+function course_out(array $c): array
+{
+    $out = [
+        'id' => pub_id('crs', $c['course_id']), 'userId' => pub_id('usr', $c['user_id']),
+        'code' => $c['code'], 'title' => $c['title'], 'instructor' => $c['instructor'], 'term' => $c['term'],
+        'color' => $c['color'], 'description' => $c['description'], 'status' => $c['status'],
+        'createdAt' => iso($c['created_at']), 'lastAccessedAt' => iso($c['last_accessed_at']),
+    ];
+    if (array_key_exists('n_lectures', $c)) {
+        $out['lectureCount'] = (int)$c['n_lectures'];
+        $out['readyLectureCount'] = (int)$c['n_ready'];
+    }
+    return $out;
+}
+
+function lecture_out(array $l): array
+{
+    return [
+        'id' => pub_id('lec', $l['lecture_id']), 'courseId' => pub_id('crs', $l['course_id']),
+        'title' => $l['title'], 'lectureNumber' => $l['lecture_number'] === null ? null : (int)$l['lecture_number'],
+        'topic' => $l['topic'], 'description' => $l['description'], 'fileName' => $l['file_name'],
+        'fileSizeKb' => (int)$l['file_size_kb'], 'pageCount' => $l['page_count'] === null ? null : (int)$l['page_count'],
+        'status' => $l['status'], 'failureReason' => $l['failure_reason'], 'uploadedAt' => iso($l['uploaded_at']),
+    ];
+}
+
+/** Courses with lecture counts. $where is a fixed SQL fragment; values go in $params. */
+function course_rows(string $where, array $params): array
+{
+    return q("SELECT c.*,
+        (SELECT COUNT(*) FROM lectures l WHERE l.course_id = c.course_id) AS n_lectures,
+        (SELECT COUNT(*) FROM lectures l WHERE l.course_id = c.course_id AND l.status = 'ready') AS n_ready
+        FROM courses c WHERE $where ORDER BY c.last_accessed_at DESC, c.course_id DESC", $params)->fetchAll();
+}
+
+/** Delete a stored upload (only paths inside uploads/). */
+function delete_upload(?string $storagePath): void
+{
+    if (!$storagePath || strpos($storagePath, 'uploads/') !== 0) return;
+    $real = realpath(dirname(__DIR__) . '/' . $storagePath);
+    $base = realpath(UPLOAD_DIR);
+    if ($real && $base && strpos($real, $base . DIRECTORY_SEPARATOR) === 0 && is_file($real)) unlink($real);
+}

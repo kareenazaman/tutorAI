@@ -3,6 +3,10 @@
  * ------------------------------------------------------------------
  * PHP: POST /api/courses/{id}/lectures  (multipart/form-data)
  *      fields: lecture_file, title, lecture_number, description
+ * Real API (config.realServices.lectures): the PDF is sent as multipart and
+ * validated + stored by PHP (uploads/{userId}/). PDF.js then reads each
+ * page's text in the browser and it is saved to lecture_pages:
+ *   upload → extracting (PDF.js) → processing (save pages) → ready
  * Demo mode: the file is never read or sent. The page creates the
  * lecture record (status 'uploading') and then simulates the pipeline,
  * saving each status to the mock store:
@@ -239,6 +243,29 @@ document.addEventListener('tutorai:ready', async () => {
   }
 
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const REAL = !!(T.config.realServices && T.config.realServices.lectures);
+
+  /**
+   * PDF.js: the text of every page → [{ page, heading, text }].
+   * The heading is the page's first short line (slide titles usually are).
+   */
+  async function extractPdfPages(pdfFile, onPage) {
+    const lib = window.pdfjsLib;
+    if (!lib) throw new Error('The PDF reader didn’t load. Check your connection and try again.');
+    lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await lib.getDocument({ data: await pdfFile.arrayBuffer() }).promise;
+    const pages = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const content = await (await pdf.getPage(n)).getTextContent();
+      let text = '';
+      content.items.forEach(item => { text += item.str + (item.hasEOL ? '\n' : (item.str ? ' ' : '')); });
+      text = text.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      const first = (text.split('\n').find(l => l.trim()) || '').trim();
+      pages.push({ page: n, heading: first.length <= 120 ? first : '', text });
+      if (onPage) onPage(n, pdf.numPages);
+    }
+    return pages;
+  }
 
   /** Fake upload progress: bigger files take longer (1.8–6 s). */
   function simulateUpload(state, bytes) {
@@ -302,6 +329,10 @@ document.addEventListener('tutorai:ready', async () => {
       show('progress');
       $('[data-action="cancel-upload"]', views.progress).focus();
 
+      if (REAL) {
+        await realPipeline(lecture, targetId, targetCourse);
+        return;
+      }
       const finished = await simulateUpload(upload, file.size);
       if (!finished) return;   // cancelled — handled by cancelUpload()
 
@@ -335,6 +366,45 @@ document.addEventListener('tutorai:ready', async () => {
       }
     }
   });
+
+  /** Real API: the PDF is already stored; read its text with PDF.js and save it. */
+  async function realPipeline(lecture, targetId, targetCourse) {
+    $('[data-action="cancel-upload"]', views.progress).hidden = true;
+    let failure = null;
+    try {
+      setStep('extracting');
+      setProgress(100, 'Extracting text from each page…');
+      let pages;
+      try {
+        pages = await extractPdfPages(file, (n, total) => setProgress(100, `Extracting text — page ${n} of ${total}…`));
+      } catch (e) {
+        failure = 'The PDF couldn’t be read (it may be damaged or password-protected).';
+        throw e;
+      }
+      if (!pages.some(p => p.text.length > 0)) {
+        failure = 'No selectable text was found (is it a scanned PDF?).';
+        throw new Error(failure);
+      }
+      setStep('processing');
+      setProgress(100, 'Saving the text for the AI Tutor and quizzes…');
+      await T.api.lectures.savePages(lecture.id, pages);
+      const ready = await T.api.lectures.updateStatus(lecture.id, 'ready');
+      if (ready.status !== 'ready') { failure = ready.failureReason || 'Processing failed.'; throw new Error(failure); }
+      setStep('ready');
+      busy = false;
+      $('[data-done-text]', views.done).textContent =
+        `“${ready.title}” was added to ${targetCourse.code}${ready.pageCount ? ` — ${ready.pageCount} pages` : ''}. The AI Tutor can use it now.`;
+      $('[data-view-lecture]', views.done).href = UI.courseUrl(targetId, 'lectures', { lecture: ready.id });
+      show('done');
+      T.ui.toast({ title: 'Lecture ready', message: `“${ready.title}” is ready in ${targetCourse.code}.`, variant: 'success' });
+    } catch (err) {
+      busy = false;
+      $$('[data-step].is-current', views.progress).forEach(li => { li.classList.remove('is-current'); li.classList.add('is-failed'); });
+      $('[data-progress-label]', views.progress).textContent = failure || 'Processing failed.';
+      T.api.lectures.updateStatus(lecture.id, 'failed', failure).catch(() => {});
+      T.ui.toast({ title: 'Processing failed', message: failure || err.message, variant: 'danger' });
+    }
+  }
 
   async function cancelUpload() {
     if (!upload || upload.cancelled) return;

@@ -206,7 +206,7 @@ document.addEventListener('tutorai:ready', async () => {
 
         <div class="tai-card tai-card--flush lw-viewer">
           <div class="lw-viewer__bar">
-            <span class="tai-badge tai-badge--butter" title="TutorAI shows the text it extracted, not the original PDF layout">${T.ui.icon('scan-text')}Preview of extracted text — demo</span>
+            <span class="tai-badge tai-badge--butter" title="TutorAI shows the text it extracted, not the original PDF layout">${T.ui.icon('scan-text')}Extracted text</span>
             <div class="lw-viewer__controls">
               <div class="lw-pager" role="group" aria-label="Page navigation">
                 <button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="prev" aria-label="Previous page">${T.ui.icon('chevron-left')}</button>

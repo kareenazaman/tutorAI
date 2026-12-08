@@ -256,7 +256,14 @@
   /** Route a request to mock or HTTP. `real` = { service, file, action, query } for PHP-backed calls. */
   function request(method, path, { body, base, mock, latency, real } = {}) {
     if (real && isReal(real.service)) {
-      return php(method, real.file, real.action, { query: real.query, body });
+      return php(method, real.file, real.action, { query: real.query, body }).then((data) => {
+        if (!real.after) return data;
+        // Mirror the MySQL rows into the mock store; `mock` can then add fields from still-mock services
+        const result = real.after(data, mock);
+        save();
+        if (result instanceof ApiError) throw result;
+        return clone(result);
+      });
     }
     if (cfg.useMockData) {
       if (typeof mock !== 'function') {
@@ -359,6 +366,37 @@
       progress: ready.length ? Math.round((best.length / ready.length) * 100) : 0,
       mastery: best.length ? Math.round(avg(best)) : null
     };
+  }
+
+  /* ---- Mirror real rows (MySQL) into the mock store ------------------------ */
+  function mirrorRow(table, row) {
+    const i = db[table].findIndex(x => x.id === row.id);
+    const merged = i >= 0 ? { ...db[table][i], ...clone(row) } : clone(row);
+    if (i >= 0) db[table][i] = merged; else db[table].push(merged);
+    return merged;
+  }
+  /**
+   * A course row from courses.php → the shape pages expect. Lecture counts come
+   * from MySQL; quiz-based stats (progress, mastery…) come from the quiz service.
+   */
+  function courseOut(row) {
+    const { lectureCount, readyLectureCount, ...stored } = row;   // calculated fields are never stored
+    const s = withStats(mirrorRow('courses', stored));
+    if (lectureCount !== undefined) {
+      s.lectureCount = lectureCount;
+      s.readyLectureCount = readyLectureCount;
+      s.progress = readyLectureCount ? Math.min(100, Math.round((s.attemptedLectureCount / readyLectureCount) * 100)) : 0;
+    }
+    return s;
+  }
+  function mirrorLecture(row) {
+    const { course, ...stored } = row;
+    return mirrorRow('lectures', stored);
+  }
+  function mirrorPages(lectureId, pages) {
+    if (!pages || !pages.length) return;
+    db.lectureContent = db.lectureContent.filter(c => c.lectureId !== lectureId);
+    db.lectureContent.push({ lectureId, generated: false, pages: clone(pages) });
   }
 
   function validateCourse(input, { partial = false, exceptId = null } = {}) {
@@ -1227,16 +1265,24 @@
        * progress (coverage) and mastery, most recently accessed first.
        */
       list: () => request('GET', '/courses', {
+        real: { service: 'courses', file: 'courses', action: 'list', after: (rows) => {
+          // MySQL is the source of truth: drop my mock-only courses
+          const ids = new Set(rows.map(r => r.id));
+          db.courses = db.courses.filter(c => c.userId !== me() || ids.has(c.id));
+          return rows.map(courseOut);
+        } },
         mock: () => myCourses().map(withStats).sort(byNewest('lastAccessedAt'))
       }),
 
       /** GET /api/courses/{id} → api/courses/show.php — 404 when unknown or not yours */
       get: (id) => request('GET', `/courses/${encodeURIComponent(id)}`, {
+        real: { service: 'courses', file: 'courses', action: 'get', query: { id }, after: courseOut },
         mock: () => { const c = findCourse(id); return c ? withStats(c) : notFound('Course', id); }
       }),
 
       /** POST /api/courses/{id}/access → api/courses/access.php — sets lastAccessedAt (called when a course is opened) */
       markAccessed: (id) => request('POST', `/courses/${encodeURIComponent(id)}/access`, {
+        real: { service: 'courses', file: 'courses', action: 'access', query: { id }, after: courseOut },
         latency: 0,
         mock: () => {
           const c = findCourse(id);
@@ -1253,6 +1299,11 @@
        */
       create: (data = {}) => request('POST', '/courses', {
         body: data,
+        real: { service: 'courses', file: 'courses', action: 'create', after: (row) => {
+          const c = courseOut(row);
+          logActivity('course_created', c.id, `Added ${c.code} — ${c.title}`);
+          return c;
+        } },
         mock: () => {
           const v = validateCourse(data);
           if (v instanceof ApiError) return v;
@@ -1276,6 +1327,7 @@
        */
       update: (id, changes = {}) => request('PATCH', `/courses/${encodeURIComponent(id)}`, {
         body: changes,
+        real: { service: 'courses', file: 'courses', action: 'update', query: { id }, after: courseOut },
         mock: () => {
           const course = findCourse(id);
           if (!course) return notFound('Course', id);
@@ -1298,6 +1350,8 @@
        * 200 → { ok, removed: { lectures, quizzes, conversations } } · 404
        */
       remove: (id) => request('DELETE', `/courses/${encodeURIComponent(id)}`, {
+        // The mock handler then clears the course's mock-only data (quizzes, chats…)
+        real: { service: 'courses', file: 'courses', action: 'delete', query: { id }, after: (data, mock) => { mock(); return data; } },
         mock: () => {
           const course = findCourse(id);
           if (!course) return notFound('Course', id);
@@ -1332,6 +1386,11 @@
        * Each lecture carries a calculated bestScore (null if never quizzed).
        */
       list: (courseId) => request('GET', `/courses/${encodeURIComponent(courseId)}/lectures`, {
+        real: { service: 'lectures', file: 'lectures', action: 'list', query: { courseId }, after: (rows) => {
+          const ids = new Set(rows.map(r => r.id));
+          db.lectures = db.lectures.filter(l => l.courseId !== courseId || ids.has(l.id));
+          return rows.map(r => ({ ...mirrorLecture(r), bestScore: lectureBestScore(r.id) }));
+        } },
         mock: () => (findCourse(courseId)
           ? courseLectures(courseId).map(l => ({ ...l, bestScore: lectureBestScore(l.id) })).sort(byNewest('uploadedAt'))
           : notFound('Course', courseId))
@@ -1343,6 +1402,8 @@
        * AI-generated quizzes made from it. 404 when unknown or not yours.
        */
       get: (id) => request('GET', `/lectures/${encodeURIComponent(id)}`, {
+        // Row from MySQL; summary, notes and quizzes are added by the (still mock) AI and quiz services
+        real: { service: 'lectures', file: 'lectures', action: 'get', query: { id }, after: (row, mock) => { mirrorLecture(row); return mock(); } },
         mock: () => {
           const l = db.lectures.find(x => x.id === id);
           const c = l && findCourse(l.courseId);
@@ -1365,6 +1426,7 @@
        * Extracted text, one entry per PDF page: { lectureId, generated, pages: [{ page, heading, text }] }.
        */
       pages: (id) => request('GET', `/lectures/${encodeURIComponent(id)}/pages`, {
+        real: { service: 'lectures', file: 'lectures', action: 'pages', query: { id }, after: (data) => { mirrorPages(id, data.pages); return data; } },
         mock: () => {
           const l = db.lectures.find(x => x.id === id);
           if (!l || !findCourse(l.courseId)) return notFound('Lecture', id);
@@ -1378,6 +1440,7 @@
        * for the activity chart (at most once per lecture per 30 minutes).
        */
       markViewed: (id) => request('POST', `/lectures/${encodeURIComponent(id)}/view`, {
+        real: { service: 'lectures', file: 'lectures', action: 'view', query: { id }, after: (data, mock) => { mock(); return data; } },
         latency: 0,
         mock: () => {
           const l = db.lectures.find(x => x.id === id);
@@ -1398,7 +1461,8 @@
        */
       create: (courseId, data = {}) => request('POST', `/courses/${encodeURIComponent(courseId)}/lectures`, {
         // Real API: multipart/form-data with the PDF, field names as upload.php reads them from $_POST/$_FILES
-        body: cfg.useMockData ? null : multipart({ lecture_file: data.file, title: data.title, lecture_number: data.lectureNumber ?? '', description: data.description || '' }),
+        body: cfg.useMockData && !isReal('lectures') ? null : multipart({ lecture_file: data.file, title: data.title, lecture_number: data.lectureNumber ?? '', description: data.description || '' }),
+        real: { service: 'lectures', file: 'lectures', action: 'upload', query: { courseId }, after: mirrorLecture },
         mock: () => {
           const course = findCourse(courseId);
           if (!course) return notFound('Course', courseId);
@@ -1434,13 +1498,33 @@
       }),
 
       /**
+       * POST api/lectures.php?action=save-pages&id= — text extracted in the
+       * browser with PDF.js, one entry per page: [{ page, heading, text }].
+       * Moves the lecture to 'processing'. Real API only.
+       */
+      savePages: (id, pages = []) => request('POST', `/lectures/${encodeURIComponent(id)}/pages`, {
+        body: { pages },
+        real: { service: 'lectures', file: 'lectures', action: 'save-pages', query: { id }, after: (row) => { mirrorPages(id, pages); return mirrorLecture(row); } },
+        mock: () => new ApiError('Saving page text needs the PHP API.', 501)
+      }),
+
+      /**
        * PATCH /api/lectures/{id}/status → api/lectures/status.php
        * In production the server moves a lecture through the pipeline itself
        * and the page polls GET /api/lectures/{id}; the mock lets the upload
        * page drive it. Reaching 'ready' logs activity and sends a notification.
        */
-      updateStatus: (id, status) => request('PATCH', `/lectures/${encodeURIComponent(id)}/status`, {
-        body: { status },
+      updateStatus: (id, status, reason = null) => request('PATCH', `/lectures/${encodeURIComponent(id)}/status`, {
+        body: { status, reason },
+        real: { service: 'lectures', file: 'lectures', action: 'status', query: { id }, after: (row) => {
+          const lecture = mirrorLecture(row);
+          const course = findCourse(lecture.courseId);
+          if (course && lecture.status === 'ready') {
+            logActivity('lecture_uploaded', course.id, `Uploaded “${lecture.title}”`);
+            notify('lecture', 'Lecture ready', `“${lecture.title}” is ready for the AI Tutor.`, `pages/student/course.html?id=${course.id}&tab=lectures`);
+          }
+          return lecture;
+        } },
         latency: 0,
         mock: () => {
           const lecture = db.lectures.find(l => l.id === id);
@@ -1473,6 +1557,7 @@
        * lecture are kept but no longer linked to it.
        */
       remove: (id) => request('DELETE', `/lectures/${encodeURIComponent(id)}`, {
+        real: { service: 'lectures', file: 'lectures', action: 'delete', query: { id }, after: (data, mock) => { mock(); return data; } },
         mock: () => {
           const lecture = db.lectures.find(l => l.id === id);
           if (!lecture || !findCourse(lecture.courseId)) return notFound('Lecture', id);

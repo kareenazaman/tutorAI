@@ -19,7 +19,7 @@ window.TutorAI = window.TutorAI || {};
 TutorAI.config = Object.freeze({
   appName: 'TutorAI',
   tagline: 'Learn. Practise. Improve.',
-  version: '1.1.0',
+  version: '1.2.0',
 
   /**
    * Data source switch.
@@ -49,7 +49,9 @@ TutorAI.config = Object.freeze({
   realServices: Object.freeze({
     auth: true,       // api/auth.php   — sign in/out, register, password reset
     users: true,      // api/users.php  — profile, change password
-    admin: true       // api/admin.php  — admin console (role checked in PHP)
+    admin: true,      // api/admin.php  — admin console (role checked in PHP)
+    courses: true,    // api/courses.php — course CRUD (owner only)
+    lectures: true    // api/lectures.php — PDF upload, page text (PDF.js), list/get/delete
   }),
 
   /** PHP + MySQL endpoints, relative to the project root (api/auth.php …) */
