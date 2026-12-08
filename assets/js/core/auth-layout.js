@@ -68,9 +68,9 @@
           <a class="tai-auth__logo" href="${escape(url('index.html'))}" aria-label="TutorAI home">
             <img src="${escape(url('assets/img/logo-full.svg'))}" alt="TutorAI" width="134" height="32">
           </a>
-          <span class="tai-badge tai-badge--butter tai-auth__demo" title="Sign-in is simulated with mock data until the PHP backend is connected.">
+          ${T.config.realServices && T.config.realServices.auth ? '' : `<span class="tai-badge tai-badge--butter tai-auth__demo" title="Sign-in is simulated with mock data until the PHP backend is connected.">
             ${T.ui.icon('flask-conical')}Demo mode — sample sign-in, no real accounts
-          </span>
+          </span>`}
         </header>
         <div class="tai-auth__body"></div>
         <footer class="tai-auth__foot">

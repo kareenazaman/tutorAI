@@ -37,7 +37,12 @@ session_set_cookie_params([
     'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
 ]);
 ini_set('session.use_strict_mode', '1');
-session_start();
+if (!@session_start()) {
+    // A stale cookie pointing at a session this server can't read (e.g. one made by
+    // another PHP server on localhost): start over with a fresh, signed-out session.
+    session_id(session_create_id());
+    session_start();
+}
 
 /* ---- Responses ---- */
 function json_ok($data = null, int $code = 200): void
