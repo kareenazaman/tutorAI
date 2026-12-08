@@ -42,7 +42,8 @@ document.addEventListener('tutorai:ready', async () => {
     const res = await T.api.attempts.start(quizId, { fresh: params.get('fresh') === '1' });
     attempt = res.attempt;
     quiz = res.quiz;
-    if (params.has('fresh')) history.replaceState(null, '', `${window.location.pathname}?id=${encodeURIComponent(quizId)}`);   // reload resumes, not restarts
+    // Reload resumes, not restarts; a draft that was just saved has a new (server) id
+    if (params.has('fresh') || quiz.id !== quizId) history.replaceState(null, '', `${window.location.pathname}?id=${encodeURIComponent(quiz.id)}`);
     if (res.resumed && params.get('fresh') === '1') T.ui.toast({ title: 'Resuming your open attempt', message: 'Finish or submit it before starting another.', variant: 'info' });
   } catch (err) {
     return fail(err.status === 404 ? 'Quiz not found' : 'We couldn’t open this quiz', err.status === 404 ? 'It may have been deleted.' : err.message);

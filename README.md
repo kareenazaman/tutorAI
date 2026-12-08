@@ -16,6 +16,7 @@ Frontend: HTML, CSS, JavaScript, Bootstrap 5. Backend: plain PHP (PDO) + MySQL/M
 4. **Configure:** copy `.env.example` to `.env`. XAMPP's defaults (`root`, empty password) already match.
    For the AI Tutor, set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-4o-mini`).
 5. **Load the demo data:** `php db/seed.php`
+   (already have the database from an earlier version? run `php db/migrate.php` first)
    (macOS XAMPP: `/Applications/XAMPP/bin/php db/seed.php`), or open
    http://localhost/tutorai/db/seed.php from the same computer. Safe to re-run: it resets the demo accounts.
 6. Open **http://localhost/tutorai/**
@@ -47,15 +48,19 @@ Rows from the real services are mirrored into the mock store, so the services th
 | Courses | **Real** (`api/courses.php`): owner-only CRUD |
 | Lectures, PDF upload | **Real** (`api/lectures.php`): PHP validates the PDF (extension, MIME type, `%PDF-` header, 20 MB) and stores it in `uploads/{userId}/`. PDF.js reads each page's text in the browser and it is saved to `lecture_pages` |
 | AI Tutor chat | **Real** (`api/conversations.php`, `api/ai/chat.php`): conversations and messages are stored in MySQL. Replies come from OpenAI using up to 3 matching pages from **that course only** (FULLTEXT search), with citations like *(Lecture 3, p. 6)*. Without an API key, or when OpenAI fails, the chat shows a friendly error with **Retry** |
-| Activity log | **Real** for course, lecture and chat events (`activity_log`) |
-| Quizzes, attempts and grading, progress analytics, dashboard summary, notifications, settings | **Demo**: still in the browser's mock store (`localStorage`) |
-| AI summaries, study notes, quiz generation | **Demo**: mock AI in the browser, using the course's real lecture text |
+| Quizzes | **Real** (`api/quizzes.php`): saved quizzes, their lectures and questions (with `lecture_id`, page, topic) are stored in MySQL. The questions are still *written* by the mock generator in the browser; a generated quiz stays a browser draft until you save or start it |
+| Attempts and grading | **Real** (`api/attempts.php`): start/resume, autosave, submit. **Graded in PHP** from `questions.correct_answer`, with per-answer results; correct answers and explanations are only sent after submitting; time limits are enforced on the server |
+| Progress, mastery, analytics, dashboard, activity | **Real** (`api/analytics.php`, `dashboard.php`, `activity.php`): computed from submitted attempts, each question crediting its own lecture; the AI Tutor's suggestions use the same data |
+| Notifications, settings | **Demo**: still in the browser's mock store (`localStorage`) |
+| AI summaries, study notes, quiz question writing | **Demo**: mock AI in the browser, using the course's real lecture text |
 
 ## Project layout
 
 ```
-api/            PHP endpoints (config, db, helpers, auth, users, admin, courses, lectures, conversations, ai/chat)
-db/             tutorai_schema.sql, seed.php, seed-data.json (exported from assets/js/data)
+api/            PHP endpoints: auth, users, admin, courses, lectures, quizzes, attempts, analytics,
+                dashboard, activity, conversations, ai/chat (+ config, db, helpers, quiz_lib)
+db/             tutorai_schema.sql, migrate.php, seed.php, seed-data.json
+                (rebuild it from the frontend's mock data with: node db/tools/export-seed.js)
 uploads/        uploaded PDFs (not in git, not served)
 assets/, pages/ the frontend
 ```

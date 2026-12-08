@@ -387,8 +387,8 @@ document.addEventListener('tutorai:ready', async () => {
         T.ui.toast({ title: 'Quiz saved', message: `“${draft.title}” is in your Quizzes — start it whenever you’re ready.`, variant: 'success' });
         setTimeout(() => { window.location.href = url('pages/student/quizzes.html'); }, 600);
       } else if (a.dataset.action === 'start') {
-        await T.api.quizzes.save(draft.id);
-        window.location.href = url(`pages/student/quiz-attempt.html?id=${encodeURIComponent(draft.id)}`);
+        const saved = await T.api.quizzes.save(draft.id);   // with the PHP API the saved quiz has a new id
+        window.location.href = url(`pages/student/quiz-attempt.html?id=${encodeURIComponent(saved.id || draft.id)}`);
       }
     } catch (err) {
       T.ui.setButtonLoading(a, false);

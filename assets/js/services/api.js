@@ -380,8 +380,10 @@
    * from MySQL; quiz-based stats (progress, mastery…) come from the quiz service.
    */
   function courseOut(row) {
-    const { lectureCount, readyLectureCount, ...stored } = row;   // calculated fields are never stored
-    const s = withStats(mirrorRow('courses', stored));
+    const { lectureCount, readyLectureCount, attemptedLectureCount, quizCount, completedQuizCount, averageScore, progress, mastery, ...stored } = row;   // calculated fields are never stored
+    const mirrored = mirrorRow('courses', stored);
+    if (isReal('quizzes')) return { ...mirrored, ...row };   // progress, mastery… computed by PHP from attempts
+    const s = withStats(mirrored);
     if (lectureCount !== undefined) {
       s.lectureCount = lectureCount;
       s.readyLectureCount = readyLectureCount;
@@ -390,7 +392,7 @@
     return s;
   }
   function mirrorLecture(row) {
-    const { course, ...stored } = row;
+    const { course, bestScore, quizzes, ...stored } = row;   // calculated fields are never stored
     return mirrorRow('lectures', stored);
   }
   function mirrorPages(lectureId, pages) {
@@ -520,10 +522,16 @@
   };
 
 
-  /** Study days so far this week (Monday start) against the student's weekly goal. */
-  function weeklyGoal(userId) {
+  /** Local Monday 00:00 of this week. */
+  function localWeekStart() {
     const start = new Date(); start.setHours(0, 0, 0, 0);
     start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    return start;
+  }
+
+  /** Study days so far this week (Monday start) against the student's weekly goal. */
+  function weeklyGoal(userId) {
+    const start = localWeekStart();
     const days = new Set(db.activity.filter(a => a.userId === userId && new Date(a.createdAt) >= start).map(a => dayKey(a.createdAt)));
     return { goalDays: userSettings(userId).weeklyGoalDays, studiedDays: days.size, weekStart: start.toISOString() };
   }
@@ -579,6 +587,60 @@
   const E = T.quizEngine;
   const quizById = (id) => db.quizzes.find(q => q.id === id);
   const myQuiz = (id) => { const q = quizById(id); return q && findCourse(q.courseId) ? q : null; };
+  /**
+   * With real quizzes, a generated quiz lives in the browser as a DRAFT ("draft_N")
+   * until it is saved or started; then it is posted to MySQL and gets a real "qz_" id.
+   */
+  const isDraftId = (id) => /^draft_/.test(String(id || ''));
+  const Q = (action, query) => ({ service: 'quizzes', file: 'quizzes', action, query });
+  const A = (action, query) => ({ service: 'attempts', file: 'attempts', action, query });
+  const AN = (action, query) => ({ service: 'analytics', file: 'analytics', action, query });
+
+  /** A draft (with its answers — it was generated here) → api/quizzes.php?action=create. */
+  function saveDraft(id, title) {
+    const qz = db.quizzes.find(q => q.id === id && q.status === 'draft' && findCourse(q.courseId));
+    if (!qz) return Promise.reject(notFound('Quiz', id));
+    const body = {
+      courseId: qz.courseId, title: str(title).slice(0, 120) || qz.title, source: qz.source, difficulty: qz.difficulty,
+      explanations: qz.settings.explanations, timeLimitMin: qz.settings.timeLimitMin, lectureIds: qz.lectureIds,
+      questions: qz.questions.map(({ id: _localId, ...q }) => q)
+    };
+    return php('POST', 'quizzes', 'create', { body }).then((row) => {
+      // Saved on the server: the browser copy (with answers) is no longer needed
+      db.quizzes = db.quizzes.filter(q => q.id !== id);
+      save();
+      return row;
+    });
+  }
+
+  /**
+   * Real quizzes: the mock generator still writes the questions, but retry and
+   * weak-topic quizzes need the student's results, which now live in MySQL —
+   * fetch them first, and make sure the lectures' page text is in the browser.
+   */
+  async function prepareGenerate(opts) {
+    if (!isReal('quizzes')) return opts;
+    const o = { ...opts };
+    if (o.source === 'retry' && o.fromAttemptId) {
+      const r = await T.api.attempts.get(o.fromAttemptId);
+      if (r.quiz.courseId !== o.courseId) throw notFound('Attempt', o.fromAttemptId);
+      const byId = new Map(r.quiz.questions.map(q => [q.id, q]));
+      o._retry = { title: r.quiz.title, missed: r.attempt.perQuestion.filter(x => !x.correct).map(x => byId.get(x.questionId)).filter(Boolean).map(q => ({ lectureId: q.lectureId, page: q.page })) };
+    } else if (o.source === 'weak-topics') {
+      const topics = await T.api.analytics.byTopic({ courseId: o.courseId });
+      const chosen = (o.topics && o.topics.length ? topics.filter(t => o.topics.includes(t.topic)) : topics.filter(t => t.band === 'revise'));
+      o._weak = {
+        topics: chosen.map(t => t.topic),
+        priorityPages: chosen.flatMap(t => t.missedPages || []),
+        lectureIds: chosen.flatMap(t => [t.lectureId, ...(t.missedPages || []).map(p => p.lectureId)]).filter(Boolean)
+      };
+    }
+    const wanted = new Set([...(o.lectureIds || []), ...((o._retry && o._retry.missed) || []).map(p => p.lectureId), ...((o._weak && o._weak.lectureIds) || [])]);
+    if (!wanted.size) courseLectures(o.courseId).filter(l => l.status === 'ready').forEach(l => wanted.add(l.id));
+    await Promise.all([...wanted].filter(id => { const c = contentFor(id); return !c || c.generated; })
+      .map(id => T.api.lectures.pages(id).catch(() => null)));
+    return o;
+  }
   const lectureTopic = (lectureId) => { const l = db.lectures.find(x => x.id === lectureId); return l ? (l.topic || l.title) : null; };
   const QUIZ_TYPES = ['mcq', 'multi', 'true_false', 'short'];
   const QUIZ_COUNTS = [5, 10, 15, 20];
@@ -1395,7 +1457,7 @@
         real: { service: 'lectures', file: 'lectures', action: 'list', query: { courseId }, after: (rows) => {
           const ids = new Set(rows.map(r => r.id));
           db.lectures = db.lectures.filter(l => l.courseId !== courseId || ids.has(l.id));
-          return rows.map(r => ({ ...mirrorLecture(r), bestScore: lectureBestScore(r.id) }));
+          return rows.map(r => ({ ...mirrorLecture(r), bestScore: isReal('quizzes') ? r.bestScore : lectureBestScore(r.id) }));
         } },
         mock: () => (findCourse(courseId)
           ? courseLectures(courseId).map(l => ({ ...l, bestScore: lectureBestScore(l.id) })).sort(byNewest('uploadedAt'))
@@ -1409,7 +1471,11 @@
        */
       get: (id) => request('GET', `/lectures/${encodeURIComponent(id)}`, {
         // Row from MySQL; summary, notes and quizzes are added by the (still mock) AI and quiz services
-        real: { service: 'lectures', file: 'lectures', action: 'get', query: { id }, after: (row, mock) => { mirrorLecture(row); return mock(); } },
+        real: { service: 'lectures', file: 'lectures', action: 'get', query: { id }, after: (row, mock) => {
+          mirrorLecture(row);
+          const out = mock();
+          return out instanceof ApiError || !isReal('quizzes') ? out : { ...out, quizzes: row.quizzes };
+        } },
         mock: () => {
           const l = db.lectures.find(x => x.id === id);
           const c = l && findCourse(l.courseId);
@@ -1592,6 +1658,7 @@
         const { courseId = null, status = null, source = null } = typeof filter === 'string' ? { courseId: filter } : filter;
         const qs = new URLSearchParams(Object.entries({ courseId, status, source }).filter(([, v]) => v));
         return request('GET', `/quizzes${qs.toString() ? `?${qs}` : ''}`, {
+          real: Q('list', { courseId, status, source }),
           mock: () => db.quizzes
             .filter(q => q.status === 'ready' && findCourse(q.courseId) && (!courseId || q.courseId === courseId) && (!source || q.source === source))
             .map(quizRow)
@@ -1603,6 +1670,7 @@
 
       /** GET /api/quizzes/{id} → api/quizzes/show.php — metadata + questions WITHOUT answers (drafts included, for the preview). */
       get: (id) => request('GET', `/quizzes/${encodeURIComponent(id)}`, {
+        real: isDraftId(id) ? null : Q('get', { id }),   // drafts are still in the browser
         mock: () => { const q = myQuiz(id); return q ? publicQuiz(q) : notFound('Quiz', id); }
       }),
 
@@ -1636,7 +1704,7 @@
        * → quiz with questions WITHOUT answers (+ `notice` if fewer could be made)
        * 422: no ready lectures / invalid settings.
        */
-      generate: (opts = {}) => request('POST', '/quizzes/generate', {
+      generate: (rawOpts = {}) => prepareGenerate(rawOpts).then((opts) => request('POST', '/quizzes/generate', {
         base: cfg.aiBaseUrl, body: opts, latency: cfg.mockAiLatencyMs,
         mock: () => {
           const course = findCourse(opts.courseId);
@@ -1649,7 +1717,19 @@
           let focusTerms = (opts.focusTerms || []).slice(0, 12);
           let titleHint = null;
           const qi = questionIndex();
-          if (source === 'retry' && opts.fromAttemptId) {
+          if (source === 'retry' && opts._retry) {
+            // Real quizzes: missed questions' pages came from api/attempts.php
+            if (!opts._retry.missed.length) return invalid('You didn’t miss anything in that attempt.', { fromAttemptId: 'Nothing was missed — try a new quiz instead.' });
+            priorityPages = opts._retry.missed;
+            lectureIds = [...new Set(priorityPages.map(p => p.lectureId))].filter(id => ready.some(l => l.id === id));
+            titleHint = `Practise what I missed: ${opts._retry.title}`;
+          } else if (source === 'weak-topics' && opts._weak) {
+            const topics = opts._weak.topics;
+            if (!topics.length) return invalid('No topics need revision in this course.', { topics: 'Every topic is at 65% or more — try a regular quiz.' });
+            priorityPages = opts._weak.priorityPages;
+            lectureIds = [...new Set(opts._weak.lectureIds.concat(ready.filter(l => topics.includes(l.topic)).map(l => l.id)))].filter(id => ready.some(l => l.id === id));
+            titleHint = `Practise: ${topics.slice(0, 2).join(' & ')}`;
+          } else if (source === 'retry' && opts.fromAttemptId) {
             const att = db.attempts.find(a => a.id === opts.fromAttemptId && a.userId === me() && a.status === 'submitted');
             const src = att && myQuiz(att.quizId);
             if (!att || !src || src.courseId !== course.id) return notFound('Attempt', opts.fromAttemptId);
@@ -1682,7 +1762,7 @@
           if (!gen.questions.length) return invalid('There isn’t enough text in those lectures to write questions.', { lectureIds: 'Pick lectures with more content.' });
           const lecTitles = lectureIds.map(id => (db.lectures.find(l => l.id === id) || {}).title).filter(Boolean);
           const qz = {
-            id: nextId('qz', db.quizzes), courseId: course.id,
+            id: isReal('quizzes') ? nextId('draft', db.quizzes) : nextId('qz', db.quizzes), courseId: course.id,
             title: str(opts.title).slice(0, 120) || titleHint || (focusTerms.length ? `${course.code}: ${focusTerms.slice(0, 3).join(', ')}` : `${course.code}: ${lecTitles.length === 1 ? lecTitles[0] : `${lecTitles.length} lectures`}`),
             source, lectureIds, difficulty,
             settings: { count, types, explanations: opts.explanations !== false, timeLimitMin: limit },
@@ -1691,7 +1771,7 @@
           db.quizzes.push(qz);
           return { ...publicQuiz(qz), notice: gen.short ? `Only ${gen.questions.length} of ${count} questions could be written from this material.` : null };
         }
-      }),
+      })),
 
       /** POST {aiBaseUrl}/quizzes/{id}/regenerate — new questions, same settings (drafts only). */
       regenerate: (id) => request('POST', `/quizzes/${encodeURIComponent(id)}/regenerate`, {
@@ -1725,7 +1805,9 @@
       }),
 
       /** PATCH /api/quizzes/{id} → api/quizzes/save.php — a draft becomes a saved quiz ("Save for later" / "Start quiz"). */
-      save: (id, { title } = {}) => request('PATCH', `/quizzes/${encodeURIComponent(id)}`, {
+      save: (id, { title } = {}) => (isReal('quizzes')
+        ? (isDraftId(id) ? saveDraft(id, title) : T.api.quizzes.get(id).then(({ questions, ...row }) => row))
+        : request('PATCH', `/quizzes/${encodeURIComponent(id)}`, {
         body: { status: 'ready', title },
         mock: () => {
           const qz = myQuiz(id);
@@ -1737,10 +1819,11 @@
           }
           return quizRow(qz);
         }
-      }),
+      })),
 
       /** DELETE /api/quizzes/{id} → api/quizzes/delete.php — also deletes its attempts (progress is recalculated). */
       remove: (id) => request('DELETE', `/quizzes/${encodeURIComponent(id)}`, {
+        real: Q('delete', { id }),
         mock: () => {
           const qz = myQuiz(id);
           if (!qz) return notFound('Quiz', id);
@@ -1759,8 +1842,12 @@
        * (the first in the quiz's order, later ones shuffled — "Retry").
        * → { attempt, quiz } — quiz questions have NO answers.
        */
-      start: (quizId, { fresh = false } = {}) => request('POST', `/quizzes/${encodeURIComponent(quizId)}/attempts`, {
+      start: (quizId, { fresh = false } = {}) => (isReal('attempts') && isDraftId(quizId)
+        ? saveDraft(quizId).then(row => row.id)            // a draft is saved to MySQL first
+        : Promise.resolve(quizId)
+      ).then((realQuizId) => request('POST', `/quizzes/${encodeURIComponent(quizId)}/attempts`, {
         body: { fresh },
+        real: A('start', { quizId: realQuizId }),
         mock: () => {
           const qz = myQuiz(quizId);
           if (!qz) return notFound('Quiz', quizId);
@@ -1781,7 +1868,7 @@
           db.attempts.push(att);
           return { attempt: att, quiz: publicQuiz(qz, att), resumed: false, fresh };
         }
-      }),
+      })),
 
       /**
        * GET /api/attempts/{id} → api/attempts/show.php
@@ -1789,6 +1876,7 @@
        * Submitted   → { attempt, quiz (WITH answers + explanations), previous, byLecture, byTopic }
        */
       get: (id) => request('GET', `/attempts/${encodeURIComponent(id)}`, {
+        real: A('get', { id }),
         mock: () => {
           const att = db.attempts.find(a => a.id === id && a.userId === me());
           const qz = att && myQuiz(att.quizId);
@@ -1828,6 +1916,7 @@
        */
       markViewed: (id) => request('POST', `/attempts/${encodeURIComponent(id)}/viewed`, {
         latency: 0,
+        real: A('viewed', { id }),
         mock: () => {
           const att = db.attempts.find(a => a.id === id && a.userId === me());
           if (!att || !myQuiz(att.quizId)) return notFound('Attempt', id);
@@ -1841,6 +1930,7 @@
       /** PATCH /api/attempts/{id} → api/attempts/save.php — autosave { answers, currentIndex, flagged } (in progress only). */
       save: (id, patch = {}) => request('PATCH', `/attempts/${encodeURIComponent(id)}`, {
         body: patch, latency: 0,
+        real: A('save', { id }),
         mock: () => {
           const att = db.attempts.find(a => a.id === id && a.userId === me());
           const qz = att && myQuiz(att.quizId);
@@ -1865,6 +1955,7 @@
 
       /** POST /api/attempts/{id}/submit → api/attempts/submit.php — grades from stored answers vs correct answers. */
       submit: (id) => request('POST', `/attempts/${encodeURIComponent(id)}/submit`, {
+        real: A('submit', { id }),   // graded in PHP
         mock: () => {
           const att = db.attempts.find(a => a.id === id && a.userId === me());
           const qz = att && myQuiz(att.quizId);
@@ -1879,6 +1970,7 @@
 
       /** GET /api/quizzes/{id}/attempts → api/attempts/index.php — summaries, newest first (no answers). */
       listByQuiz: (quizId) => request('GET', `/quizzes/${encodeURIComponent(quizId)}/attempts`, {
+        real: A('by-quiz', { quizId }),
         mock: () => (myQuiz(quizId)
           ? db.attempts.filter(a => a.quizId === quizId && a.userId === me()).map(attemptSummary).sort(byNewest('startedAt'))
           : notFound('Quiz', quizId))
@@ -1886,6 +1978,7 @@
 
       /** GET /api/attempts?status=&courseId=&limit= — e.g. in-progress attempts for "Resume", recent attempts for tables. */
       list: ({ status = null, courseId = null, limit = 50 } = {}) => request('GET', `/attempts?${new URLSearchParams(Object.entries({ status, courseId, limit }).filter(([, v]) => v))}`, {
+        real: A('list', { status, courseId, limit }),
         mock: () => db.attempts
           .filter(a => a.userId === me() && myQuiz(a.quizId) && (!status || a.status === status) && (!courseId || quizById(a.quizId).courseId === courseId))
           .map(attemptSummary)
@@ -1903,6 +1996,7 @@
        *   topicsToRevise  topics whose average in range is < 65%
        */
       summary: (f = {}) => request('GET', `/analytics/summary?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`, {
+        real: AN('summary', f),
         mock: () => {
           const atts = submittedAttempts(f);
           const studied = new Set([
@@ -1922,6 +2016,7 @@
 
       /** GET /api/analytics/performance → [{ courseId, code, title, color, points: [{ date, percent, attemptId, quizTitle }] }] */
       performanceOverTime: (f = {}) => request('GET', `/analytics/performance?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`, {
+        real: AN('performance', f),
         mock: () => {
           const series = {};
           submittedAttempts(f).sort((a, b) => a.submittedAt.localeCompare(b.submittedAt)).forEach(a => {
@@ -1939,6 +2034,7 @@
        * progress = ready lectures with ≥1 question attempted ÷ ready lectures; mastery = mean best per attempted lecture.
        */
       byCourse: (f = {}) => request('GET', `/analytics/courses?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`, {
+        real: AN('courses', f),
         mock: () => {
           const results = lectureResults(f);
           return myCourses().filter(c => (!f.courseId || c.id === f.courseId) && (c.status !== 'archived' || f.courseId === c.id)).map(c => {
@@ -1956,6 +2052,7 @@
 
       /** GET /api/analytics/topics → [{ topic, courseId, code, lectureId, average, best, attempts, scores, band }] sorted low → high */
       byTopic: (f = {}) => request('GET', `/analytics/topics?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`, {
+        real: AN('topics', f),
         mock: () => topicSummary(f).map(t => ({ ...t, code: (findCourse(t.courseId) || {}).code })).sort((a, b) => a.average - b.average)
       }),
 
@@ -1964,6 +2061,8 @@
        * One entry per day in range (default last 30 days), from the activity log.
        */
       activity: (f = {}) => request('GET', `/analytics/activity?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`, {
+        // Days are the student's local days: PHP gets the browser's timezone offset
+        real: AN('activity', { ...f, tz: new Date().getTimezoneOffset() }),
         mock: () => {
           const to = f.to ? new Date(f.to) : new Date();
           const from = f.from ? new Date(f.from) : new Date(to.getTime() - 29 * 86400000);
@@ -1987,6 +2086,7 @@
     activity: {
       /** GET /api/activity?limit= → api/activity/index.php — newest first, with course and link */
       list: ({ limit = 20 } = {}) => request('GET', `/activity?limit=${limit}`, {
+        real: { service: 'analytics', file: 'activity', action: 'list', query: { limit } },
         mock: () => {
           const uid = me();
           return db.activity.filter(a => a.userId === uid && !QUIET_ACTIVITY.includes(a.type)).sort(byNewest('createdAt')).slice(0, limit).map(enrichActivity);
@@ -2002,6 +2102,9 @@
        * the next quiz. Archived courses are left out.
        */
       summary: () => request('GET', '/dashboard/summary', {
+        // PHP counts study days this week in local time; the weekly target is a (still mock) user setting
+        real: { service: 'analytics', file: 'dashboard', action: 'summary', query: { weekStart: localWeekStart().toISOString(), tz: new Date().getTimezoneOffset() },
+          after: (d) => ({ ...d, weeklyGoal: { ...d.weeklyGoal, goalDays: userSettings(me()).weeklyGoalDays } }) },
         mock: () => {
           const user = sessionUser();
           const courses = myCourses().filter(c => c.status !== 'archived').map(withStats).sort(byNewest('lastAccessedAt'));
@@ -2073,12 +2176,16 @@
        *    suggestion: { kind, label, prompt, lectureId } }]
        * Active courses first (most recently opened), archived last.
        */
-      spaces: () => (isReal('tutor') ? T.api.conversations.list() : Promise.resolve(null)).then((realConvs) => request('GET', '/tutor/spaces', {
-        // With the real tutor service, conversation counts and previews come from MySQL (realConvs)
+      spaces: () => Promise.all([
+        isReal('tutor') ? T.api.conversations.list() : null,
+        isReal('analytics') ? php('GET', 'analytics', 'learner') : null,
+        isReal('courses') ? T.api.courses.list() : null
+      ]).then(([realConvs, learners, realCourses]) => request('GET', '/tutor/spaces', {
+        // Real services: conversations, course stats and learner context come from MySQL
         mock: () => {
           const uid = me();
-          return myCourses()
-            .map(withStats)
+          const learnerFor = (id) => (learners ? learners.find(l => l.courseId === id) : buildLearnerContext(id));
+          return (realCourses || myCourses().map(withStats))
             .sort((a, b) => (a.status === 'archived') - (b.status === 'archived') || String(b.lastAccessedAt || '').localeCompare(String(a.lastAccessedAt || '')))
             .map(course => {
               const convs = realConvs
@@ -2089,7 +2196,7 @@
                 course,
                 conversationCount: convs.length,
                 lastConversation: last && { id: last.id, title: last.title, preview: last.preview, updatedAt: last.updatedAt },
-                suggestion: suggestionFor(buildLearnerContext(course.id))
+                suggestion: suggestionFor(learnerFor(course.id))
               };
             });
         }
@@ -2100,12 +2207,14 @@
        * The learner context for one course plus its suggestion — the same
        * data the AI receives, shown in the space's context panel.
        */
-      context: (courseId) => request('GET', `/tutor/courses/${encodeURIComponent(courseId)}/context`, {
+      context: (courseId) => (isReal('analytics')
+        ? php('GET', 'analytics', 'learner', { query: { courseId } }).then(lc => ({ ...lc, suggestion: suggestionFor(lc) }))
+        : request('GET', `/tutor/courses/${encodeURIComponent(courseId)}/context`, {
         mock: () => {
           const lc = buildLearnerContext(courseId);
           return lc ? { ...lc, suggestion: suggestionFor(lc) } : notFound('Course', courseId);
         }
-      })
+      }))
     },
 
     conversations: {
