@@ -13,7 +13,7 @@
    "avatarColor": "lavender",
    "bio": "",
    "createdAt": "2026-09-02T16:00:00Z",
-   "lastLoginAt": "2026-12-08T03:59:04.154Z",
+   "lastLoginAt": "2026-12-08T04:18:22.130Z",
    "status": "active"
   },
   {
@@ -29,7 +29,7 @@
    "avatarColor": "powder",
    "bio": "",
    "createdAt": "2026-10-05T18:00:00.000Z",
-   "lastLoginAt": "2026-12-08T20:59:04.154Z",
+   "lastLoginAt": "2026-12-08T21:18:22.130Z",
    "status": "active"
   },
   {
@@ -45,7 +45,7 @@
    "avatarColor": "sage",
    "bio": "",
    "createdAt": "2026-10-11T22:00:00.000Z",
-   "lastLoginAt": "2026-12-07T20:59:04.154Z",
+   "lastLoginAt": "2026-12-07T21:18:22.130Z",
    "status": "active"
   },
   {
@@ -109,7 +109,7 @@
    "avatarColor": "lavender",
    "bio": "",
    "createdAt": "2026-11-12T22:00:00.000Z",
-   "lastLoginAt": "2026-12-08T17:59:04.154Z",
+   "lastLoginAt": "2026-12-08T18:18:22.130Z",
    "status": "active"
   },
   {
@@ -173,7 +173,7 @@
    "avatarColor": "pink",
    "bio": "",
    "createdAt": "2026-12-05T18:00:00.000Z",
-   "lastLoginAt": "2026-12-07T16:59:04.154Z",
+   "lastLoginAt": "2026-12-07T17:18:22.130Z",
    "status": "active"
   },
   {
@@ -190,7 +190,7 @@
    "avatarColor": "peach",
    "bio": "",
    "createdAt": "2026-08-15T16:00:00Z",
-   "lastLoginAt": "2026-12-08T19:59:04.154Z",
+   "lastLoginAt": "2026-12-08T20:18:22.130Z",
    "status": "active"
   }
  ],
@@ -206,7 +206,7 @@
    "status": "active",
    "description": "Server-side web development with PHP and MySQL: HTTP, REST APIs, sessions, authentication and deployment.",
    "createdAt": "2026-09-04T17:00:00Z",
-   "lastAccessedAt": "2026-12-08T22:19:04.154Z"
+   "lastAccessedAt": "2026-12-08T22:38:22.130Z"
   },
   {
    "id": "crs_2002",
@@ -271,7 +271,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-10-06T19:00:00.000Z",
-   "lastAccessedAt": "2026-12-08T20:59:04.154Z"
+   "lastAccessedAt": "2026-12-08T21:18:22.130Z"
   },
   {
    "id": "crs_2007",
@@ -297,7 +297,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-10-12T23:00:00.000Z",
-   "lastAccessedAt": "2026-12-07T20:59:04.154Z"
+   "lastAccessedAt": "2026-12-07T21:18:22.130Z"
   },
   {
    "id": "crs_2009",
@@ -336,7 +336,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-11-13T23:00:00.000Z",
-   "lastAccessedAt": "2026-12-08T17:59:04.154Z"
+   "lastAccessedAt": "2026-12-08T18:18:22.130Z"
   },
   {
    "id": "crs_2012",
@@ -349,7 +349,7 @@
    "status": "active",
    "description": "",
    "createdAt": "2026-12-05T18:00:00.000Z",
-   "lastAccessedAt": "2026-12-07T16:59:04.154Z"
+   "lastAccessedAt": "2026-12-07T17:18:22.130Z"
   }
  ],
  "lectures": [
@@ -447,7 +447,7 @@
    "fileSizeKb": 5320,
    "pageCount": 8,
    "status": "ready",
-   "uploadedAt": "2026-12-08T22:14:04.154Z"
+   "uploadedAt": "2026-12-08T22:33:22.130Z"
   },
   {
    "id": "lec_3009",
@@ -519,7 +519,7 @@
    "fileSizeKb": 2400,
    "pageCount": null,
    "status": "processing",
-   "uploadedAt": "2026-12-08T22:55:04.154Z"
+   "uploadedAt": "2026-12-08T23:14:22.130Z"
   },
   {
    "id": "lec_3015",
@@ -603,7 +603,7 @@
    "fileSizeKb": 2950,
    "pageCount": null,
    "status": "uploading",
-   "uploadedAt": "2026-12-08T22:57:04.154Z"
+   "uploadedAt": "2026-12-08T23:16:22.130Z"
   }
  ],
  "activity": [
@@ -613,7 +613,7 @@
    "type": "lecture_uploaded",
    "courseId": "crs_2003",
    "title": "Uploaded “Gradient descent”",
-   "createdAt": "2026-12-08T22:14:04.154Z"
+   "createdAt": "2026-12-08T22:33:22.130Z"
   },
   {
    "id": "act_7003",
@@ -637,7 +637,7 @@
    "type": "lecture_uploaded",
    "courseId": "crs_2006",
    "title": "Uploaded “Binary search trees”",
-   "createdAt": "2026-12-08T22:55:04.154Z"
+   "createdAt": "2026-12-08T23:14:22.130Z"
   },
   {
    "id": "act_7102",
@@ -645,7 +645,7 @@
    "type": "lecture_uploaded",
    "courseId": "crs_2012",
    "title": "Uploaded “The cell membrane”",
-   "createdAt": "2026-12-08T22:57:04.154Z"
+   "createdAt": "2026-12-08T23:16:22.130Z"
   },
   {
    "id": "act_7103",
@@ -653,7 +653,7 @@
    "type": "quiz_submitted",
    "courseId": "crs_2011",
    "title": "Submitted a quiz",
-   "createdAt": "2026-12-08T17:59:04.154Z"
+   "createdAt": "2026-12-08T18:18:22.130Z"
   },
   {
    "id": "act_7104",
@@ -661,7 +661,7 @@
    "type": "chat_message",
    "courseId": "crs_2011",
    "title": "Asked the AI Tutor",
-   "createdAt": "2026-12-08T17:39:04.154Z"
+   "createdAt": "2026-12-08T17:58:22.130Z"
   },
   {
    "id": "act_7105",
@@ -669,7 +669,7 @@
    "type": "lecture_viewed",
    "courseId": "crs_2008",
    "title": "Read “Simple linear regression”",
-   "createdAt": "2026-12-07T20:59:04.154Z"
+   "createdAt": "2026-12-07T21:18:22.130Z"
   },
   {
    "id": "act_7106",
@@ -1046,5 +1046,5588 @@
     "body": "A **link** (`<a href>`) goes somewhere; a **button** does something on the current page. Using a `<div>` with a click handler breaks keyboard access — buttons and links are focusable and work with Enter or Space for free."
    }
   ]
- }
+ },
+ "quizzes": [
+  {
+   "id": "qz_4001",
+   "courseId": "crs_2001",
+   "title": "Web platform basics",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3001"
+   ],
+   "difficulty": "easy",
+   "settings": {
+    "count": 12,
+    "types": [
+     "mcq",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-11-29T01:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_1",
+     "lectureId": "lec_3001",
+     "page": 5,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Static and dynamic pages”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Apache receives the request, hands .php files to the PHP interpreter, and PHP connects to MySQL with PDO."
+      },
+      {
+       "id": "b",
+       "text": "The server runs code (PHP in this course) and builds a response."
+      },
+      {
+       "id": "c",
+       "text": "A static page is a file sent exactly as it is stored."
+      },
+      {
+       "id": "d",
+       "text": "A client (usually a browser) sends a request; a server receives it, does some work and sends back a response."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Static and dynamic pages” says: A **static** page is a file sent exactly as it is stored. (Lecture 1, p. 5 — *Static and dynamic pages*)"
+    },
+    {
+     "id": "q_2",
+     "lectureId": "lec_3001",
+     "page": 1,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “By the end you should be able to design, build and deploy a small but complete web application.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 1 — *Course overview*."
+    },
+    {
+     "id": "q_3",
+     "lectureId": "lec_3001",
+     "page": 7,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Developer tools”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "We use the classic LAMP stack: Linux, Apache, MySQL and PHP."
+      },
+      {
+       "id": "b",
+       "text": "The Network tab shows every request with its method, status code, headers and timing."
+      },
+      {
+       "id": "c",
+       "text": "A client (usually a browser) sends a request; a server receives it, does some work and sends back a response."
+      },
+      {
+       "id": "d",
+       "text": "This course is about building the server side of web applications."
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "“Developer tools” says: The **Network** tab shows every request with its method, status code, headers and timing. (Lecture 1, p. 7 — *Developer tools*)"
+    },
+    {
+     "id": "q_4",
+     "lectureId": "lec_3001",
+     "page": 4,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “The browser renders the response body, often HTML, and fetches any linked CSS, JS and images.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 4 — *The request/response cycle*."
+    },
+    {
+     "id": "q_5",
+     "lectureId": "lec_3001",
+     "page": 6,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The LAMP stack”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "We use the classic LAMP stack: Linux, Apache, MySQL and PHP."
+      },
+      {
+       "id": "b",
+       "text": "The web is a client–server system."
+      },
+      {
+       "id": "c",
+       "text": "Dynamic pages let each user see their own data, but every request costs server work, so caching and efficient queries matter."
+      },
+      {
+       "id": "d",
+       "text": "The browser's developer tools are your best debugging friend."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“The LAMP stack” says: We use the classic **LAMP** stack: Linux, Apache, MySQL and PHP. (Lecture 1, p. 6 — *The LAMP stack*)"
+    },
+    {
+     "id": "q_6",
+     "lectureId": "lec_3001",
+     "page": 3,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “A URL tells the client where a resource lives.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 3 — *Anatomy of a URL*."
+    },
+    {
+     "id": "q_7",
+     "lectureId": "lec_3001",
+     "page": 2,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Clients and servers”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "The Network tab shows every request with its method, status code, headers and timing."
+      },
+      {
+       "id": "b",
+       "text": "The web is a client–server system."
+      },
+      {
+       "id": "c",
+       "text": "The server runs code (PHP in this course) and builds a response."
+      },
+      {
+       "id": "d",
+       "text": "A URL tells the client where a resource lives."
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "“Clients and servers” says: The web is a **client–server** system. (Lecture 1, p. 2 — *Clients and servers*)"
+    },
+    {
+     "id": "q_8",
+     "lectureId": "lec_3001",
+     "page": 1,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Course overview”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "The web is a client–server system."
+      },
+      {
+       "id": "b",
+       "text": "Dynamic pages let each user see their own data, but every request costs server work, so caching and efficient queries matter."
+      },
+      {
+       "id": "c",
+       "text": "This course is about building the server side of web applications."
+      },
+      {
+       "id": "d",
+       "text": "A URL tells the client where a resource lives."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Course overview” says: This course is about building the server side of web applications. (Lecture 1, p. 1 — *Course overview*)"
+    },
+    {
+     "id": "q_9",
+     "lectureId": "lec_3001",
+     "page": 7,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Check the Network tab first whenever a page \"does nothing\": the request may be failing with a 404 or 500.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 7 — *Developer tools*."
+    },
+    {
+     "id": "q_10",
+     "lectureId": "lec_3001",
+     "page": 4,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The request/response cycle”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Check the Network tab first whenever a page \"does nothing\": the request may be failing with a 404 or 500."
+      },
+      {
+       "id": "b",
+       "text": "A URL tells the client where a resource lives."
+      },
+      {
+       "id": "c",
+       "text": "A client (usually a browser) sends a request; a server receives it, does some work and sends back a response."
+      },
+      {
+       "id": "d",
+       "text": "It sends an HTTP request: a method, a path, headers and an optional body."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“The request/response cycle” says: It sends an HTTP request: a method, a path, headers and an optional body. (Lecture 1, p. 4 — *The request/response cycle*)"
+    },
+    {
+     "id": "q_11",
+     "lectureId": "lec_3001",
+     "page": 6,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “We use the classic LAMP stack: Linux, Apache, MySQL and PHP.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 6 — *The LAMP stack*."
+    },
+    {
+     "id": "q_12",
+     "lectureId": "lec_3001",
+     "page": 3,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Anatomy of a URL”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "It opens a TCP connection and negotiates TLS for HTTPS."
+      },
+      {
+       "id": "b",
+       "text": "Dynamic pages let each user see their own data, but every request costs server work, so caching and efficient queries matter."
+      },
+      {
+       "id": "c",
+       "text": "Port — 443 (implied for HTTPS)"
+      },
+      {
+       "id": "d",
+       "text": "This course is about building the server side of web applications."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Anatomy of a URL” says: **Port** — `443` (implied for HTTPS) (Lecture 1, p. 3 — *Anatomy of a URL*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4002",
+   "courseId": "crs_2001",
+   "title": "HTTP & REST fundamentals",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3002"
+   ],
+   "difficulty": "medium",
+   "settings": {
+    "count": 10,
+    "types": [
+     "mcq",
+     "multi",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-12-07T03:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_13",
+     "lectureId": "lec_3002",
+     "page": 5,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “REST (Representational State Transfer) is a style for designing APIs around _____.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "JSON"
+      },
+      {
+       "id": "b",
+       "text": "PUT"
+      },
+      {
+       "id": "c",
+       "text": "POST"
+      },
+      {
+       "id": "d",
+       "text": "resources"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "REST (Representational State Transfer) is a style for designing APIs around **resources**. (Lecture 2, p. 5 — *What makes an API RESTful*)"
+    },
+    {
+     "id": "q_14",
+     "lectureId": "lec_3002",
+     "page": 6,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Avoid verbs in paths such as /getCourses — the method already says \"get\".”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 2, p. 6 — *Designing resource URLs*."
+    },
+    {
+     "id": "q_15",
+     "lectureId": "lec_3002",
+     "page": 2,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “4xx client error — read a resource.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: **GET** — read a resource. (Lecture 2, p. 2 — *HTTP methods*)"
+    },
+    {
+     "id": "q_16",
+     "lectureId": "lec_3002",
+     "page": 4,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Headers”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Avoid verbs in paths such as /getCourses — the method already says \"get\"."
+      },
+      {
+       "id": "b",
+       "text": "Stateless means each request is independent: the server does not remember the previous request unless we add something such as a cookie or session."
+      },
+      {
+       "id": "c",
+       "text": "2xx success — 200 OK, 201 Created, 204 No Content."
+      },
+      {
+       "id": "d",
+       "text": "Authorization — credentials such as a bearer token."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“Headers” says: `Authorization` — credentials such as a bearer token. (Lecture 2, p. 4 — *Headers*)"
+    },
+    {
+     "id": "q_17",
+     "lectureId": "lec_3002",
+     "page": 3,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Status codes”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "3xx redirection — 301 Moved Permanently, 304 Not Modified."
+      },
+      {
+       "id": "b",
+       "text": "Avoid verbs in paths such as /getCourses — the method already says \"get\"."
+      },
+      {
+       "id": "c",
+       "text": "5xx server error — 500 Internal Server Error, 503 Service Unavailable."
+      },
+      {
+       "id": "d",
+       "text": "Each resource has a URL, and the HTTP method expresses the action."
+      }
+     ],
+     "correct": [
+      "c",
+      "a"
+     ],
+     "explanation": "From Lecture 2, p. 3 — *Status codes*: “5xx server error — 500 Internal Server Error, 503 Service Unavailable.” and “3xx redirection — 301 Moved Permanently, 304 Not Modified.”."
+    },
+    {
+     "id": "q_18",
+     "lectureId": "lec_3002",
+     "page": 7,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Most modern APIs exchange PATCH.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: Most modern APIs exchange **JSON**. (Lecture 2, p. 7 — *JSON payloads*)"
+    },
+    {
+     "id": "q_19",
+     "lectureId": "lec_3002",
+     "page": 8,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “Retrying a POST might create a duplicate, so APIs often accept an _____ header so the server can detect a repeated create.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "idempotency key"
+      },
+      {
+       "id": "b",
+       "text": "PUT"
+      },
+      {
+       "id": "c",
+       "text": "stateless"
+      },
+      {
+       "id": "d",
+       "text": "DELETE"
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "Retrying a POST might create a duplicate, so APIs often accept an **idempotency key** header so the server can detect a repeated create. (Lecture 2, p. 8 — *Idempotency in practice*)"
+    },
+    {
+     "id": "q_20",
+     "lectureId": "lec_3002",
+     "page": 1,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "multi",
+     "prompt": "Which of these statements come from “What HTTP is”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Stateless means each request is independent: the server does not remember the previous request unless we add something such as a cookie or session."
+      },
+      {
+       "id": "b",
+       "text": "Status codes are grouped by their first digit."
+      },
+      {
+       "id": "c",
+       "text": "HTTP (Hypertext Transfer Protocol) is a text-based, stateless protocol."
+      },
+      {
+       "id": "d",
+       "text": "Accept — formats the client can handle."
+      }
+     ],
+     "correct": [
+      "c",
+      "a"
+     ],
+     "explanation": "From Lecture 2, p. 1 — *What HTTP is*: “HTTP (Hypertext Transfer Protocol) is a text-based, stateless protocol.” and “Stateless means each request is independent: the server does not remember the previous request unless we add something such as a cookie or session.”."
+    },
+    {
+     "id": "q_21",
+     "lectureId": "lec_3002",
+     "page": 6,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Designing resource URLs”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Avoid verbs in paths such as /getCourses — the method already says \"get\"."
+      },
+      {
+       "id": "b",
+       "text": "4xx client error — 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable Entity."
+      },
+      {
+       "id": "c",
+       "text": "Key constraints: client–server separation, statelessness, cacheable responses, and a uniform interface where URLs name things, not actions."
+      },
+      {
+       "id": "d",
+       "text": "On errors, return a useful message and, for validation problems, the field that failed with status 422."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Designing resource URLs” says: Avoid verbs in paths such as `/getCourses` — the method already says \"get\". (Lecture 2, p. 6 — *Designing resource URLs*)"
+    },
+    {
+     "id": "q_22",
+     "lectureId": "lec_3002",
+     "page": 2,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "multi",
+     "prompt": "Which of these statements come from “HTTP methods”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Most modern APIs exchange JSON."
+      },
+      {
+       "id": "b",
+       "text": "The method says what the client wants to do with a resource."
+      },
+      {
+       "id": "c",
+       "text": "PUT — replace a resource."
+      },
+      {
+       "id": "d",
+       "text": "Each resource has a URL, and the HTTP method expresses the action."
+      }
+     ],
+     "correct": [
+      "b",
+      "c"
+     ],
+     "explanation": "From Lecture 2, p. 2 — *HTTP methods*: “The method says what the client wants to do with a resource.” and “PUT — replace a resource.”."
+    }
+   ]
+  },
+  {
+   "id": "qz_4003",
+   "courseId": "crs_2001",
+   "title": "Sessions & cookies",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3003"
+   ],
+   "difficulty": "medium",
+   "settings": {
+    "count": 12,
+    "types": [
+     "mcq",
+     "true_false",
+     "short"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-12-04T00:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_23",
+     "lectureId": "lec_3003",
+     "page": 3,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which term matches this description: “JavaScript cannot read the cookie, which limits XSS damage.”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "session"
+      },
+      {
+       "id": "b",
+       "text": "hash"
+      },
+      {
+       "id": "c",
+       "text": "HttpOnly"
+      },
+      {
+       "id": "d",
+       "text": "CSRF token"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "**HttpOnly** — JavaScript cannot read the cookie, which limits XSS damage. (Lecture 3, p. 3 — *Cookies and their flags*)"
+    },
+    {
+     "id": "q_24",
+     "lectureId": "lec_3003",
+     "page": 4,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “password_hash picks a strong algorithm (bcrypt or Argon2) and adds a random salt automatically.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 4 — *Hashing passwords*."
+    },
+    {
+     "id": "q_25",
+     "lectureId": "lec_3003",
+     "page": 7,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "short",
+     "prompt": "In your own words, explain **protecting against csrf**.",
+     "options": [],
+     "correct": {
+      "model": "Cross-Site Request Forgery tricks a signed-in browser into sending a request the user did not intend. Put a random **CSRF token** in each form and check it on POST.",
+      "keywords": [
+       "csrf token",
+       "protect",
+       "against",
+       "csrf"
+      ]
+     },
+     "explanation": "A strong answer mentions: **csrf token**, **protect**, **against**, **csrf**. (Lecture 3, p. 7 — *Protecting against CSRF*)"
+    },
+    {
+     "id": "q_26",
+     "lectureId": "lec_3003",
+     "page": 2,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Starting a session in PHP”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "PHP then reads the session cookie (named PHPSESSID by default) or creates a new session."
+      },
+      {
+       "id": "b",
+       "text": "SameSite=Lax or Strict — not sent on most cross-site requests, which helps against CSRF."
+      },
+      {
+       "id": "c",
+       "text": "Calling session_regenerate_id(true) right after a successful login issues a fresh ID and destroys the old one."
+      },
+      {
+       "id": "d",
+       "text": "The user submits email and password over HTTPS."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Starting a session in PHP” says: PHP then reads the session cookie (named `PHPSESSID` by default) or creates a new session. (Lecture 3, p. 2 — *Starting a session in PHP*)"
+    },
+    {
+     "id": "q_27",
+     "lectureId": "lec_3003",
+     "page": 5,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Check the password with password_verify.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 5 — *A login flow*."
+    },
+    {
+     "id": "q_28",
+     "lectureId": "lec_3003",
+     "page": 1,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "short",
+     "prompt": "In your own words, explain **why sessions exist**.",
+     "options": [],
+     "correct": {
+      "model": "Because HTTP is stateless, the server cannot tell that two requests come from the same user. A **session** solves this: the server stores data for a visitor and gives the browser a random **session ID** in a cookie.",
+      "keywords": [
+       "session",
+       "session id",
+       "exist"
+      ]
+     },
+     "explanation": "A strong answer mentions: **session**, **session id**, **exist**. (Lecture 3, p. 1 — *Why sessions exist*)"
+    },
+    {
+     "id": "q_29",
+     "lectureId": "lec_3003",
+     "page": 6,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “In a _____ attack, an attacker tricks a victim into using a session ID the attacker already knows.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "Strict"
+      },
+      {
+       "id": "b",
+       "text": "HttpOnly"
+      },
+      {
+       "id": "c",
+       "text": "session"
+      },
+      {
+       "id": "d",
+       "text": "session fixation"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "In a **session fixation** attack, an attacker tricks a victim into using a session ID the attacker already knows. (Lecture 3, p. 6 — *Session fixation and regeneration*)"
+    },
+    {
+     "id": "q_30",
+     "lectureId": "lec_3003",
+     "page": 3,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "short",
+     "prompt": "In your own words, explain **cookies and their flags**.",
+     "options": [],
+     "correct": {
+      "model": "**HttpOnly** — JavaScript cannot read the cookie, which limits XSS damage. **Secure** — only sent over HTTPS.",
+      "keywords": [
+       "httponly",
+       "secure",
+       "samesite=lax",
+       "strict",
+       "cooky"
+      ]
+     },
+     "explanation": "A strong answer mentions: **httponly**, **secure**, **samesite=lax**, **strict**, **cooky**. (Lecture 3, p. 3 — *Cookies and their flags*)"
+    },
+    {
+     "id": "q_31",
+     "lectureId": "lec_3003",
+     "page": 4,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Hashing passwords”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "SameSite=Lax or Strict — not sent on most cross-site requests, which helps against CSRF."
+      },
+      {
+       "id": "b",
+       "text": "Data in $_SESSION stays on the server; only the ID travels in the cookie."
+      },
+      {
+       "id": "c",
+       "text": "password_hash picks a strong algorithm (bcrypt or Argon2) and adds a random salt automatically."
+      },
+      {
+       "id": "d",
+       "text": "On failure, show one generic error: \"Incorrect email or password\"."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Hashing passwords” says: `password_hash` picks a strong algorithm (bcrypt or Argon2) and adds a random salt automatically. (Lecture 3, p. 4 — *Hashing passwords*)"
+    },
+    {
+     "id": "q_32",
+     "lectureId": "lec_3003",
+     "page": 7,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Put a random hash in each form and check it on POST.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: Put a random **CSRF token** in each form and check it on POST. (Lecture 3, p. 7 — *Protecting against CSRF*)"
+    },
+    {
+     "id": "q_33",
+     "lectureId": "lec_3003",
+     "page": 2,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "short",
+     "prompt": "In your own words, explain **starting a session in php**.",
+     "options": [],
+     "correct": {
+      "model": "Call `session_start()` before any output. PHP then reads the session cookie (named `PHPSESSID` by default) or creates a new session.",
+      "keywords": [
+       "start",
+       "session"
+      ]
+     },
+     "explanation": "A strong answer mentions: **start**, **session**. (Lecture 3, p. 2 — *Starting a session in PHP*)"
+    },
+    {
+     "id": "q_34",
+     "lectureId": "lec_3003",
+     "page": 5,
+     "topic": "Sessions & authentication",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “A login flow”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Because HTTP is stateless, the server cannot tell that two requests come from the same user."
+      },
+      {
+       "id": "b",
+       "text": "Calling session_regenerate_id(true) right after a successful login issues a fresh ID and destroys the old one."
+      },
+      {
+       "id": "c",
+       "text": "Call session_start() before any output."
+      },
+      {
+       "id": "d",
+       "text": "Look up the user by email with a prepared statement."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“A login flow” says: Look up the user by email with a prepared statement. (Lecture 3, p. 5 — *A login flow*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4004",
+   "courseId": "crs_2001",
+   "title": "Designing REST endpoints",
+   "source": "ai",
+   "lectureIds": [
+    "lec_3004"
+   ],
+   "difficulty": "hard",
+   "settings": {
+    "count": 10,
+    "types": [
+     "mcq",
+     "multi"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-12-07T19:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_35",
+     "lectureId": "lec_3004",
+     "page": 2,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Routing requests”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Validate every field on the server, even if the browser already did."
+      },
+      {
+       "id": "b",
+       "text": "For JSON requests $_POST is empty."
+      },
+      {
+       "id": "c",
+       "text": "Always scope queries to the signed-in user so one student can never read another's courses — this is called authorisation."
+      },
+      {
+       "id": "d",
+       "text": "Larger apps use a router library, but the idea is the same: match method + path, call a handler."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“Routing requests” says: Larger apps use a router library, but the idea is the same: match method + path, call a handler. (Lecture 6, p. 2 — *Routing requests*)"
+    },
+    {
+     "id": "q_36",
+     "lectureId": "lec_3004",
+     "page": 7,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Authentication for APIs”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Always scope queries to the signed-in user so one student can never read another's courses — this is called authorisation."
+      },
+      {
+       "id": "b",
+       "text": "Never build SQL by joining strings with user input — that enables SQL injection."
+      },
+      {
+       "id": "c",
+       "text": "For JSON requests $_POST is empty."
+      },
+      {
+       "id": "d",
+       "text": "Session-based APIs check $_SESSION['user_id'] at the top of each protected endpoint and return 401 if it is missing."
+      }
+     ],
+     "correct": [
+      "a",
+      "d"
+     ],
+     "explanation": "From Lecture 6, p. 7 — *Authentication for APIs*: “Always scope queries to the signed-in user so one student can never read another's courses — this is called authorisation.” and “Session-based APIs check $_SESSION['user_id'] at the top of each protected endpoint and return 401 if it is missing.”."
+    },
+    {
+     "id": "q_37",
+     "lectureId": "lec_3004",
+     "page": 1,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “A _____ (one `index.php`) receives every request and routes it by method and path.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "CORS"
+      },
+      {
+       "id": "b",
+       "text": "SQL injection"
+      },
+      {
+       "id": "c",
+       "text": "front controller"
+      },
+      {
+       "id": "d",
+       "text": "401"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "A **front controller** (one `index.php`) receives every request and routes it by method and path. (Lecture 6, p. 1 — *A REST API in PHP*)"
+    },
+    {
+     "id": "q_38",
+     "lectureId": "lec_3004",
+     "page": 5,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “Never build SQL by joining strings with user input — that enables 401.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: Never build SQL by joining strings with user input — that enables **SQL injection**. (Lecture 6, p. 5 — *Prepared statements*)"
+    },
+    {
+     "id": "q_39",
+     "lectureId": "lec_3004",
+     "page": 3,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Reading JSON input”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Never build SQL by joining strings with user input — that enables SQL injection."
+      },
+      {
+       "id": "b",
+       "text": "For JSON requests $_POST is empty."
+      },
+      {
+       "id": "c",
+       "text": "Session-based APIs check $_SESSION['user_id'] at the top of each protected endpoint and return 401 if it is missing."
+      },
+      {
+       "id": "d",
+       "text": "Catch database exceptions and return a 500 without leaking SQL details to the client."
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "“Reading JSON input” says: For JSON requests `$_POST` is empty. (Lecture 6, p. 3 — *Reading JSON input*)"
+    },
+    {
+     "id": "q_40",
+     "lectureId": "lec_3004",
+     "page": 8,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “CORS basics”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "If the frontend and API share an origin, you don't need CORS at all."
+      },
+      {
+       "id": "b",
+       "text": "Larger apps use a router library, but the idea is the same: match method + path, call a handler."
+      },
+      {
+       "id": "c",
+       "text": "Browsers block JavaScript from calling an API on a different origin unless the server allows it with CORS headers such as Access-Control-Allow-Origin."
+      },
+      {
+       "id": "d",
+       "text": "A front controller (one index.php) receives every request and routes it by method and path."
+      }
+     ],
+     "correct": [
+      "a",
+      "c"
+     ],
+     "explanation": "From Lecture 6, p. 8 — *CORS basics*: “If the frontend and API share an origin, you don't need CORS at all.” and “Browsers block JavaScript from calling an API on a different origin unless the server allows it with CORS headers such as Access-Control-Allow-Origin.”."
+    },
+    {
+     "id": "q_41",
+     "lectureId": "lec_3004",
+     "page": 6,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Validation and error handling”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "For JSON requests $_POST is empty."
+      },
+      {
+       "id": "b",
+       "text": "Never build SQL by joining strings with user input — that enables SQL injection."
+      },
+      {
+       "id": "c",
+       "text": "Catch database exceptions and return a 500 without leaking SQL details to the client."
+      },
+      {
+       "id": "d",
+       "text": "Browsers block JavaScript from calling an API on a different origin unless the server allows it with CORS headers such as Access-Control-Allow-Origin."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Validation and error handling” says: Catch database exceptions and return a 500 without leaking SQL details to the client. (Lecture 6, p. 6 — *Validation and error handling*)"
+    },
+    {
+     "id": "q_42",
+     "lectureId": "lec_3004",
+     "page": 7,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “Session-based APIs check `$_SESSION['user_id']` at the top of each protected endpoint and return _____ if it is missing.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "SQL injection"
+      },
+      {
+       "id": "b",
+       "text": "front controller"
+      },
+      {
+       "id": "c",
+       "text": "401"
+      },
+      {
+       "id": "d",
+       "text": "422"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "Session-based APIs check `$_SESSION['user_id']` at the top of each protected endpoint and return **401** if it is missing. (Lecture 6, p. 7 — *Authentication for APIs*)"
+    },
+    {
+     "id": "q_43",
+     "lectureId": "lec_3004",
+     "page": 1,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “A REST API in PHP”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Larger apps use a router library, but the idea is the same: match method + path, call a handler."
+      },
+      {
+       "id": "b",
+       "text": "A PHP REST API is a set of endpoints that read JSON, talk to MySQL and return JSON."
+      },
+      {
+       "id": "c",
+       "text": "A front controller (one index.php) receives every request and routes it by method and path."
+      },
+      {
+       "id": "d",
+       "text": "Validate every field on the server, even if the browser already did."
+      }
+     ],
+     "correct": [
+      "c",
+      "b"
+     ],
+     "explanation": "From Lecture 6, p. 1 — *A REST API in PHP*: “A front controller (one index.php) receives every request and routes it by method and path.” and “A PHP REST API is a set of endpoints that read JSON, talk to MySQL and return JSON.”."
+    },
+    {
+     "id": "q_44",
+     "lectureId": "lec_3004",
+     "page": 5,
+     "topic": "REST API design",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “Never build SQL by joining strings with user input — that enables _____.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "422"
+      },
+      {
+       "id": "b",
+       "text": "CORS"
+      },
+      {
+       "id": "c",
+       "text": "front controller"
+      },
+      {
+       "id": "d",
+       "text": "SQL injection"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "Never build SQL by joining strings with user input — that enables **SQL injection**. (Lecture 6, p. 5 — *Prepared statements*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4005",
+   "courseId": "crs_2002",
+   "title": "Relational algebra",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3005"
+   ],
+   "difficulty": "medium",
+   "settings": {
+    "count": 15,
+    "types": [
+     "mcq",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-11-25T23:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_45",
+     "lectureId": "lec_3005",
+     "page": 1,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “The _____ stores data in *relations* (tables).”",
+     "options": [
+      {
+       "id": "a",
+       "text": "foreign key"
+      },
+      {
+       "id": "b",
+       "text": "natural join"
+      },
+      {
+       "id": "c",
+       "text": "superkey"
+      },
+      {
+       "id": "d",
+       "text": "relational model"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "The **relational model** stores data in *relations* (tables). (Lecture 1, p. 1 — *Relations, tuples and attributes*)"
+    },
+    {
+     "id": "q_46",
+     "lectureId": "lec_3005",
+     "page": 6,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Internally, the query is translated into a relational algebra expression and rearranged — for example, applying selections before joins to shrink intermediate results.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 6 — *From algebra to SQL*."
+    },
+    {
+     "id": "q_47",
+     "lectureId": "lec_3005",
+     "page": 4,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “_____ $\\sigma$ keeps rows that satisfy a condition; projection $\\pi$ keeps chosen columns.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "superkey"
+      },
+      {
+       "id": "b",
+       "text": "Selection"
+      },
+      {
+       "id": "c",
+       "text": "Entity integrity"
+      },
+      {
+       "id": "d",
+       "text": "relational model"
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "**Selection** $\\sigma$ keeps rows that satisfy a condition; **projection** $\\pi$ keeps chosen columns. (Lecture 1, p. 4 — *Relational algebra: selection and projection*)"
+    },
+    {
+     "id": "q_48",
+     "lectureId": "lec_3005",
+     "page": 2,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “The primary key is the candidate key we choose.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 2 — *Keys*."
+    },
+    {
+     "id": "q_49",
+     "lectureId": "lec_3005",
+     "page": 5,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “A _____ $\\bowtie$ combines tuples from two relations that agree on common attributes.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "Referential integrity"
+      },
+      {
+       "id": "b",
+       "text": "projection"
+      },
+      {
+       "id": "c",
+       "text": "natural join"
+      },
+      {
+       "id": "d",
+       "text": "relational model"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "A **natural join** $\\bowtie$ combines tuples from two relations that agree on common attributes. (Lecture 1, p. 5 — *Joins*)"
+    },
+    {
+     "id": "q_50",
+     "lectureId": "lec_3005",
+     "page": 3,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Entity integrity — a primary key is never NULL.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 3 — *Integrity constraints*."
+    },
+    {
+     "id": "q_51",
+     "lectureId": "lec_3005",
+     "page": 1,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “The Entity integrity stores data in *relations* (tables).”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: The **relational model** stores data in *relations* (tables). (Lecture 1, p. 1 — *Relations, tuples and attributes*)"
+    },
+    {
+     "id": "q_52",
+     "lectureId": "lec_3005",
+     "page": 6,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “From algebra to SQL”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "An inner join keeps only matches; outer joins keep unmatched rows too, filling missing values with NULL."
+      },
+      {
+       "id": "b",
+       "text": "SQL is declarative: you say what you want and the optimiser picks how."
+      },
+      {
+       "id": "c",
+       "text": "In SQL this is SELECT code, title FROM courses WHERE term = 'Fall 2026'."
+      },
+      {
+       "id": "d",
+       "text": "Each row is a tuple and each column an attribute with a domain (type)."
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "“From algebra to SQL” says: SQL is declarative: you say *what* you want and the optimiser picks *how*. (Lecture 1, p. 6 — *From algebra to SQL*)"
+    },
+    {
+     "id": "q_53",
+     "lectureId": "lec_3005",
+     "page": 4,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Referential integrity $\\sigma$ keeps rows that satisfy a condition; projection $\\pi$ keeps chosen columns.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: **Selection** $\\sigma$ keeps rows that satisfy a condition; **projection** $\\pi$ keeps chosen columns. (Lecture 1, p. 4 — *Relational algebra: selection and projection*)"
+    },
+    {
+     "id": "q_54",
+     "lectureId": "lec_3005",
+     "page": 2,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “A _____ is a minimal superkey.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "projection"
+      },
+      {
+       "id": "b",
+       "text": "Referential integrity"
+      },
+      {
+       "id": "c",
+       "text": "candidate key"
+      },
+      {
+       "id": "d",
+       "text": "relational model"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "A **candidate key** is a minimal superkey. (Lecture 1, p. 2 — *Keys*)"
+    },
+    {
+     "id": "q_55",
+     "lectureId": "lec_3005",
+     "page": 5,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “An inner join keeps only matches; outer joins keep unmatched rows too, filling missing values with NULL.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 5 — *Joins*."
+    },
+    {
+     "id": "q_56",
+     "lectureId": "lec_3005",
+     "page": 3,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which term matches this description: “a foreign key must match an existing row (or be NULL).”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "relational model"
+      },
+      {
+       "id": "b",
+       "text": "natural join"
+      },
+      {
+       "id": "c",
+       "text": "Referential integrity"
+      },
+      {
+       "id": "d",
+       "text": "primary key"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "**Referential integrity** — a foreign key must match an existing row (or be NULL). (Lecture 1, p. 3 — *Integrity constraints*)"
+    },
+    {
+     "id": "q_57",
+     "lectureId": "lec_3005",
+     "page": 2,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “The _____ is the candidate key we choose.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "Selection"
+      },
+      {
+       "id": "b",
+       "text": "candidate key"
+      },
+      {
+       "id": "c",
+       "text": "relational model"
+      },
+      {
+       "id": "d",
+       "text": "primary key"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "The **primary key** is the candidate key we choose. (Lecture 1, p. 2 — *Keys*)"
+    },
+    {
+     "id": "q_58",
+     "lectureId": "lec_3005",
+     "page": 5,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “A natural join ⋈ combines tuples from two relations that agree on common attributes.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 5 — *Joins*."
+    },
+    {
+     "id": "q_59",
+     "lectureId": "lec_3005",
+     "page": 3,
+     "topic": "Relational algebra",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which term matches this description: “values must fit the attribute's type and checks.”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Domain constraints"
+      },
+      {
+       "id": "b",
+       "text": "candidate key"
+      },
+      {
+       "id": "c",
+       "text": "Selection"
+      },
+      {
+       "id": "d",
+       "text": "Entity integrity"
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "**Domain constraints** — values must fit the attribute's type and checks. (Lecture 1, p. 3 — *Integrity constraints*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4006",
+   "courseId": "crs_2002",
+   "title": "Normal forms",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3006"
+   ],
+   "difficulty": "hard",
+   "settings": {
+    "count": 10,
+    "types": [
+     "mcq",
+     "multi",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-12-01T23:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_60",
+     "lectureId": "lec_3006",
+     "page": 7,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “To normalize, _____ a table into smaller ones.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "BCNF"
+      },
+      {
+       "id": "b",
+       "text": "2NF"
+      },
+      {
+       "id": "c",
+       "text": "functional dependency"
+      },
+      {
+       "id": "d",
+       "text": "decompose"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "To normalize, **decompose** a table into smaller ones. (Lecture 4, p. 7 — *Decomposition*)"
+    },
+    {
+     "id": "q_61",
+     "lectureId": "lec_3006",
+     "page": 4,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Second normal form (2NF)”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "order_id, product_id is the key."
+      },
+      {
+       "id": "b",
+       "text": "A table is in 2NF if it is in 1NF and no non-key attribute depends on only part of a composite key (no partial dependency)."
+      },
+      {
+       "id": "c",
+       "text": "In Enrolment(student_id, course_id, course_title), course_title depends only on course_id, so move it to a Courses table."
+      },
+      {
+       "id": "d",
+       "text": "A column such as phones = \"555-1234, 555-9876\" breaks 1NF; move phone numbers into their own table."
+      }
+     ],
+     "correct": [
+      "c",
+      "b"
+     ],
+     "explanation": "From Lecture 4, p. 4 — *Second normal form (2NF)*: “In Enrolment(student_id, course_id, course_title), course_title depends only on course_id, so move it to a Courses table.” and “A table is in 2NF if it is in 1NF and no non-key attribute depends on only part of a composite key (no partial dependency).”."
+    },
+    {
+     "id": "q_62",
+     "lectureId": "lec_3006",
+     "page": 2,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “A Lossless $X \\rightarrow Y$ means that rows with the same values of $X$ always have the same values of $Y$.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: A **functional dependency** $X \\rightarrow Y$ means that rows with the same values of $X$ always have the same values of $Y$. (Lecture 4, p. 2 — *Functional dependencies*)"
+    },
+    {
+     "id": "q_63",
+     "lectureId": "lec_3006",
+     "page": 8,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Worked example”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Update anomaly — changing a fact in one row but not its copies."
+      },
+      {
+       "id": "b",
+       "text": "A table is in 3NF if it is in 2NF and no non-key attribute depends on another non-key attribute (no transitive dependency)."
+      },
+      {
+       "id": "c",
+       "text": "Start with Orders(order_id, customer_id, customer_email, product_id, qty, price)."
+      },
+      {
+       "id": "d",
+       "text": "BCNF is a stricter 3NF: for every non-trivial dependency X → Y, X must be a superkey."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Worked example” says: Start with `Orders(order_id, customer_id, customer_email, product_id, qty, price)`. (Lecture 4, p. 8 — *Worked example*)"
+    },
+    {
+     "id": "q_64",
+     "lectureId": "lec_3006",
+     "page": 1,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Why normalize”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Most 3NF tables are already in BCNF; the exceptions involve overlapping candidate keys."
+      },
+      {
+       "id": "b",
+       "text": "Normalization removes redundancy by splitting tables using functional dependencies."
+      },
+      {
+       "id": "c",
+       "text": "A table is in 3NF if it is in 2NF and no non-key attribute depends on another non-key attribute (no transitive dependency)."
+      },
+      {
+       "id": "d",
+       "text": "Update anomaly — changing a fact in one row but not its copies."
+      }
+     ],
+     "correct": [
+      "d",
+      "b"
+     ],
+     "explanation": "From Lecture 4, p. 1 — *Why normalize*: “Update anomaly — changing a fact in one row but not its copies.” and “Normalization removes redundancy by splitting tables using functional dependencies.”."
+    },
+    {
+     "id": "q_65",
+     "lectureId": "lec_3006",
+     "page": 6,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “functional dependency is a stricter 3NF: for every non-trivial dependency $X \\rightarrow Y$, $X$ must be a superkey.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: **BCNF** is a stricter 3NF: for every non-trivial dependency $X \\rightarrow Y$, $X$ must be a superkey. (Lecture 4, p. 6 — *Boyce–Codd normal form (BCNF)*)"
+    },
+    {
+     "id": "q_66",
+     "lectureId": "lec_3006",
+     "page": 5,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “A table is in _____ if it is in 2NF and no non-key attribute depends on another non-key attribute (no transitive dependency).”",
+     "options": [
+      {
+       "id": "a",
+       "text": "functional dependency"
+      },
+      {
+       "id": "b",
+       "text": "3NF"
+      },
+      {
+       "id": "c",
+       "text": "Dependency-preserving"
+      },
+      {
+       "id": "d",
+       "text": "partial dependency"
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "A table is in **3NF** if it is in 2NF and no non-key attribute depends on another non-key attribute (no **transitive dependency**). (Lecture 4, p. 5 — *Third normal form (3NF)*)"
+    },
+    {
+     "id": "q_67",
+     "lectureId": "lec_3006",
+     "page": 3,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “First normal form (1NF)”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "A column such as phones = \"555-1234, 555-9876\" breaks 1NF; move phone numbers into their own table."
+      },
+      {
+       "id": "b",
+       "text": "A functional dependency X → Y means that rows with the same values of X always have the same values of Y."
+      },
+      {
+       "id": "c",
+       "text": "BCNF is a stricter 3NF: for every non-trivial dependency X → Y, X must be a superkey."
+      },
+      {
+       "id": "d",
+       "text": "A table is in 1NF when every attribute holds a single, atomic value — no lists or repeating groups in one cell."
+      }
+     ],
+     "correct": [
+      "a",
+      "d"
+     ],
+     "explanation": "From Lecture 4, p. 3 — *First normal form (1NF)*: “A column such as phones = \"555-1234, 555-9876\" breaks 1NF; move phone numbers into their own table.” and “A table is in 1NF when every attribute holds a single, atomic value — no lists or repeating groups in one cell.”."
+    },
+    {
+     "id": "q_68",
+     "lectureId": "lec_3006",
+     "page": 7,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which term matches this description: “joining the pieces gives back exactly the original rows.”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Lossless"
+      },
+      {
+       "id": "b",
+       "text": "BCNF"
+      },
+      {
+       "id": "c",
+       "text": "anomalies"
+      },
+      {
+       "id": "d",
+       "text": "3NF"
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "**Lossless** — joining the pieces gives back exactly the original rows. (Lecture 4, p. 7 — *Decomposition*)"
+    },
+    {
+     "id": "q_69",
+     "lectureId": "lec_3006",
+     "page": 2,
+     "topic": "Normalization",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Functional dependencies”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Dependencies come from the meaning of the data, not from the current rows."
+      },
+      {
+       "id": "b",
+       "text": "For example, student_id → student_name."
+      },
+      {
+       "id": "c",
+       "text": "BCNF always allows a lossless decomposition but may not preserve every dependency; 3NF can guarantee both."
+      },
+      {
+       "id": "d",
+       "text": "Normalization removes redundancy by splitting tables using functional dependencies."
+      }
+     ],
+     "correct": [
+      "a",
+      "b"
+     ],
+     "explanation": "From Lecture 4, p. 2 — *Functional dependencies*: “Dependencies come from the meaning of the data, not from the current rows.” and “For example, student_id → student_name.”."
+    }
+   ]
+  },
+  {
+   "id": "qz_4007",
+   "courseId": "crs_2001",
+   "title": "Midterm review: web & HTTP",
+   "source": "ai",
+   "lectureIds": [
+    "lec_3001",
+    "lec_3002"
+   ],
+   "difficulty": "mixed",
+   "settings": {
+    "count": 10,
+    "types": [
+     "mcq",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-11-23T22:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_70",
+     "lectureId": "lec_3001",
+     "page": 7,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Developer tools”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "The browser's developer tools are your best debugging friend."
+      },
+      {
+       "id": "b",
+       "text": "The path identifies the resource; the query string adds options such as filters or sorting."
+      },
+      {
+       "id": "c",
+       "text": "Authorization — credentials such as a bearer token."
+      },
+      {
+       "id": "d",
+       "text": "GET — read a resource."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Developer tools” says: The browser's developer tools are your best debugging friend. (Lecture 1, p. 7 — *Developer tools*)"
+    },
+    {
+     "id": "q_71",
+     "lectureId": "lec_3002",
+     "page": 7,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Most modern APIs exchange JSON.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 2, p. 7 — *JSON payloads*."
+    },
+    {
+     "id": "q_72",
+     "lectureId": "lec_3001",
+     "page": 2,
+     "topic": "Web platform",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “The web is a _____ system.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "5xx server error"
+      },
+      {
+       "id": "b",
+       "text": "JSON"
+      },
+      {
+       "id": "c",
+       "text": "Host"
+      },
+      {
+       "id": "d",
+       "text": "client–server"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "The web is a **client–server** system. (Lecture 1, p. 2 — *Clients and servers*)"
+    },
+    {
+     "id": "q_73",
+     "lectureId": "lec_3002",
+     "page": 1,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “HTTP (Hypertext Transfer Protocol) is a text-based, stateless protocol.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 2, p. 1 — *What HTTP is*."
+    },
+    {
+     "id": "q_74",
+     "lectureId": "lec_3001",
+     "page": 4,
+     "topic": "Web platform",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The request/response cycle”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "The browser resolves the host name with DNS."
+      },
+      {
+       "id": "b",
+       "text": "A static page is a file sent exactly as it is stored."
+      },
+      {
+       "id": "c",
+       "text": "We use the classic LAMP stack: Linux, Apache, MySQL and PHP."
+      },
+      {
+       "id": "d",
+       "text": "PATCH — change part of a resource."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“The request/response cycle” says: The browser resolves the host name with DNS. (Lecture 1, p. 4 — *The request/response cycle*)"
+    },
+    {
+     "id": "q_75",
+     "lectureId": "lec_3002",
+     "page": 6,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “Avoid verbs in paths such as /getCourses — the method already says \"get\".”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 2, p. 6 — *Designing resource URLs*."
+    },
+    {
+     "id": "q_76",
+     "lectureId": "lec_3001",
+     "page": 3,
+     "topic": "Web platform",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Anatomy of a URL”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Port — 443 (implied for HTTPS)"
+      },
+      {
+       "id": "b",
+       "text": "Apache receives the request, hands .php files to the PHP interpreter, and PHP connects to MySQL with PDO."
+      },
+      {
+       "id": "c",
+       "text": "Avoid verbs in paths such as /getCourses — the method already says \"get\"."
+      },
+      {
+       "id": "d",
+       "text": "Cache-Control — how long a response may be cached."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Anatomy of a URL” says: **Port** — `443` (implied for HTTPS) (Lecture 1, p. 3 — *Anatomy of a URL*)"
+    },
+    {
+     "id": "q_77",
+     "lectureId": "lec_3002",
+     "page": 2,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “The method says what the client wants to do with a resource.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 2, p. 2 — *HTTP methods*."
+    },
+    {
+     "id": "q_78",
+     "lectureId": "lec_3001",
+     "page": 6,
+     "topic": "Web platform",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “We use the classic _____ stack: Linux, Apache, MySQL and PHP.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "LAMP"
+      },
+      {
+       "id": "b",
+       "text": "resources"
+      },
+      {
+       "id": "c",
+       "text": "GET"
+      },
+      {
+       "id": "d",
+       "text": "JSON"
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "We use the classic **LAMP** stack: Linux, Apache, MySQL and PHP. (Lecture 1, p. 6 — *The LAMP stack*)"
+    },
+    {
+     "id": "q_79",
+     "lectureId": "lec_3002",
+     "page": 5,
+     "topic": "HTTP methods & status codes",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Each resource has a URL, and the HTTP method expresses the action.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 2, p. 5 — *What makes an API RESTful*."
+    }
+   ]
+  },
+  {
+   "id": "qz_4008",
+   "courseId": "crs_2003",
+   "title": "Linear regression basics",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3007"
+   ],
+   "difficulty": "easy",
+   "settings": {
+    "count": 10,
+    "types": [
+     "mcq",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-12-05T22:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_80",
+     "lectureId": "lec_3007",
+     "page": 4,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The normal equation”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Linear regression assumes a roughly linear relationship, independent errors and constant error variance."
+      },
+      {
+       "id": "b",
+       "text": "Squaring makes all errors positive and punishes large errors more than small ones."
+      },
+      {
+       "id": "c",
+       "text": "A large gap between training and test error suggests overfitting."
+      },
+      {
+       "id": "d",
+       "text": "It is exact but costs about O(d3) to invert, so for many features we use gradient descent instead."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“The normal equation” says: It is exact but costs about $O(d^3)$ to invert, so for many features we use gradient descent instead. (Lecture 7, p. 4 — *The normal equation*)"
+    },
+    {
+     "id": "q_81",
+     "lectureId": "lec_3007",
+     "page": 5,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Suppose y = 2 + 0.5x, where x is lecture pages and y is hours of study.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 7, p. 5 — *Example: predicting study time*."
+    },
+    {
+     "id": "q_82",
+     "lectureId": "lec_3007",
+     "page": 1,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Supervised learning recap”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Linear regression assumes a roughly linear relationship, independent errors and constant error variance."
+      },
+      {
+       "id": "b",
+       "text": "It is exact but costs about O(d3) to invert, so for many features we use gradient descent instead."
+      },
+      {
+       "id": "c",
+       "text": "When the target y is a continuous number, the task is regression."
+      },
+      {
+       "id": "d",
+       "text": "Suppose y = 2 + 0.5x, where x is lecture pages and y is hours of study."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Supervised learning recap” says: When the target $y$ is a continuous number, the task is **regression**. (Lecture 7, p. 1 — *Supervised learning recap*)"
+    },
+    {
+     "id": "q_83",
+     "lectureId": "lec_3007",
+     "page": 2,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “w0 is the intercept (bias) and each wj says how much the prediction changes when feature xj increases by one.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 7, p. 2 — *The linear model*."
+    },
+    {
+     "id": "q_84",
+     "lectureId": "lec_3007",
+     "page": 6,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Evaluating a regression model”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Suppose y = 2 + 0.5x, where x is lecture pages and y is hours of study."
+      },
+      {
+       "id": "b",
+       "text": "Squaring makes all errors positive and punishes large errors more than small ones."
+      },
+      {
+       "id": "c",
+       "text": "RMSE = MSE, in the same units as y."
+      },
+      {
+       "id": "d",
+       "text": "It is exact but costs about O(d3) to invert, so for many features we use gradient descent instead."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Evaluating a regression model” says: **RMSE** $= \\sqrt{\\text{MSE}}$, in the same units as $y$. (Lecture 7, p. 6 — *Evaluating a regression model*)"
+    },
+    {
+     "id": "q_85",
+     "lectureId": "lec_3007",
+     "page": 3,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Squaring makes all errors positive and punishes large errors more than small ones.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 7, p. 3 — *Mean squared error*."
+    },
+    {
+     "id": "q_86",
+     "lectureId": "lec_3007",
+     "page": 7,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Assumptions and limits”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Squaring makes all errors positive and punishes large errors more than small ones."
+      },
+      {
+       "id": "b",
+       "text": "In supervised learning we learn a function from labelled examples (xi, yi)."
+      },
+      {
+       "id": "c",
+       "text": "A large gap between training and test error suggests overfitting."
+      },
+      {
+       "id": "d",
+       "text": "Outliers can pull the line strongly because errors are squared."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“Assumptions and limits” says: Outliers can pull the line strongly because errors are squared. (Lecture 7, p. 7 — *Assumptions and limits*)"
+    },
+    {
+     "id": "q_87",
+     "lectureId": "lec_3007",
+     "page": 5,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Example: predicting study time”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Suppose y = 2 + 0.5x, where x is lecture pages and y is hours of study."
+      },
+      {
+       "id": "b",
+       "text": "It is exact but costs about O(d3) to invert, so for many features we use gradient descent instead."
+      },
+      {
+       "id": "c",
+       "text": "w0 is the intercept (bias) and each wj says how much the prediction changes when feature xj increases by one."
+      },
+      {
+       "id": "d",
+       "text": "In supervised learning we learn a function from labelled examples (xi, yi)."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Example: predicting study time” says: Suppose $\\hat{y} = 2 + 0.5x$, where $x$ is lecture pages and $\\hat{y}$ is hours of study. (Lecture 7, p. 5 — *Example: predicting study time*)"
+    },
+    {
+     "id": "q_88",
+     "lectureId": "lec_3007",
+     "page": 1,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “When the target y is a continuous number, the task is regression.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 7, p. 1 — *Supervised learning recap*."
+    },
+    {
+     "id": "q_89",
+     "lectureId": "lec_3007",
+     "page": 2,
+     "topic": "Linear regression",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The linear model”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "A 20-page lecture predicts 2 + 0.5 × 20 = 12 hours."
+      },
+      {
+       "id": "b",
+       "text": "A large gap between training and test error suggests overfitting."
+      },
+      {
+       "id": "c",
+       "text": "w0 is the intercept (bias) and each wj says how much the prediction changes when feature xj increases by one."
+      },
+      {
+       "id": "d",
+       "text": "Outliers can pull the line strongly because errors are squared."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“The linear model” says: $w_0$ is the intercept (bias) and each $w_j$ says how much the prediction changes when feature $x_j$ increases by one. (Lecture 7, p. 2 — *The linear model*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4009",
+   "courseId": "crs_2003",
+   "title": "Gradient descent",
+   "source": "ai",
+   "lectureIds": [
+    "lec_3008"
+   ],
+   "difficulty": "medium",
+   "settings": {
+    "count": 8,
+    "types": [
+     "mcq",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-12-08T23:06:22.130Z",
+   "questions": [
+    {
+     "id": "q_90",
+     "lectureId": "lec_3008",
+     "page": 7,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “_____ (standardising each feature) makes convergence much faster.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "Batch GD"
+      },
+      {
+       "id": "b",
+       "text": "Mini-batch GD"
+      },
+      {
+       "id": "c",
+       "text": "minimise the loss iteratively"
+      },
+      {
+       "id": "d",
+       "text": "Feature scaling"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "**Feature scaling** (standardising each feature) makes convergence much faster. (Lecture 8, p. 7 — *Convergence*)"
+    },
+    {
+     "id": "q_91",
+     "lectureId": "lec_3008",
+     "page": 8,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Adaptive methods such as Just right keep a per-weight learning rate.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: Adaptive methods such as **Adam** keep a per-weight learning rate. (Lecture 8, p. 8 — *Beyond plain gradient descent*)"
+    },
+    {
+     "id": "q_92",
+     "lectureId": "lec_3008",
+     "page": 4,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which term matches this description: “progress is very slow.”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Mini-batch GD"
+      },
+      {
+       "id": "b",
+       "text": "Too small"
+      },
+      {
+       "id": "c",
+       "text": "learning rate"
+      },
+      {
+       "id": "d",
+       "text": "Stochastic GD (SGD)"
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "**Too small** — progress is very slow. (Lecture 8, p. 4 — *Choosing the learning rate*)"
+    },
+    {
+     "id": "q_93",
+     "lectureId": "lec_3008",
+     "page": 2,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “$\\eta$ is the Feature scaling.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: $\\eta$ is the **learning rate**. (Lecture 8, p. 2 — *The update rule*)"
+    },
+    {
+     "id": "q_94",
+     "lectureId": "lec_3008",
+     "page": 1,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “When there is no closed-form solution, or the data is too large to invert $X^\\top X$, we _____.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "learning rate"
+      },
+      {
+       "id": "b",
+       "text": "minimise the loss iteratively"
+      },
+      {
+       "id": "c",
+       "text": "Batch GD"
+      },
+      {
+       "id": "d",
+       "text": "Just right"
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "When there is no closed-form solution, or the data is too large to invert $X^\\top X$, we **minimise the loss iteratively**. (Lecture 8, p. 1 — *Why gradient descent*)"
+    },
+    {
+     "id": "q_95",
+     "lectureId": "lec_3008",
+     "page": 3,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Each step uses the current residuals y - Xw to decide which way to move.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 8, p. 3 — *Gradient of MSE*."
+    },
+    {
+     "id": "q_96",
+     "lectureId": "lec_3008",
+     "page": 5,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “_____ uses all $n$ examples per step: stable but slow on big data.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "Stochastic GD (SGD)"
+      },
+      {
+       "id": "b",
+       "text": "Feature scaling"
+      },
+      {
+       "id": "c",
+       "text": "Batch GD"
+      },
+      {
+       "id": "d",
+       "text": "Too large"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "**Batch GD** uses all $n$ examples per step: stable but slow on big data. (Lecture 8, p. 5 — *Batch, stochastic and mini-batch*)"
+    },
+    {
+     "id": "q_97",
+     "lectureId": "lec_3008",
+     "page": 8,
+     "topic": "Gradient descent",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “Adaptive methods such as _____ keep a per-weight learning rate.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "Adam"
+      },
+      {
+       "id": "b",
+       "text": "Stochastic GD (SGD)"
+      },
+      {
+       "id": "c",
+       "text": "minimise the loss iteratively"
+      },
+      {
+       "id": "d",
+       "text": "Feature scaling"
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "Adaptive methods such as **Adam** keep a per-weight learning rate. (Lecture 8, p. 8 — *Beyond plain gradient descent*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4010",
+   "courseId": "crs_2004",
+   "title": "Conditional probability",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3009"
+   ],
+   "difficulty": "medium",
+   "settings": {
+    "count": 8,
+    "types": [
+     "mcq",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-11-29T19:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_98",
+     "lectureId": "lec_3009",
+     "page": 2,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “The probability of $A$ _____ that $B$ has happened is.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "tree diagram"
+      },
+      {
+       "id": "b",
+       "text": "multiplication rule"
+      },
+      {
+       "id": "c",
+       "text": "given"
+      },
+      {
+       "id": "d",
+       "text": "independent"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "The probability of $A$ **given** that $B$ has happened is. (Lecture 3, p. 2 — *Conditional probability*)"
+    },
+    {
+     "id": "q_99",
+     "lectureId": "lec_3009",
+     "page": 3,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “It is how we compute the probability of a sequence of events, such as drawing two aces in a row.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 3 — *The multiplication rule*."
+    },
+    {
+     "id": "q_100",
+     "lectureId": "lec_3009",
+     "page": 6,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Worked example: drawing cards”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "It is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+      },
+      {
+       "id": "b",
+       "text": "Independent is not the same as mutually exclusive: exclusive events with positive probability are always dependent."
+      },
+      {
+       "id": "c",
+       "text": "A probability P(A) is a number between 0 and 1."
+      },
+      {
+       "id": "d",
+       "text": "Draw two cards without replacement."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“Worked example: drawing cards” says: Draw two cards without replacement. (Lecture 3, p. 6 — *Worked example: drawing cards*)"
+    },
+    {
+     "id": "q_101",
+     "lectureId": "lec_3009",
+     "page": 4,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Independent is not the same as mutually exclusive: exclusive events with positive probability are always dependent.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 4 — *Independence*."
+    },
+    {
+     "id": "q_102",
+     "lectureId": "lec_3009",
+     "page": 1,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Probability refresher”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "It is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+      },
+      {
+       "id": "b",
+       "text": "A probability P(A) is a number between 0 and 1."
+      },
+      {
+       "id": "c",
+       "text": "Conditioning shrinks the sample space to the outcomes where B is true."
+      },
+      {
+       "id": "d",
+       "text": "Trees are the easiest way to set up total-probability and Bayes problems."
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "“Probability refresher” says: A probability $P(A)$ is a number between 0 and 1. (Lecture 3, p. 1 — *Probability refresher*)"
+    },
+    {
+     "id": "q_103",
+     "lectureId": "lec_3009",
+     "page": 5,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "true_false",
+     "prompt": "True or false: “Use it when A is easier to analyse within each case Bi.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 5 — *The law of total probability*."
+    },
+    {
+     "id": "q_104",
+     "lectureId": "lec_3009",
+     "page": 7,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “A _____ lays out conditional probabilities branch by branch.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "multiplication rule"
+      },
+      {
+       "id": "b",
+       "text": "independent"
+      },
+      {
+       "id": "c",
+       "text": "tree diagram"
+      },
+      {
+       "id": "d",
+       "text": "given"
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "A **tree diagram** lays out conditional probabilities branch by branch. (Lecture 3, p. 7 — *Tree diagrams*)"
+    },
+    {
+     "id": "q_105",
+     "lectureId": "lec_3009",
+     "page": 3,
+     "topic": "Conditional probability",
+     "difficulty": "medium",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The multiplication rule”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Conditioning shrinks the sample space to the outcomes where B is true."
+      },
+      {
+       "id": "b",
+       "text": "Trees are the easiest way to set up total-probability and Bayes problems."
+      },
+      {
+       "id": "c",
+       "text": "Independent is not the same as mutually exclusive: exclusive events with positive probability are always dependent."
+      },
+      {
+       "id": "d",
+       "text": "It is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“The multiplication rule” says: It is how we compute the probability of a sequence of events, such as drawing two aces in a row. (Lecture 3, p. 3 — *The multiplication rule*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4011",
+   "courseId": "crs_2004",
+   "title": "Conditional probability II",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3009"
+   ],
+   "difficulty": "hard",
+   "settings": {
+    "count": 16,
+    "types": [
+     "mcq",
+     "multi",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-12-02T19:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_106",
+     "lectureId": "lec_3009",
+     "page": 6,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Worked example: drawing cards”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "For any events, P(A ∪ B) = P(A) + P(B) - P(A ∩ B), and the complement rule gives P(Ac) = 1 - P(A)."
+      },
+      {
+       "id": "b",
+       "text": "The probability of A given that B has happened is."
+      },
+      {
+       "id": "c",
+       "text": "The second probability changes because one ace is already gone — the draws are not independent."
+      },
+      {
+       "id": "d",
+       "text": "It is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Worked example: drawing cards” says: The second probability changes because one ace is already gone — the draws are not independent. (Lecture 3, p. 6 — *Worked example: drawing cards*)"
+    },
+    {
+     "id": "q_107",
+     "lectureId": "lec_3009",
+     "page": 1,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Probability refresher”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Conditioning shrinks the sample space to the outcomes where B is true."
+      },
+      {
+       "id": "b",
+       "text": "A probability P(A) is a number between 0 and 1."
+      },
+      {
+       "id": "c",
+       "text": "For any events, P(A ∪ B) = P(A) + P(B) - P(A ∩ B), and the complement rule gives P(Ac) = 1 - P(A)."
+      },
+      {
+       "id": "d",
+       "text": "A tree diagram lays out conditional probabilities branch by branch."
+      }
+     ],
+     "correct": [
+      "b",
+      "c"
+     ],
+     "explanation": "From Lecture 3, p. 1 — *Probability refresher*: “A probability P(A) is a number between 0 and 1.” and “For any events, P(A ∪ B) = P(A) + P(B) - P(A ∩ B), and the complement rule gives P(Ac) = 1 - P(A).”."
+    },
+    {
+     "id": "q_108",
+     "lectureId": "lec_3009",
+     "page": 3,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “It is how we compute the probability of a sequence of events, such as drawing two aces in a row.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 3 — *The multiplication rule*."
+    },
+    {
+     "id": "q_109",
+     "lectureId": "lec_3009",
+     "page": 4,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Independence”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "It is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+      },
+      {
+       "id": "b",
+       "text": "Conditioning shrinks the sample space to the outcomes where B is true."
+      },
+      {
+       "id": "c",
+       "text": "Independent is not the same as mutually exclusive: exclusive events with positive probability are always dependent."
+      },
+      {
+       "id": "d",
+       "text": "Draw two cards without replacement."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Independence” says: Independent is not the same as mutually exclusive: exclusive events with positive probability are always *dependent*. (Lecture 3, p. 4 — *Independence*)"
+    },
+    {
+     "id": "q_110",
+     "lectureId": "lec_3009",
+     "page": 7,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Tree diagrams”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Use it when A is easier to analyse within each case Bi."
+      },
+      {
+       "id": "b",
+       "text": "A tree diagram lays out conditional probabilities branch by branch."
+      },
+      {
+       "id": "c",
+       "text": "Trees are the easiest way to set up total-probability and Bayes problems."
+      },
+      {
+       "id": "d",
+       "text": "Independent is not the same as mutually exclusive: exclusive events with positive probability are always dependent."
+      }
+     ],
+     "correct": [
+      "c",
+      "b"
+     ],
+     "explanation": "From Lecture 3, p. 7 — *Tree diagrams*: “Trees are the easiest way to set up total-probability and Bayes problems.” and “A tree diagram lays out conditional probabilities branch by branch.”."
+    },
+    {
+     "id": "q_111",
+     "lectureId": "lec_3009",
+     "page": 5,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “Use it when A is easier to analyse within each case Bi.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 5 — *The law of total probability*."
+    },
+    {
+     "id": "q_112",
+     "lectureId": "lec_3009",
+     "page": 2,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “The probability of $A$ _____ that $B$ has happened is.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "multiplication rule"
+      },
+      {
+       "id": "b",
+       "text": "independent"
+      },
+      {
+       "id": "c",
+       "text": "tree diagram"
+      },
+      {
+       "id": "d",
+       "text": "given"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "The probability of $A$ **given** that $B$ has happened is. (Lecture 3, p. 2 — *Conditional probability*)"
+    },
+    {
+     "id": "q_113",
+     "lectureId": "lec_3009",
+     "page": 6,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “The second probability changes because one ace is already gone — the draws are not independent.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 6 — *Worked example: drawing cards*."
+    },
+    {
+     "id": "q_114",
+     "lectureId": "lec_3009",
+     "page": 1,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Probability refresher”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "A probability P(A) is a number between 0 and 1."
+      },
+      {
+       "id": "b",
+       "text": "Conditioning shrinks the sample space to the outcomes where B is true."
+      },
+      {
+       "id": "c",
+       "text": "A tree diagram lays out conditional probabilities branch by branch."
+      },
+      {
+       "id": "d",
+       "text": "Independent is not the same as mutually exclusive: exclusive events with positive probability are always dependent."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Probability refresher” says: A probability $P(A)$ is a number between 0 and 1. (Lecture 3, p. 1 — *Probability refresher*)"
+    },
+    {
+     "id": "q_115",
+     "lectureId": "lec_3009",
+     "page": 4,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “Independent is not the same as mutually exclusive: exclusive events with positive probability are always dependent.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 4 — *Independence*."
+    },
+    {
+     "id": "q_116",
+     "lectureId": "lec_3009",
+     "page": 7,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “A multiplication rule lays out conditional probabilities branch by branch.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "f"
+     ],
+     "explanation": "False — the lecture says: A **tree diagram** lays out conditional probabilities branch by branch. (Lecture 3, p. 7 — *Tree diagrams*)"
+    },
+    {
+     "id": "q_117",
+     "lectureId": "lec_3009",
+     "page": 5,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The law of total probability”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Use it when A is easier to analyse within each case Bi."
+      },
+      {
+       "id": "b",
+       "text": "It is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+      },
+      {
+       "id": "c",
+       "text": "The probability of A given that B has happened is."
+      },
+      {
+       "id": "d",
+       "text": "A tree diagram lays out conditional probabilities branch by branch."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“The law of total probability” says: Use it when $A$ is easier to analyse within each case $B_i$. (Lecture 3, p. 5 — *The law of total probability*)"
+    },
+    {
+     "id": "q_118",
+     "lectureId": "lec_3009",
+     "page": 2,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "multi",
+     "prompt": "Which of these statements come from “Conditional probability”? Select all that apply.",
+     "options": [
+      {
+       "id": "a",
+       "text": "Draw two cards without replacement."
+      },
+      {
+       "id": "b",
+       "text": "Conditioning shrinks the sample space to the outcomes where B is true."
+      },
+      {
+       "id": "c",
+       "text": "Use it when A is easier to analyse within each case Bi."
+      },
+      {
+       "id": "d",
+       "text": "The probability of A given that B has happened is."
+      }
+     ],
+     "correct": [
+      "d",
+      "b"
+     ],
+     "explanation": "From Lecture 3, p. 2 — *Conditional probability*: “The probability of A given that B has happened is.” and “Conditioning shrinks the sample space to the outcomes where B is true.”."
+    },
+    {
+     "id": "q_119",
+     "lectureId": "lec_3009",
+     "page": 3,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “The multiplication rule”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "It is how we compute the probability of a sequence of events, such as drawing two aces in a row."
+      },
+      {
+       "id": "b",
+       "text": "Trees are the easiest way to set up total-probability and Bayes problems."
+      },
+      {
+       "id": "c",
+       "text": "Conditioning shrinks the sample space to the outcomes where B is true."
+      },
+      {
+       "id": "d",
+       "text": "Use it when A is easier to analyse within each case Bi."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“The multiplication rule” says: It is how we compute the probability of a sequence of events, such as drawing two aces in a row. (Lecture 3, p. 3 — *The multiplication rule*)"
+    },
+    {
+     "id": "q_120",
+     "lectureId": "lec_3009",
+     "page": 6,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "true_false",
+     "prompt": "True or false: “Draw two cards without replacement.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 3, p. 6 — *Worked example: drawing cards*."
+    },
+    {
+     "id": "q_121",
+     "lectureId": "lec_3009",
+     "page": 7,
+     "topic": "Conditional probability",
+     "difficulty": "hard",
+     "type": "mcq",
+     "prompt": "Fill in the blank: “A _____ lays out conditional probabilities branch by branch.”",
+     "options": [
+      {
+       "id": "a",
+       "text": "given"
+      },
+      {
+       "id": "b",
+       "text": "multiplication rule"
+      },
+      {
+       "id": "c",
+       "text": "independent"
+      },
+      {
+       "id": "d",
+       "text": "tree diagram"
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "A **tree diagram** lays out conditional probabilities branch by branch. (Lecture 3, p. 7 — *Tree diagrams*)"
+    }
+   ]
+  },
+  {
+   "id": "qz_4012",
+   "courseId": "crs_2005",
+   "title": "Semantic HTML",
+   "source": "lecture",
+   "lectureIds": [
+    "lec_3011"
+   ],
+   "difficulty": "easy",
+   "settings": {
+    "count": 20,
+    "types": [
+     "mcq",
+     "true_false"
+    ],
+    "explanations": true,
+    "timeLimitMin": null
+   },
+   "status": "ready",
+   "createdAt": "2026-02-20T19:00:00.000Z",
+   "questions": [
+    {
+     "id": "q_122",
+     "lectureId": "lec_3011",
+     "page": 5,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Accessible forms”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Group related controls with <fieldset> and <legend>, and use the right input type (email, number, date) for better keyboards on mobile."
+      },
+      {
+       "id": "b",
+       "text": "Using a <div> with a click handler breaks keyboard access — buttons and links are focusable and work with Enter or Space for free."
+      },
+      {
+       "id": "c",
+       "text": "A <nav> says \"this is navigation\"; a <div class=\"nav\"> says nothing."
+      },
+      {
+       "id": "d",
+       "text": "Screen-reader users jump between these landmarks, so use exactly one <main> per page."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Accessible forms” says: Group related controls with `<fieldset>` and `<legend>`, and use the right input `type` (email, number, date) for better keyboards on mobile. (Lecture 1, p. 5 — *Accessible forms*)"
+    },
+    {
+     "id": "q_123",
+     "lectureId": "lec_3011",
+     "page": 4,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “<article> is self-contained content that would make sense on its own, such as a blog post.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 4 — *Article and section*."
+    },
+    {
+     "id": "q_124",
+     "lectureId": "lec_3011",
+     "page": 6,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Buttons versus links”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Group related controls with <fieldset> and <legend>, and use the right input type (email, number, date) for better keyboards on mobile."
+      },
+      {
+       "id": "b",
+       "text": "A link (<a href>) goes somewhere; a button does something on the current page."
+      },
+      {
+       "id": "c",
+       "text": "If you just need a styling hook, use a <div>."
+      },
+      {
+       "id": "d",
+       "text": "Many screen-reader users navigate by headings, so the outline should read like a table of contents."
+      }
+     ],
+     "correct": [
+      "b"
+     ],
+     "explanation": "“Buttons versus links” says: A **link** (`<a href>`) goes somewhere; a **button** does something on the current page. (Lecture 1, p. 6 — *Buttons versus links*)"
+    },
+    {
+     "id": "q_125",
+     "lectureId": "lec_3011",
+     "page": 3,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Use one <h1> for the page title and nest <h2>–<h6> in order without skipping levels.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 3 — *Headings and outline*."
+    },
+    {
+     "id": "q_126",
+     "lectureId": "lec_3011",
+     "page": 1,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “What semantic HTML means”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Group related controls with <fieldset> and <legend>, and use the right input type (email, number, date) for better keyboards on mobile."
+      },
+      {
+       "id": "b",
+       "text": "Screen-reader users jump between these landmarks, so use exactly one <main> per page."
+      },
+      {
+       "id": "c",
+       "text": "Using a <div> with a click handler breaks keyboard access — buttons and links are focusable and work with Enter or Space for free."
+      },
+      {
+       "id": "d",
+       "text": "Semantic HTML uses elements for their meaning, not their look."
+      }
+     ],
+     "correct": [
+      "d"
+     ],
+     "explanation": "“What semantic HTML means” says: **Semantic HTML** uses elements for their meaning, not their look. (Lecture 1, p. 1 — *What semantic HTML means*)"
+    },
+    {
+     "id": "q_127",
+     "lectureId": "lec_3011",
+     "page": 2,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Screen-reader users jump between these landmarks, so use exactly one <main> per page.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 2 — *Page landmarks*."
+    },
+    {
+     "id": "q_128",
+     "lectureId": "lec_3011",
+     "page": 5,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Group related controls with <fieldset> and <legend>, and use the right input type (email, number, date) for better keyboards on mobile.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 5 — *Accessible forms*."
+    },
+    {
+     "id": "q_129",
+     "lectureId": "lec_3011",
+     "page": 4,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Article and section”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Screen-reader users jump between these landmarks, so use exactly one <main> per page."
+      },
+      {
+       "id": "b",
+       "text": "Many screen-reader users navigate by headings, so the outline should read like a table of contents."
+      },
+      {
+       "id": "c",
+       "text": "If you just need a styling hook, use a <div>."
+      },
+      {
+       "id": "d",
+       "text": "A link (<a href>) goes somewhere; a button does something on the current page."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Article and section” says: If you just need a styling hook, use a `<div>`. (Lecture 1, p. 4 — *Article and section*)"
+    },
+    {
+     "id": "q_130",
+     "lectureId": "lec_3011",
+     "page": 6,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Using a <div> with a click handler breaks keyboard access — buttons and links are focusable and work with Enter or Space for free.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 6 — *Buttons versus links*."
+    },
+    {
+     "id": "q_131",
+     "lectureId": "lec_3011",
+     "page": 3,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Headings and outline”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Many screen-reader users navigate by headings, so the outline should read like a table of contents."
+      },
+      {
+       "id": "b",
+       "text": "A link (<a href>) goes somewhere; a button does something on the current page."
+      },
+      {
+       "id": "c",
+       "text": "Screen-reader users jump between these landmarks, so use exactly one <main> per page."
+      },
+      {
+       "id": "d",
+       "text": "A <nav> says \"this is navigation\"; a <div class=\"nav\"> says nothing."
+      }
+     ],
+     "correct": [
+      "a"
+     ],
+     "explanation": "“Headings and outline” says: Many screen-reader users navigate by headings, so the outline should read like a table of contents. (Lecture 1, p. 3 — *Headings and outline*)"
+    },
+    {
+     "id": "q_132",
+     "lectureId": "lec_3011",
+     "page": 1,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Meaning helps screen readers, search engines and other developers.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 1 — *What semantic HTML means*."
+    },
+    {
+     "id": "q_133",
+     "lectureId": "lec_3011",
+     "page": 2,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "mcq",
+     "prompt": "Which statement comes from the section “Page landmarks”?",
+     "options": [
+      {
+       "id": "a",
+       "text": "If you just need a styling hook, use a <div>."
+      },
+      {
+       "id": "b",
+       "text": "Many screen-reader users navigate by headings, so the outline should read like a table of contents."
+      },
+      {
+       "id": "c",
+       "text": "Screen-reader users jump between these landmarks, so use exactly one <main> per page."
+      },
+      {
+       "id": "d",
+       "text": "A link (<a href>) goes somewhere; a button does something on the current page."
+      }
+     ],
+     "correct": [
+      "c"
+     ],
+     "explanation": "“Page landmarks” says: Screen-reader users jump between these landmarks, so use exactly one `<main>` per page. (Lecture 1, p. 2 — *Page landmarks*)"
+    },
+    {
+     "id": "q_134",
+     "lectureId": "lec_3011",
+     "page": 4,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “If you just need a styling hook, use a <div>.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 4 — *Article and section*."
+    },
+    {
+     "id": "q_135",
+     "lectureId": "lec_3011",
+     "page": 3,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Many screen-reader users navigate by headings, so the outline should read like a table of contents.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 3 — *Headings and outline*."
+    },
+    {
+     "id": "q_136",
+     "lectureId": "lec_3011",
+     "page": 1,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “A <nav> says \"this is navigation\"; a <div class=\"nav\"> says nothing.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 1 — *What semantic HTML means*."
+    },
+    {
+     "id": "q_137",
+     "lectureId": "lec_3011",
+     "page": 5,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Every input needs a <label> connected with for/id.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 5 — *Accessible forms*."
+    },
+    {
+     "id": "q_138",
+     "lectureId": "lec_3011",
+     "page": 1,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “Semantic HTML uses elements for their meaning, not their look.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 1 — *What semantic HTML means*."
+    },
+    {
+     "id": "q_139",
+     "lectureId": "lec_3011",
+     "page": 6,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “A link (<a href>) goes somewhere; a button does something on the current page.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 6 — *Buttons versus links*."
+    },
+    {
+     "id": "q_140",
+     "lectureId": "lec_3011",
+     "page": 4,
+     "topic": "HTML semantics",
+     "difficulty": "easy",
+     "type": "true_false",
+     "prompt": "True or false: “<section> groups related content and usually has a heading.”",
+     "options": [
+      {
+       "id": "t",
+       "text": "True"
+      },
+      {
+       "id": "f",
+       "text": "False"
+      }
+     ],
+     "correct": [
+      "t"
+     ],
+     "explanation": "True — Lecture 1, p. 4 — *Article and section*."
+    }
+   ]
+  }
+ ],
+ "attempts": [
+  {
+   "id": "att_1",
+   "quizId": "qz_4001",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_1": "a",
+    "q_2": "t",
+    "q_3": "b",
+    "q_4": "t",
+    "q_5": "a",
+    "q_6": "t",
+    "q_7": "b",
+    "q_8": "c",
+    "q_9": "t",
+    "q_10": "d",
+    "q_11": "t",
+    "q_12": "c"
+   },
+   "currentIndex": 11,
+   "flagged": [
+    "q_1"
+   ],
+   "order": [
+    "q_1",
+    "q_2",
+    "q_3",
+    "q_4",
+    "q_5",
+    "q_6",
+    "q_7",
+    "q_8",
+    "q_9",
+    "q_10",
+    "q_11",
+    "q_12"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-11-30T01:53:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-11-30T02:00:00.000Z",
+   "resultsViewedAt": "2026-11-30T02:00:00.000Z",
+   "score": 11,
+   "total": 12,
+   "percent": 92,
+   "perQuestion": [
+    {
+     "questionId": "q_1",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_2",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_3",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_4",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_5",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_6",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_7",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_8",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_9",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_10",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_11",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_12",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_2",
+   "quizId": "qz_4002",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_13": "d",
+    "q_14": "t",
+    "q_15": "t",
+    "q_16": "a",
+    "q_17": [
+     "c",
+     "a"
+    ],
+    "q_18": "f",
+    "q_19": "a",
+    "q_20": [
+     "c",
+     "a"
+    ],
+    "q_21": "a",
+    "q_22": [
+     "b",
+     "c"
+    ]
+   },
+   "currentIndex": 9,
+   "flagged": [
+    "q_15"
+   ],
+   "order": [
+    "q_13",
+    "q_14",
+    "q_15",
+    "q_16",
+    "q_17",
+    "q_18",
+    "q_19",
+    "q_20",
+    "q_21",
+    "q_22"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-12-08T03:51:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-12-08T04:00:00.000Z",
+   "resultsViewedAt": "2026-12-08T04:00:00.000Z",
+   "score": 8,
+   "total": 10,
+   "percent": 80,
+   "perQuestion": [
+    {
+     "questionId": "q_13",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_14",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_15",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_16",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_17",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_18",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_19",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_20",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_21",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_22",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_3",
+   "quizId": "qz_4003",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_23": "a",
+    "q_24": "f",
+    "q_25": "I’m not sure.",
+    "q_26": "a",
+    "q_27": "t",
+    "q_28": "session, session id, exist.",
+    "q_29": "a",
+    "q_30": "httponly, secure, samesite=lax, strict, cooky.",
+    "q_31": "c",
+    "q_32": "t",
+    "q_33": "start, session.",
+    "q_34": "d"
+   },
+   "currentIndex": 11,
+   "flagged": [
+    "q_23"
+   ],
+   "order": [
+    "q_23",
+    "q_24",
+    "q_25",
+    "q_26",
+    "q_27",
+    "q_28",
+    "q_29",
+    "q_30",
+    "q_31",
+    "q_32",
+    "q_33",
+    "q_34"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-12-05T00:48:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-12-05T01:00:00.000Z",
+   "resultsViewedAt": "2026-12-05T01:00:00.000Z",
+   "score": 7,
+   "total": 12,
+   "percent": 58,
+   "perQuestion": [
+    {
+     "questionId": "q_23",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_24",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_25",
+     "answered": true,
+     "correct": false,
+     "points": 0,
+     "feedback": {
+      "matched": [],
+      "missing": [
+       "csrf token",
+       "protect",
+       "against",
+       "csrf"
+      ],
+      "required": 3
+     }
+    },
+    {
+     "questionId": "q_26",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_27",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_28",
+     "answered": true,
+     "correct": true,
+     "points": 1,
+     "feedback": {
+      "matched": [
+       "session",
+       "session id",
+       "exist"
+      ],
+      "missing": [],
+      "required": 3
+     }
+    },
+    {
+     "questionId": "q_29",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_30",
+     "answered": true,
+     "correct": true,
+     "points": 1,
+     "feedback": {
+      "matched": [
+       "httponly",
+       "secure",
+       "samesite=lax",
+       "strict",
+       "cooky"
+      ],
+      "missing": [],
+      "required": 3
+     }
+    },
+    {
+     "questionId": "q_31",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_32",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_33",
+     "answered": true,
+     "correct": true,
+     "points": 1,
+     "feedback": {
+      "matched": [
+       "start",
+       "session"
+      ],
+      "missing": [],
+      "required": 2
+     }
+    },
+    {
+     "questionId": "q_34",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_4",
+   "quizId": "qz_4004",
+   "userId": "usr_1001",
+   "status": "in_progress",
+   "answers": {
+    "q_35": "d",
+    "q_36": [
+     "a",
+     "d"
+    ],
+    "q_37": "c"
+   },
+   "currentIndex": 3,
+   "flagged": [],
+   "order": [
+    "q_35",
+    "q_36",
+    "q_37",
+    "q_38",
+    "q_39",
+    "q_40",
+    "q_41",
+    "q_42",
+    "q_43",
+    "q_44"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-12-08T18:18:22.130Z",
+   "deadlineAt": null,
+   "submittedAt": null,
+   "score": null,
+   "total": 10,
+   "percent": null,
+   "perQuestion": []
+  },
+  {
+   "id": "att_5",
+   "quizId": "qz_4005",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_45": "a",
+    "q_46": "t",
+    "q_47": "b",
+    "q_48": "f",
+    "q_49": "c",
+    "q_50": "t",
+    "q_51": "f",
+    "q_52": "b",
+    "q_53": "f",
+    "q_54": "c",
+    "q_55": "t",
+    "q_56": "c",
+    "q_57": "d",
+    "q_58": "f",
+    "q_59": "b"
+   },
+   "currentIndex": 14,
+   "flagged": [
+    "q_45"
+   ],
+   "order": [
+    "q_45",
+    "q_46",
+    "q_47",
+    "q_48",
+    "q_49",
+    "q_50",
+    "q_51",
+    "q_52",
+    "q_53",
+    "q_54",
+    "q_55",
+    "q_56",
+    "q_57",
+    "q_58",
+    "q_59"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-11-26T23:49:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-11-27T00:00:00.000Z",
+   "resultsViewedAt": "2026-11-27T00:00:00.000Z",
+   "score": 11,
+   "total": 15,
+   "percent": 73,
+   "perQuestion": [
+    {
+     "questionId": "q_45",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_46",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_47",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_48",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_49",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_50",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_51",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_52",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_53",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_54",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_55",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_56",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_57",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_58",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_59",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    }
+   ]
+  },
+  {
+   "id": "att_6",
+   "quizId": "qz_4006",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_60": "a",
+    "q_61": [
+     "c",
+     "b"
+    ],
+    "q_62": "f",
+    "q_63": "c",
+    "q_64": [
+     "a"
+    ],
+    "q_65": "f",
+    "q_66": "a",
+    "q_67": [
+     "b"
+    ],
+    "q_68": "a",
+    "q_69": [
+     "c"
+    ]
+   },
+   "currentIndex": 9,
+   "flagged": [
+    "q_60"
+   ],
+   "order": [
+    "q_60",
+    "q_61",
+    "q_62",
+    "q_63",
+    "q_64",
+    "q_65",
+    "q_66",
+    "q_67",
+    "q_68",
+    "q_69"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-12-02T23:50:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-12-03T00:00:00.000Z",
+   "resultsViewedAt": "2026-12-03T00:00:00.000Z",
+   "score": 5,
+   "total": 10,
+   "percent": 50,
+   "perQuestion": [
+    {
+     "questionId": "q_60",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_61",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_62",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_63",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_64",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_65",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_66",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_67",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_68",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_69",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    }
+   ]
+  },
+  {
+   "id": "att_7",
+   "quizId": "qz_4006",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_60": "d",
+    "q_61": [
+     "a"
+    ],
+    "q_62": "f",
+    "q_63": "c",
+    "q_64": [
+     "a"
+    ],
+    "q_65": "f",
+    "q_66": "a",
+    "q_67": [
+     "a",
+     "d"
+    ],
+    "q_68": "a",
+    "q_69": [
+     "a",
+     "b"
+    ]
+   },
+   "currentIndex": 9,
+   "flagged": [
+    "q_61"
+   ],
+   "order": [
+    "q_60",
+    "q_61",
+    "q_62",
+    "q_63",
+    "q_64",
+    "q_65",
+    "q_66",
+    "q_67",
+    "q_68",
+    "q_69"
+   ],
+   "shuffleOptions": true,
+   "startedAt": "2026-12-05T23:52:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-12-06T00:00:00.000Z",
+   "resultsViewedAt": "2026-12-06T00:00:00.000Z",
+   "score": 7,
+   "total": 10,
+   "percent": 70,
+   "perQuestion": [
+    {
+     "questionId": "q_60",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_61",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_62",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_63",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_64",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_65",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_66",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_67",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_68",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_69",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_8",
+   "quizId": "qz_4007",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_70": "a",
+    "q_71": "t",
+    "q_72": "a",
+    "q_73": "t",
+    "q_74": "b",
+    "q_75": "t",
+    "q_76": "a",
+    "q_77": "t",
+    "q_78": "b",
+    "q_79": "t"
+   },
+   "currentIndex": 9,
+   "flagged": [
+    "q_72"
+   ],
+   "order": [
+    "q_70",
+    "q_71",
+    "q_72",
+    "q_73",
+    "q_74",
+    "q_75",
+    "q_76",
+    "q_77",
+    "q_78",
+    "q_79"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-11-25T02:51:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-11-25T03:00:00.000Z",
+   "resultsViewedAt": "2026-11-25T03:00:00.000Z",
+   "score": 7,
+   "total": 10,
+   "percent": 70,
+   "perQuestion": [
+    {
+     "questionId": "q_70",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_71",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_72",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_73",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_74",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_75",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_76",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_77",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_78",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_79",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_9",
+   "quizId": "qz_4008",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_80": "a",
+    "q_81": "t",
+    "q_82": "c",
+    "q_83": "t",
+    "q_84": "a",
+    "q_85": "t",
+    "q_86": "d",
+    "q_87": "b",
+    "q_88": "t",
+    "q_89": "c"
+   },
+   "currentIndex": 9,
+   "flagged": [
+    "q_80"
+   ],
+   "order": [
+    "q_80",
+    "q_81",
+    "q_82",
+    "q_83",
+    "q_84",
+    "q_85",
+    "q_86",
+    "q_87",
+    "q_88",
+    "q_89"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-12-06T22:52:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-12-06T23:00:00.000Z",
+   "resultsViewedAt": "2026-12-06T23:00:00.000Z",
+   "score": 7,
+   "total": 10,
+   "percent": 70,
+   "perQuestion": [
+    {
+     "questionId": "q_80",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_81",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_82",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_83",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_84",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_85",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_86",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_87",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_88",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_89",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_10",
+   "quizId": "qz_4010",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_98": "c",
+    "q_99": "t",
+    "q_100": "d",
+    "q_101": "t",
+    "q_102": "b",
+    "q_103": "t",
+    "q_104": "a",
+    "q_105": "d"
+   },
+   "currentIndex": 7,
+   "flagged": [
+    "q_104"
+   ],
+   "order": [
+    "q_98",
+    "q_99",
+    "q_100",
+    "q_101",
+    "q_102",
+    "q_103",
+    "q_104",
+    "q_105"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-11-30T19:54:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-11-30T20:00:00.000Z",
+   "resultsViewedAt": "2026-11-30T20:00:00.000Z",
+   "score": 7,
+   "total": 8,
+   "percent": 88,
+   "perQuestion": [
+    {
+     "questionId": "q_98",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_99",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_100",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_101",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_102",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_103",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_104",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_105",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_11",
+   "quizId": "qz_4011",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_106": "c",
+    "q_107": [
+     "b",
+     "c"
+    ],
+    "q_108": "t",
+    "q_109": "c",
+    "q_110": [
+     "c",
+     "b"
+    ],
+    "q_111": "f",
+    "q_112": "d",
+    "q_113": "t",
+    "q_114": "a",
+    "q_115": "t",
+    "q_116": "f",
+    "q_117": "a",
+    "q_118": [
+     "d",
+     "b"
+    ],
+    "q_119": "a",
+    "q_120": "t",
+    "q_121": "d"
+   },
+   "currentIndex": 15,
+   "flagged": [
+    "q_111"
+   ],
+   "order": [
+    "q_106",
+    "q_107",
+    "q_108",
+    "q_109",
+    "q_110",
+    "q_111",
+    "q_112",
+    "q_113",
+    "q_114",
+    "q_115",
+    "q_116",
+    "q_117",
+    "q_118",
+    "q_119",
+    "q_120",
+    "q_121"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-12-03T19:47:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-12-03T20:00:00.000Z",
+   "resultsViewedAt": "2026-12-03T20:00:00.000Z",
+   "score": 15,
+   "total": 16,
+   "percent": 94,
+   "perQuestion": [
+    {
+     "questionId": "q_106",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_107",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_108",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_109",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_110",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_111",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_112",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_113",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_114",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_115",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_116",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_117",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_118",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_119",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_120",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_121",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "att_12",
+   "quizId": "qz_4012",
+   "userId": "usr_1001",
+   "status": "submitted",
+   "answers": {
+    "q_122": "b",
+    "q_123": "t",
+    "q_124": "b",
+    "q_125": "f",
+    "q_126": "d",
+    "q_127": "t",
+    "q_128": "t",
+    "q_129": "c",
+    "q_130": "t",
+    "q_131": "a",
+    "q_132": "t",
+    "q_133": "c",
+    "q_134": "t",
+    "q_135": "t",
+    "q_136": "t",
+    "q_137": "t",
+    "q_138": "t",
+    "q_139": "t",
+    "q_140": "t"
+   },
+   "currentIndex": 18,
+   "flagged": [
+    "q_122"
+   ],
+   "order": [
+    "q_122",
+    "q_123",
+    "q_124",
+    "q_125",
+    "q_126",
+    "q_127",
+    "q_128",
+    "q_129",
+    "q_130",
+    "q_131",
+    "q_132",
+    "q_133",
+    "q_134",
+    "q_135",
+    "q_136",
+    "q_137",
+    "q_138",
+    "q_139",
+    "q_140"
+   ],
+   "shuffleOptions": false,
+   "startedAt": "2026-02-21T19:46:00.000Z",
+   "deadlineAt": null,
+   "submittedAt": "2026-02-21T20:00:00.000Z",
+   "resultsViewedAt": "2026-02-21T20:00:00.000Z",
+   "score": 17,
+   "total": 19,
+   "percent": 89,
+   "perQuestion": [
+    {
+     "questionId": "q_122",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_123",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_124",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_125",
+     "answered": true,
+     "correct": false,
+     "points": 0
+    },
+    {
+     "questionId": "q_126",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_127",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_128",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_129",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_130",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_131",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_132",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_133",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_134",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_135",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_136",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_137",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_138",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_139",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    },
+    {
+     "questionId": "q_140",
+     "answered": true,
+     "correct": true,
+     "points": 1
+    }
+   ]
+  }
+ ]
 }

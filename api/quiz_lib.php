@@ -1,0 +1,446 @@
+<?php
+/**
+ * TutorAI — quizzes, grading and learning stats (PHP port of assets/js/services/quiz-engine.js)
+ *
+ * Answer values:   mcq / true_false 'optionId' · multi ['optionId', …] (all-or-nothing)
+ *                  short 'free text' (keyword grading, partial credit)
+ * Short answers:   required = min(3, keywords) · 1 point if matched ≥ required,
+ *                  0.5 if matched ≥ required / 2, else 0
+ * Bands:           strong ≥ 80 · okay 65–79 · revise < 65
+ * Progress:        ready lectures with ≥ 1 question in a submitted attempt ÷ ready lectures
+ * Mastery:         mean, over those lectures, of the lecture's best per-attempt percentage
+ *                  (each question credits its OWN lecture_id)
+ */
+declare(strict_types=1);
+require_once __DIR__ . '/helpers.php';
+
+const QUIZ_TYPES = ['mcq', 'multi', 'true_false', 'short'];
+const QUIZ_LEVELS = ['easy', 'medium', 'hard', 'mixed'];
+const QUIZ_SOURCES = ['ai', 'lecture', 'weak-topics', 'retry'];
+const SHORT_MAX = 600;
+const TIME_GRACE_SEC = 30;       // network slack after a time limit runs out
+
+function band(?float $pct): ?string
+{
+    if ($pct === null) return null;
+    return $pct >= 80 ? 'strong' : ($pct >= 65 ? 'okay' : 'revise');
+}
+
+/** JS Math.round for positive numbers (0.5 rounds up). */
+function js_round(float $x): int { return (int)floor($x + 0.5); }
+
+function avg_or_null(array $nums): ?float { return $nums ? array_sum($nums) / count($nums) : null; }
+
+/* ---- Questions ------------------------------------------------------------ */
+
+/** questions row → full question (WITH answer). Only ever sent after submission. */
+function question_full(array $r): array
+{
+    return [
+        'id' => pub_id('q', $r['question_id']), 'type' => $r['question_type'], 'prompt' => $r['question_text'],
+        'options' => $r['options_json'] ? (json_decode($r['options_json'], true) ?: []) : [],
+        'correct' => json_decode($r['correct_answer'], true),
+        'explanation' => $r['explanation'] ?? '',
+        'lectureId' => pub_id('lec', $r['lecture_id']), 'page' => $r['page_number'] === null ? null : (int)$r['page_number'],
+        'topic' => $r['topic'], 'difficulty' => $r['difficulty'],
+    ];
+}
+
+/** Deterministic order for a seed (same seed → same order, across reloads). */
+function seeded_shuffle(array $items, string $seed, callable $keyOf): array
+{
+    usort($items, fn($a, $b) => strcmp(md5($seed . ':' . $keyOf($a)), md5($seed . ':' . $keyOf($b))));
+    return $items;
+}
+
+/** The only question shape sent before submission: no correct answer, explanation, model answer or keywords. */
+function question_public(array $q, ?string $optionSeed = null): array
+{
+    $options = array_map(fn($o) => ['id' => $o['id'], 'text' => $o['text']], $q['options'] ?? []);
+    if ($optionSeed !== null && in_array($q['type'], ['mcq', 'multi'], true)) {
+        $options = seeded_shuffle($options, $optionSeed . ':' . $q['id'], fn($o) => $o['id']);
+    }
+    $out = [
+        'id' => $q['id'], 'type' => $q['type'], 'prompt' => $q['prompt'], 'options' => $options,
+        'lectureId' => $q['lectureId'], 'page' => $q['page'], 'topic' => $q['topic'], 'difficulty' => $q['difficulty'],
+    ];
+    if ($q['type'] === 'short') $out['maxLength'] = SHORT_MAX;
+    return $out;
+}
+
+/** All questions of a quiz, in position order (full, with answers — server-side use). */
+function quiz_questions(int $quizId): array
+{
+    return array_map('question_full', q('SELECT * FROM questions WHERE quiz_id = ? ORDER BY position', [$quizId])->fetchAll());
+}
+
+/* ---- Grading ---------------------------------------------------------------- */
+
+function is_answered(array $q, $value): bool
+{
+    if ($q['type'] === 'multi') return is_array($value) && count($value) > 0;
+    if ($q['type'] === 'short') return is_string($value) && trim($value) !== '';
+    return is_string($value) && $value !== '';
+}
+
+function grade_words(string $s): array
+{
+    return preg_split('/\s+/', preg_replace('/[^a-z0-9\s-]/', ' ', mb_strtolower($s, 'UTF-8')), -1, PREG_SPLIT_NO_EMPTY);
+}
+
+function grade_stem(string $w): string
+{
+    return preg_replace('/(ing|ed|es|s)$/', '', preg_replace('/(ies)$/', 'y', $w));
+}
+
+/** → [questionId, answered, correct, points (0 | 0.5 | 1), feedback?] — same rules as gradeQuestion() in quiz-engine.js */
+function grade_question(array $q, $value): array
+{
+    $answered = is_answered($q, $value);
+    $base = ['questionId' => $q['id'], 'answered' => $answered];
+    if ($q['type'] === 'short') {
+        $kws = array_values($q['correct']['keywords'] ?? []);
+        if (!$answered) {
+            return $base + ['correct' => false, 'points' => 0, 'feedback' => ['matched' => [], 'missing' => $kws, 'required' => min(3, count($kws))]];
+        }
+        $answerWords = grade_words($value);
+        $stems = array_flip(array_map('grade_stem', $answerWords));
+        $answerText = ' ' . implode(' ', $answerWords) . ' ';
+        $matched = array_values(array_filter($kws, function ($k) use ($stems, $answerText) {
+            $kw = grade_words((string)$k);
+            if (count($kw) > 1) {
+                if (strpos($answerText, ' ' . implode(' ', $kw) . ' ') !== false) return true;
+                foreach ($kw as $w) if (!isset($stems[grade_stem($w)])) return false;
+                return true;
+            }
+            return isset($stems[grade_stem($kw[0] ?? '')]);
+        }));
+        $required = max(1, min(3, count($kws)));
+        $n = count($matched);
+        $points = $n >= $required ? 1 : ($n >= $required / 2 ? 0.5 : 0);
+        return $base + ['correct' => $points === 1, 'points' => $points,
+                        'feedback' => ['matched' => $matched, 'missing' => array_values(array_diff($kws, $matched)), 'required' => $required]];
+    }
+    if (!$answered) return $base + ['correct' => false, 'points' => 0];
+    $correct = (array)$q['correct'];
+    if ($q['type'] === 'multi') {
+        $want = $correct; sort($want);
+        $got = array_values(array_unique(array_map('strval', $value))); sort($got);
+        $ok = $want === $got;
+    } else {
+        $ok = in_array($value, $correct, true);
+    }
+    return $base + ['correct' => $ok, 'points' => $ok ? 1 : 0];
+}
+
+/** → [perQuestion, score, total, percent] */
+function grade_attempt(array $questions, array $answers): array
+{
+    $per = array_map(fn($q) => grade_question($q, $answers[$q['id']] ?? null), $questions);
+    $score = array_sum(array_column($per, 'points'));
+    $total = count($questions);
+    return ['perQuestion' => $per, 'score' => $score, 'total' => $total, 'percent' => $total ? js_round($score / $total * 100) : 0];
+}
+
+/** Clean an answer for a question (unknown option ids dropped, short answers capped). */
+function clean_answer(array $q, $v)
+{
+    $ids = array_column($q['options'] ?? [], 'id');
+    if ($q['type'] === 'multi') return is_array($v) ? array_values(array_unique(array_filter(array_map('strval', $v), fn($o) => in_array($o, $ids, true)))) : [];
+    if ($q['type'] === 'short') return mb_substr(is_scalar($v) ? (string)$v : '', 0, SHORT_MAX);
+    return is_string($v) && in_array($v, $ids, true) ? $v : '';
+}
+
+/* ---- Ownership -------------------------------------------------------------- */
+
+/** The quiz if its course belongs to this user, else 404. */
+function own_quiz(array $user, $quizId): array
+{
+    $id = parse_id('qz', $quizId);
+    $qz = $id ? q('SELECT qz.* FROM quizzes qz JOIN courses c ON c.course_id = qz.course_id
+                   WHERE qz.quiz_id = ? AND qz.user_id = ? AND c.user_id = ?', [$id, $user['user_id'], $user['user_id']])->fetch() : null;
+    if (!$qz) json_error('Quiz not found', 404);
+    return $qz;
+}
+
+/** The attempt if it is this user's (and the quiz still is), else 404. */
+function own_attempt(array $user, $attemptId): array
+{
+    $id = parse_id('att', $attemptId);
+    $a = $id ? q('SELECT a.* FROM attempts a JOIN quizzes qz ON qz.quiz_id = a.quiz_id JOIN courses c ON c.course_id = qz.course_id
+                  WHERE a.attempt_id = ? AND a.user_id = ? AND c.user_id = ?', [$id, $user['user_id'], $user['user_id']])->fetch() : null;
+    if (!$a) json_error('Attempt not found', 404);
+    return $a;
+}
+
+/* ---- Rows sent to the browser ------------------------------------------------- */
+
+function course_ref(int $courseId): ?array
+{
+    $c = q('SELECT course_id, code, title, color FROM courses WHERE course_id = ?', [$courseId])->fetch();
+    return $c ? ['id' => pub_id('crs', $c['course_id']), 'code' => $c['code'], 'title' => $c['title'], 'color' => $c['color']] : null;
+}
+
+/** Quiz metadata + derived attempt stats for this user (never questions). Mirrors quizRow() in api.js. */
+function quiz_row(array $qz, int $uid): array
+{
+    $qid = (int)$qz['quiz_id'];
+    $lectures = q('SELECT l.lecture_id, l.title, l.lecture_number, l.status, l.topic FROM quiz_lectures ql
+                   JOIN lectures l ON l.lecture_id = ql.lecture_id WHERE ql.quiz_id = ? ORDER BY l.lecture_number IS NULL, l.lecture_number, l.lecture_id', [$qid])->fetchAll();
+    $lecOut = array_map(fn($l) => ['id' => pub_id('lec', $l['lecture_id']), 'title' => $l['title'],
+        'lectureNumber' => $l['lecture_number'] === null ? null : (int)$l['lecture_number'], 'status' => $l['status']], $lectures);
+    $types = q('SELECT DISTINCT question_type FROM questions WHERE quiz_id = ?', [$qid])->fetchAll(PDO::FETCH_COLUMN);
+    $count = (int)q('SELECT COUNT(*) FROM questions WHERE quiz_id = ?', [$qid])->fetchColumn();
+    $done = q("SELECT attempt_id, percent, submitted_at FROM attempts WHERE quiz_id = ? AND user_id = ? AND status = 'submitted'
+               ORDER BY submitted_at, attempt_id", [$qid, $uid])->fetchAll();
+    $open = q("SELECT attempt_id FROM attempts WHERE quiz_id = ? AND user_id = ? AND status = 'in_progress' LIMIT 1", [$qid, $uid])->fetchColumn();
+    $best = $done ? max(array_map(fn($a) => (int)round((float)$a['percent']), $done)) : null;
+    $last = $done ? end($done) : null;
+    return [
+        'id' => pub_id('qz', $qid), 'courseId' => pub_id('crs', $qz['course_id']), 'title' => $qz['quiz_title'],
+        'source' => $qz['source'], 'lectureIds' => array_column($lecOut, 'id'), 'difficulty' => $qz['difficulty'],
+        'settings' => ['count' => $count, 'types' => $types, 'explanations' => (bool)$qz['include_explanations'],
+                       'timeLimitMin' => $qz['time_limit_min'] === null ? null : (int)$qz['time_limit_min']],
+        'createdAt' => iso($qz['created_at']),
+        'course' => course_ref((int)$qz['course_id']),
+        'lectures' => $lecOut,
+        'topic' => $lectures ? ($lectures[0]['topic'] ?: $lectures[0]['title']) : null,
+        'questionCount' => $count,
+        'status' => $open ? 'in_progress' : ($done ? 'completed' : 'not_started'),
+        'attemptCount' => count($done),
+        'bestScore' => $best,
+        'lastScore' => $last ? (int)round((float)$last['percent']) : null,
+        'lastTakenAt' => $last ? iso($last['submitted_at']) : null,
+        'latestAttemptId' => $last ? pub_id('att', $last['attempt_id']) : null,
+        'inProgressAttemptId' => $open ? pub_id('att', $open) : null,
+        // older views read these aliases
+        'score' => $best, 'completedAt' => $last ? iso($last['submitted_at']) : null, 'lecture' => $lecOut[0] ?? null,
+    ];
+}
+
+/** Stored answers of an attempt: questionId => value */
+function attempt_answers(int $attemptId): array
+{
+    $out = [];
+    foreach (q('SELECT question_id, selected_answer FROM attempt_answers WHERE attempt_id = ?', [$attemptId])->fetchAll() as $r) {
+        if ($r['selected_answer'] !== null) $out[pub_id('q', $r['question_id'])] = json_decode($r['selected_answer'], true);
+    }
+    return $out;
+}
+
+function attempt_deadline(array $a, ?int $limitMin): ?string
+{
+    if (!$limitMin) return null;
+    return (new DateTime($a['started_at'], new DateTimeZone('UTC')))->modify("+$limitMin minutes")->format('Y-m-d H:i:s.v');
+}
+
+/** Attempt object as api.js uses it. perQuestion only once submitted. */
+function attempt_out(array $a, ?int $limitMin): array
+{
+    $id = (int)$a['attempt_id'];
+    $out = [
+        'id' => pub_id('att', $id), 'quizId' => pub_id('qz', $a['quiz_id']), 'userId' => pub_id('usr', $a['user_id']),
+        'status' => $a['status'], 'answers' => (object)attempt_answers($id), 'currentIndex' => (int)$a['current_index'],
+        'flagged' => $a['flagged'] ? (json_decode($a['flagged'], true) ?: []) : [],
+        'order' => $a['question_order'] ? (json_decode($a['question_order'], true) ?: []) : [],
+        'shuffleOptions' => (bool)$a['shuffle_options'],
+        'startedAt' => iso($a['started_at']), 'deadlineAt' => iso(attempt_deadline($a, $limitMin)),
+        'submittedAt' => iso($a['submitted_at']), 'resultsViewedAt' => iso($a['results_viewed_at']),
+        'score' => $a['score'] === null ? null : (float)$a['score'] + 0, 'total' => $a['total'] === null ? null : (int)$a['total'],
+        'percent' => $a['percent'] === null ? null : (int)round((float)$a['percent']), 'timedOut' => (bool)$a['timed_out'],
+        'perQuestion' => [],
+    ];
+    if ($a['status'] === 'submitted') {
+        $rows = q('SELECT question_id, selected_answer, is_correct, points_awarded, feedback FROM attempt_answers WHERE attempt_id = ?', [$id])->fetchAll();
+        $by = [];
+        foreach ($rows as $r) $by[pub_id('q', $r['question_id'])] = $r;
+        foreach ($out['order'] as $qid) {
+            $r = $by[$qid] ?? null;
+            if (!$r) continue;
+            $pq = ['questionId' => $qid, 'answered' => $r['selected_answer'] !== null, 'correct' => (bool)$r['is_correct'], 'points' => (float)$r['points_awarded'] + 0];
+            if ($r['feedback'] !== null) $pq['feedback'] = json_decode($r['feedback'], true);
+            $out['perQuestion'][] = $pq;
+        }
+    }
+    return $out;
+}
+
+/** Quiz with questions WITHOUT answers, in the attempt's order. */
+function public_quiz(array $qz, int $uid, ?array $attempt = null): array
+{
+    $questions = quiz_questions((int)$qz['quiz_id']);
+    $byId = array_column($questions, null, 'id');
+    $order = $attempt && $attempt['question_order'] ? array_values(array_filter(json_decode($attempt['question_order'], true), fn($id) => isset($byId[$id]))) : array_keys($byId);
+    $seed = $attempt && $attempt['shuffle_options'] ? pub_id('att', $attempt['attempt_id']) : null;
+    return quiz_row($qz, $uid) + ['questions' => array_map(fn($id) => question_public($byId[$id], $seed), $order)];
+}
+
+/* ---- Results by lecture / topic (submitted attempts) -------------------------- */
+
+/**
+ * key => [[attemptId, quizId, courseId, percent, points, total, submittedAt], …] oldest first.
+ * $by = 'lecture' (questions.lecture_id) or 'topic' ("courseId|topic").
+ * $f = [courseId (int), from, to] (DATETIME strings)
+ */
+function group_results(int $uid, string $by, array $f = []): array
+{
+    $key = $by === 'lecture' ? 'q.lecture_id' : "CONCAT(qz.course_id, '|', q.topic)";
+    $where = ["a.user_id = ?", "a.status = 'submitted'", $by === 'lecture' ? 'q.lecture_id IS NOT NULL' : "q.topic <> ''"];
+    $params = [$uid];
+    if (!empty($f['courseId'])) { $where[] = 'qz.course_id = ?'; $params[] = $f['courseId']; }
+    if (!empty($f['from'])) { $where[] = 'a.submitted_at >= ?'; $params[] = $f['from']; }
+    if (!empty($f['to'])) { $where[] = 'a.submitted_at <= ?'; $params[] = $f['to']; }
+    $rows = q("SELECT a.attempt_id, a.quiz_id, qz.course_id, a.submitted_at, $key AS k,
+                      SUM(aa.points_awarded) AS pts, COUNT(*) AS n
+               FROM attempts a
+               JOIN quizzes qz ON qz.quiz_id = a.quiz_id
+               JOIN courses c ON c.course_id = qz.course_id AND c.user_id = a.user_id
+               JOIN attempt_answers aa ON aa.attempt_id = a.attempt_id
+               JOIN questions q ON q.question_id = aa.question_id
+               WHERE " . implode(' AND ', $where) . "
+               GROUP BY a.attempt_id, k ORDER BY a.submitted_at, a.attempt_id", $params)->fetchAll();
+    $out = [];
+    foreach ($rows as $r) {
+        $out[$r['k']][] = [
+            'attemptId' => (int)$r['attempt_id'], 'quizId' => (int)$r['quiz_id'], 'courseId' => (int)$r['course_id'],
+            'percent' => js_round((float)$r['pts'] / (int)$r['n'] * 100), 'points' => (float)$r['pts'], 'total' => (int)$r['n'],
+            'submittedAt' => $r['submitted_at'],
+        ];
+    }
+    return $out;
+}
+
+/** lectureId (int) => best per-attempt percentage */
+function lecture_best(int $uid, array $f = []): array
+{
+    return array_map(fn($list) => max(array_column($list, 'percent')), group_results($uid, 'lecture', $f));
+}
+
+/**
+ * Calculated course fields (never stored), keyed by course_id. Same definitions as withStats() in api.js:
+ * lectureCount, readyLectureCount, attemptedLectureCount, quizCount, completedQuizCount, averageScore, progress, mastery
+ */
+function course_stats(int $uid, array $courseIds): array
+{
+    if (!$courseIds) return [];
+    $in = implode(',', array_fill(0, count($courseIds), '?'));
+    $best = lecture_best($uid);
+    $out = [];
+    foreach ($courseIds as $cid) {
+        $out[$cid] = ['lectureCount' => 0, 'readyLectureCount' => 0, 'attemptedLectureCount' => 0, 'quizCount' => 0,
+                      'completedQuizCount' => 0, 'averageScore' => null, 'progress' => 0, 'mastery' => null, '_best' => []];
+    }
+    foreach (q("SELECT course_id, lecture_id, status FROM lectures WHERE course_id IN ($in)", $courseIds)->fetchAll() as $l) {
+        $s = &$out[(int)$l['course_id']];
+        $s['lectureCount']++;
+        if ($l['status'] === 'ready') {
+            $s['readyLectureCount']++;
+            if (isset($best[$l['lecture_id']])) $s['_best'][] = $best[$l['lecture_id']];
+        }
+        unset($s);
+    }
+    foreach (q("SELECT qz.course_id, COUNT(*) AS n,
+                       SUM(EXISTS(SELECT 1 FROM attempts a WHERE a.quiz_id = qz.quiz_id AND a.user_id = ? AND a.status = 'submitted')) AS done
+                FROM quizzes qz WHERE qz.course_id IN ($in) GROUP BY qz.course_id", [$uid, ...$courseIds])->fetchAll() as $r) {
+        $out[(int)$r['course_id']]['quizCount'] = (int)$r['n'];
+        $out[(int)$r['course_id']]['completedQuizCount'] = (int)$r['done'];
+    }
+    foreach (q("SELECT qz.course_id, AVG(a.percent) AS avg_pct FROM attempts a JOIN quizzes qz ON qz.quiz_id = a.quiz_id
+                WHERE a.user_id = ? AND a.status = 'submitted' AND qz.course_id IN ($in) GROUP BY qz.course_id", [$uid, ...$courseIds])->fetchAll() as $r) {
+        $out[(int)$r['course_id']]['averageScore'] = $r['avg_pct'] === null ? null : js_round((float)$r['avg_pct']);
+    }
+    foreach ($out as $cid => &$s) {
+        $s['attemptedLectureCount'] = count($s['_best']);
+        $s['progress'] = $s['readyLectureCount'] ? js_round($s['attemptedLectureCount'] / $s['readyLectureCount'] * 100) : 0;
+        $s['mastery'] = $s['_best'] ? js_round(array_sum($s['_best']) / count($s['_best'])) : null;
+        unset($s['_best']);
+    }
+    unset($s);
+    return $out;
+}
+
+/** Courses (rows from course_rows()) → course_out() + stats. */
+function courses_with_stats(array $rows, int $uid): array
+{
+    $stats = course_stats($uid, array_map(fn($r) => (int)$r['course_id'], $rows));
+    return array_map(fn($r) => course_out($r) + $stats[(int)$r['course_id']], $rows);
+}
+
+/**
+ * Per (course, topic) summary — topicSummary() in api.js.
+ * → [topic, courseId, code, lectureId, average, best, latest, attempts, scores, quizIds, quizTitles, lastAt, band, missedPages]
+ */
+function topic_summary(int $uid, array $f = []): array
+{
+    $out = [];
+    foreach (group_results($uid, 'topic', $f) as $key => $list) {
+        [$cid, $topic] = explode('|', (string)$key, 2);
+        $sample = q('SELECT q.lecture_id FROM questions q JOIN quizzes qz ON qz.quiz_id = q.quiz_id
+                     WHERE qz.course_id = ? AND qz.user_id = ? AND q.topic = ? ORDER BY q.question_id LIMIT 1', [$cid, $uid, $topic])->fetchColumn();
+        $missed = q("SELECT DISTINCT q.lecture_id, q.page_number FROM attempt_answers aa
+                     JOIN attempts a ON a.attempt_id = aa.attempt_id JOIN questions q ON q.question_id = aa.question_id
+                     JOIN quizzes qz ON qz.quiz_id = a.quiz_id
+                     WHERE a.user_id = ? AND a.status = 'submitted' AND aa.is_correct = 0 AND qz.course_id = ? AND q.topic = ?
+                       AND q.lecture_id IS NOT NULL", [$uid, $cid, $topic])->fetchAll();
+        $percents = array_column($list, 'percent');
+        $quizIds = array_column($list, 'quizId');
+        $titles = [];
+        foreach ($quizIds as $qid) $titles[] = q('SELECT quiz_title FROM quizzes WHERE quiz_id = ?', [$qid])->fetchColumn() ?: 'Quiz';
+        $average = js_round(array_sum($percents) / count($percents));
+        $lastRow = end($list);
+        $out[] = [
+            'topic' => $topic, 'courseId' => pub_id('crs', $cid),
+            'code' => q('SELECT code FROM courses WHERE course_id = ?', [$cid])->fetchColumn() ?: null,
+            'lectureId' => $sample ? pub_id('lec', $sample) : null,
+            'average' => $average, 'best' => max($percents), 'latest' => $lastRow['percent'], 'attempts' => count($list),
+            'scores' => $percents, 'quizIds' => array_map(fn($id) => pub_id('qz', $id), $quizIds), 'quizTitles' => $titles,
+            'lastAt' => iso($lastRow['submittedAt']), 'band' => band($average),
+            // pages behind missed questions (used to focus "practise weak topics" quizzes)
+            'missedPages' => array_map(fn($m) => ['lectureId' => pub_id('lec', $m['lecture_id']), 'page' => $m['page_number'] === null ? null : (int)$m['page_number']], $missed),
+        ];
+    }
+    return $out;
+}
+
+/** Learner context for one course — buildLearnerContext() in api.js (the data behind the AI Tutor's suggestions). */
+function learner_context(int $uid, array $course): array
+{
+    $cid = (int)$course['course_id'];
+    $stats = course_stats($uid, [$cid])[$cid];
+    $results = group_results($uid, 'lecture', ['courseId' => $cid]);
+    $lectures = array_map(function ($l) use ($results) {
+        $attempts = array_map(fn($x) => [
+            'quizId' => pub_id('qz', $x['quizId']),
+            'title' => q('SELECT quiz_title FROM quizzes WHERE quiz_id = ?', [$x['quizId']])->fetchColumn() ?: 'Quiz',
+            'topic' => $l['topic'] ?: $l['title'], 'score' => $x['percent'], 'completedAt' => iso($x['submittedAt']),
+        ], $results[$l['lecture_id']] ?? []);
+        return [
+            'id' => pub_id('lec', $l['lecture_id']), 'title' => $l['title'],
+            'lectureNumber' => $l['lecture_number'] === null ? null : (int)$l['lecture_number'], 'status' => $l['status'],
+            'pageCount' => $l['page_count'] === null ? null : (int)$l['page_count'],
+            'bestScore' => $attempts ? max(array_column($attempts, 'score')) : null, 'attempts' => $attempts,
+        ];
+    }, q('SELECT * FROM lectures WHERE course_id = ? ORDER BY COALESCE(lecture_number, 999), lecture_id', [$cid])->fetchAll());
+
+    $weak = array_values(array_filter(topic_summary($uid, ['courseId' => $cid]), fn($t) => $t['band'] === 'revise'));
+    usort($weak, fn($a, $b) => $a['average'] <=> $b['average']);
+    $unstarted = q("SELECT qz.quiz_id, qz.quiz_title,
+                           (SELECT ql.lecture_id FROM quiz_lectures ql WHERE ql.quiz_id = qz.quiz_id ORDER BY ql.lecture_id LIMIT 1) AS lecture_id
+                    FROM quizzes qz WHERE qz.course_id = ? AND qz.user_id = ?
+                      AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.quiz_id = qz.quiz_id AND a.status = 'submitted')
+                    ORDER BY qz.created_at, qz.quiz_id", [$cid, $uid])->fetchAll();
+    return [
+        'courseId' => pub_id('crs', $cid), 'code' => $course['code'], 'title' => $course['title'], 'color' => $course['color'],
+        'progress' => $stats['progress'], 'mastery' => $stats['mastery'],
+        'readyLectureCount' => $stats['readyLectureCount'], 'attemptedLectureCount' => $stats['attemptedLectureCount'],
+        'lectures' => $lectures,
+        'weakTopics' => array_map(fn($t) => ['topic' => $t['topic'], 'lectureId' => $t['lectureId'], 'averageScore' => $t['average'],
+                                             'scores' => $t['scores'], 'quizIds' => $t['quizIds'], 'quizTitles' => $t['quizTitles']], $weak),
+        'unquizzedLectures' => array_values(array_map(fn($l) => ['id' => $l['id'], 'title' => $l['title'], 'lectureNumber' => $l['lectureNumber']],
+                                 array_filter($lectures, fn($l) => $l['status'] === 'ready' && !$l['attempts']))),
+        'unstartedQuizzes' => array_map(function ($r) {
+            $topic = $r['lecture_id'] ? q('SELECT COALESCE(NULLIF(topic, \'\'), title) FROM lectures WHERE lecture_id = ?', [$r['lecture_id']])->fetchColumn() : null;
+            return ['id' => pub_id('qz', $r['quiz_id']), 'title' => $r['quiz_title'], 'topic' => $topic ?: null, 'lectureId' => pub_id('lec', $r['lecture_id'])];
+        }, $unstarted),
+    ];
+}

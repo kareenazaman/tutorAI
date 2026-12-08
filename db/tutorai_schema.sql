@@ -263,12 +263,15 @@ CREATE TABLE attempts (
   status            ENUM('in_progress','submitted') NOT NULL DEFAULT 'in_progress',
   current_index     SMALLINT UNSIGNED NOT NULL DEFAULT 0, -- for Resume
   flagged           JSON NULL,                          -- [questionId, …]
+  question_order    JSON NULL,                          -- [questionId, …] (retries are shuffled)
+  shuffle_options   TINYINT(1) NOT NULL DEFAULT 0,      -- retries also shuffle each question's options
   score             DECIMAL(8,2) NULL,                  -- set by PHP on submit (server-side grading)
   total             DECIMAL(8,2) NULL,
   percent           DECIMAL(5,2) NULL,
   timed_out         TINYINT(1) NOT NULL DEFAULT 0,
   started_at        DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   submitted_at      DATETIME(3) NULL,
+  results_viewed_at DATETIME(3) NULL,                   -- first time the results page was opened
   PRIMARY KEY (attempt_id),
   KEY idx_attempts_user_submitted (user_id, status, submitted_at),
   KEY idx_attempts_quiz (quiz_id),
