@@ -9,7 +9,7 @@
  *   DELETE courses.php?action=delete&id=crs_2001
  */
 declare(strict_types=1);
-require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/quiz_lib.php';   // course_stats(): progress, mastery, quiz counts
 
 $user = require_login();
 $uid = (int)$user['user_id'];
@@ -17,16 +17,16 @@ $uid = (int)$user['user_id'];
 switch (action()) {
     case 'list':
         require_method('GET');
-        json_ok(array_map('course_out', course_rows('c.user_id = ?', [$uid])));
+        json_ok(courses_with_stats(course_rows('c.user_id = ?', [$uid]), $uid));
     case 'get':
         require_method('GET');
         $c = own_course($user, $_GET['id'] ?? '');
-        json_ok(course_out(course_rows('c.course_id = ?', [$c['course_id']])[0]));
+        json_ok(courses_with_stats(course_rows('c.course_id = ?', [$c['course_id']]), $uid)[0]);
     case 'access':
         require_method('POST');
         $c = own_course($user, $_GET['id'] ?? '');
         q('UPDATE courses SET last_accessed_at = ? WHERE course_id = ?', [now_db(), $c['course_id']]);
-        json_ok(course_out(course_rows('c.course_id = ?', [$c['course_id']])[0]));
+        json_ok(courses_with_stats(course_rows('c.course_id = ?', [$c['course_id']]), $uid)[0]);
     case 'create':
         require_method('POST');
         create_course($uid);
@@ -91,11 +91,12 @@ function create_course(int $uid): void
       [$uid, $v['code'], $v['title'], $v['instructor'], $v['term'], $v['color'], $v['description'], $now, $now]);
     $id = (int)db()->lastInsertId();
     log_activity($uid, 'course_created', $id, "Added {$v['code']} — {$v['title']}");
-    json_ok(course_out(course_rows('c.course_id = ?', [$id])[0]), 201);
+    json_ok(courses_with_stats(course_rows('c.course_id = ?', [$id]), $uid)[0], 201);
 }
 
 function update_course(array $user): void
 {
+    $uid = (int)$user['user_id'];
     $c = own_course($user, $_GET['id'] ?? '');
     $v = validate_course(read_json_body(), (int)$user['user_id'], true, (int)$c['course_id']);
     if ($v) {
@@ -107,7 +108,7 @@ function update_course(array $user): void
         $title = $v['title'] ?? $c['title'];
         log_activity((int)$user['user_id'], 'course_updated', (int)$c['course_id'], "$verb $code — $title");
     }
-    json_ok(course_out(course_rows('c.course_id = ?', [$c['course_id']])[0]));
+    json_ok(courses_with_stats(course_rows('c.course_id = ?', [$c['course_id']]), $uid)[0]);
 }
 
 function delete_course(array $user): void

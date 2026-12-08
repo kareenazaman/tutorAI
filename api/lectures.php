@@ -11,7 +11,7 @@
  *   DELETE lectures.php?action=delete&id=lec_3022
  */
 declare(strict_types=1);
-require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/quiz_lib.php';   // lecture_best(), quiz_row()
 
 $user = require_login();
 $uid = (int)$user['user_id'];
@@ -24,7 +24,9 @@ switch (action()) {
         require_method('GET');
         $c = own_course($user, $_GET['courseId'] ?? '');
         $rows = q('SELECT * FROM lectures WHERE course_id = ? ORDER BY uploaded_at DESC, lecture_id DESC', [$c['course_id']])->fetchAll();
-        json_ok(array_map('lecture_out', $rows));
+        $best = lecture_best($uid, ['courseId' => (int)$c['course_id']]);
+        // bestScore: the lecture's best per-attempt percentage (its own questions only), null if never quizzed
+        json_ok(array_map(fn($l) => lecture_out($l) + ['bestScore' => $best[$l['lecture_id']] ?? null], $rows));
     case 'get':
         require_method('GET');
         $l = own_lecture($user, $_GET['id'] ?? '');
@@ -32,6 +34,10 @@ switch (action()) {
         $out = lecture_out($l);
         $out['course'] = ['id' => pub_id('crs', $c['course_id']), 'code' => $c['code'], 'title' => $c['title'], 'color' => $c['color'],
                           'instructor' => $c['instructor'], 'term' => $c['term'], 'status' => $c['status']];
+        // Saved quizzes made from this lecture (newest first)
+        $quizzes = q('SELECT qz.* FROM quizzes qz JOIN quiz_lectures ql ON ql.quiz_id = qz.quiz_id
+                      WHERE ql.lecture_id = ? AND qz.user_id = ? ORDER BY qz.created_at DESC, qz.quiz_id DESC', [$l['lecture_id'], $uid])->fetchAll();
+        $out['quizzes'] = array_map(fn($qz) => quiz_row($qz, $uid), $quizzes);
         json_ok($out);
     case 'pages':
         require_method('GET');

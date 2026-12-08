@@ -444,3 +444,38 @@ function learner_context(int $uid, array $course): array
         }, $unstarted),
     ];
 }
+
+/* ---- Activity feed ------------------------------------------------------------- */
+
+/** Too frequent for "Recent activity" lists (still counted in charts and the weekly goal). */
+const QUIET_ACTIVITY = ['lecture_viewed', 'chat_message'];
+
+/** Recent activity rows with course and a link — enrichActivity() in api.js. */
+function recent_activity(int $uid, int $limit): array
+{
+    $tab = ['lecture_uploaded' => 'lectures', 'lecture_failed' => 'lectures', 'lecture_deleted' => 'lectures',
+            'quiz_created' => 'quizzes', 'quiz_submitted' => 'quizzes', 'notes_generated' => 'lectures'];
+    $rows = q("SELECT a.*, c.code, c.title AS course_title, c.color FROM activity_log a
+               LEFT JOIN courses c ON c.course_id = a.course_id AND c.user_id = a.user_id
+               WHERE a.user_id = ? AND a.type NOT IN ('lecture_viewed', 'chat_message')
+               ORDER BY a.created_at DESC, a.activity_id DESC LIMIT " . max(1, min(100, $limit)), [$uid])->fetchAll();
+    return array_map(function ($a) use ($uid, $tab) {
+        $cid = $a['code'] !== null ? pub_id('crs', $a['course_id']) : null;
+        $link = $cid ? "pages/student/course.html?id=$cid&tab=" . ($tab[$a['type']] ?? 'overview') : null;
+        $ref = (string)$a['ref_id'];
+        if ($a['type'] === 'quiz_submitted' && ($att = parse_id('att', $ref))
+            && q('SELECT 1 FROM attempts WHERE attempt_id = ? AND user_id = ?', [$att, $uid])->fetchColumn()) {
+            $link = "pages/student/quiz-results.html?attempt=$ref";
+        }
+        if (in_array($a['type'], ['lecture_viewed', 'notes_generated'], true) && ($lid = parse_id('lec', $ref))
+            && q('SELECT 1 FROM lectures WHERE lecture_id = ?', [$lid])->fetchColumn()) {
+            $link = "pages/student/lecture.html?id=$ref";
+        }
+        return [
+            'id' => pub_id('act', $a['activity_id']), 'userId' => pub_id('usr', $a['user_id']), 'type' => $a['type'],
+            'courseId' => $cid, 'refId' => $a['ref_id'], 'title' => $a['title'], 'createdAt' => iso($a['created_at']),
+            'course' => $cid ? ['id' => $cid, 'code' => $a['code'], 'title' => $a['course_title'], 'color' => $a['color']] : null,
+            'link' => $link,
+        ];
+    }, $rows);
+}
