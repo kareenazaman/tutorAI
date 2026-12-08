@@ -903,6 +903,12 @@
     return line.length > 110 ? line.slice(0, 109).replace(/\s+\S*$/, '') + '…' : line;
   }
 
+  /** Real conversation rows (MySQL) → mock store, without the calculated fields. */
+  function mirrorConversation(row) {
+    const { course, lectureTitle, messageCount, preview, ...stored } = row;
+    return mirrorRow('conversations', stored);
+  }
+
   function enrichConversation(c) {
     const msgs = conversationMessages(c.id);
     const lecture = c.lectureId ? db.lectures.find(l => l.id === c.lectureId) : null;
@@ -2067,15 +2073,18 @@
        *    suggestion: { kind, label, prompt, lectureId } }]
        * Active courses first (most recently opened), archived last.
        */
-      spaces: () => request('GET', '/tutor/spaces', {
+      spaces: () => (isReal('tutor') ? T.api.conversations.list() : Promise.resolve(null)).then((realConvs) => request('GET', '/tutor/spaces', {
+        // With the real tutor service, conversation counts and previews come from MySQL (realConvs)
         mock: () => {
           const uid = me();
           return myCourses()
             .map(withStats)
             .sort((a, b) => (a.status === 'archived') - (b.status === 'archived') || String(b.lastAccessedAt || '').localeCompare(String(a.lastAccessedAt || '')))
             .map(course => {
-              const convs = db.conversations.filter(c => c.userId === uid && c.courseId === course.id).sort(byNewest('updatedAt'));
-              const last = convs[0] ? enrichConversation(convs[0]) : null;
+              const convs = realConvs
+                ? realConvs.filter(c => c.courseId === course.id)
+                : db.conversations.filter(c => c.userId === uid && c.courseId === course.id).sort(byNewest('updatedAt')).map(enrichConversation);
+              const last = convs[0] || null;
               return {
                 course,
                 conversationCount: convs.length,
@@ -2084,7 +2093,7 @@
               };
             });
         }
-      }),
+      })),
 
       /**
        * GET /api/tutor/courses/{id}/context → api/tutor/context.php
@@ -2106,6 +2115,12 @@
        * with course, lecture title, message count and a preview.
        */
       list: ({ courseId } = {}) => request('GET', `/conversations${courseId ? `?courseId=${encodeURIComponent(courseId)}` : ''}`, {
+        real: { service: 'tutor', file: 'conversations', action: 'list', query: { courseId }, after: (rows) => {
+          const ids = new Set(rows.map(r => r.id));
+          db.conversations = db.conversations.filter(c => c.userId !== me() || (courseId && c.courseId !== courseId) || ids.has(c.id));
+          rows.forEach(mirrorConversation);
+          return rows;
+        } },
         mock: () => {
           const uid = me();
           return db.conversations
@@ -2117,6 +2132,7 @@
 
       /** GET /api/conversations/{id} — 404 when unknown or not yours */
       get: (id) => request('GET', `/conversations/${encodeURIComponent(id)}`, {
+        real: { service: 'tutor', file: 'conversations', action: 'get', query: { id } },
         mock: () => { const c = findConversation(id); return c ? enrichConversation(c) : notFound('Conversation', id); }
       }),
 
@@ -2127,6 +2143,7 @@
        */
       create: ({ courseId, lectureId = null, title = '' } = {}) => request('POST', '/conversations', {
         body: { courseId, lectureId, title },
+        real: { service: 'tutor', file: 'conversations', action: 'create', after: (row) => { mirrorConversation(row); return row; } },
         mock: () => {
           const course = findCourse(courseId);
           if (!course) return invalid('Choose a course.', { courseId: 'Choose a course.' });
@@ -2143,6 +2160,7 @@
       /** PATCH /api/conversations/{id} → api/conversations/rename.php — body: { title } */
       rename: (id, title) => request('PATCH', `/conversations/${encodeURIComponent(id)}`, {
         body: { title },
+        real: { service: 'tutor', file: 'conversations', action: 'rename', query: { id }, after: (row) => { mirrorConversation(row); return row; } },
         mock: () => {
           const c = findConversation(id);
           if (!c) return notFound('Conversation', id);
@@ -2156,6 +2174,7 @@
 
       /** DELETE /api/conversations/{id} → api/conversations/delete.php — also deletes its messages */
       remove: (id) => request('DELETE', `/conversations/${encodeURIComponent(id)}`, {
+        real: { service: 'tutor', file: 'conversations', action: 'delete', query: { id }, after: (data, mock) => { mock(); return data; } },
         mock: () => {
           if (!findConversation(id)) return notFound('Conversation', id);
           db.conversations = db.conversations.filter(c => c.id !== id);
@@ -2168,6 +2187,7 @@
     messages: {
       /** GET /api/conversations/{id}/messages → api/messages/index.php — oldest first, sources enriched with lecture titles */
       list: (conversationId) => request('GET', `/conversations/${encodeURIComponent(conversationId)}/messages`, {
+        real: { service: 'tutor', file: 'conversations', action: 'messages', query: { id: conversationId } },
         mock: () => (findConversation(conversationId)
           ? conversationMessages(conversationId).map(enrichMessage)
           : notFound('Conversation', conversationId))
@@ -2180,6 +2200,7 @@
        */
       update: (id, { content, stopped = false } = {}) => request('PATCH', `/messages/${encodeURIComponent(id)}`, {
         body: { content, stopped },
+        real: { service: 'tutor', file: 'conversations', action: 'stop-message', query: { id } },
         latency: 0,
         mock: () => {
           const m = db.messages.find(x => x.id === id);
@@ -2217,8 +2238,10 @@
        */
       chat: ({ conversationId = null, courseId = null, lectureId = null, message = '', history = [], learnerContext = null, replaceMessageId = null } = {}) => request('POST', '/tutor/chat', {
         base: cfg.aiBaseUrl,
-        body: { conversationId, courseId, lectureId, message, history, ...(learnerContext ? { learnerContext } : {}) },
+        body: { conversationId, courseId, lectureId, message, history, replaceMessageId, ...(learnerContext ? { learnerContext } : {}) },
         latency: cfg.mockAiLatencyMs,
+        // api/ai/chat.php — OpenAI, answers only from this course's lecture pages
+        real: { service: 'tutor', file: 'ai/chat', action: 'chat', after: (data) => { mirrorConversation(data.conversation); return data; } },
         mock: () => {
           if (!T.mockAI) return aiFailure();
           let conv = conversationId ? findConversation(conversationId) : null;
@@ -2273,6 +2296,11 @@
           const saved = addMessage(conv, { role: 'assistant', content: reply.content, sources: reply.sources, context: reply.context, intent: reply.intent, attempt });
           return { conversation: enrichConversation(conv), userMessage: userMessage && enrichMessage(userMessage), message: enrichMessage(saved) };
         }
+      }).catch((err) => {
+        // PHP sends the stored failed reply as failedMessage (message is the text): reshape for the Retry state
+        const d = err.details;
+        if (d && d.failedMessage) err.details = { conversation: d.conversation, userMessage: d.userMessage, message: d.failedMessage };
+        throw err;
       }),
 
       /**
@@ -2536,6 +2564,7 @@
 
       /** DELETE /api/conversations → api/conversations/delete-all.php — every AI Tutor chat and its messages */
       deleteAllChats: () => request('DELETE', '/conversations', {
+        real: { service: 'tutor', file: 'conversations', action: 'delete-all', after: (data, mock) => { mock(); return data; } },
         mock: () => {
           const uid = me();
           const ids = new Set(db.conversations.filter(c => c.userId === uid).map(c => c.id));

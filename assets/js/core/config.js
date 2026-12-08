@@ -19,7 +19,7 @@ window.TutorAI = window.TutorAI || {};
 TutorAI.config = Object.freeze({
   appName: 'TutorAI',
   tagline: 'Learn. Practise. Improve.',
-  version: '1.2.0',
+  version: '1.3.0',
 
   /**
    * Data source switch.
@@ -51,7 +51,9 @@ TutorAI.config = Object.freeze({
     users: true,      // api/users.php  — profile, change password
     admin: true,      // api/admin.php  — admin console (role checked in PHP)
     courses: true,    // api/courses.php — course CRUD (owner only)
-    lectures: true    // api/lectures.php — PDF upload, page text (PDF.js), list/get/delete
+    lectures: true,   // api/lectures.php — PDF upload, page text (PDF.js), list/get/delete
+    tutor: true       // api/conversations.php + api/ai/chat.php — chats in MySQL, replies from OpenAI
+                      // (summaries, study notes and quiz generation stay on the mock AI)
   }),
 
   /** PHP + MySQL endpoints, relative to the project root (api/auth.php …) */

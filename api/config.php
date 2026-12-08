@@ -44,3 +44,5 @@ define('MAX_UPLOAD_BYTES', 20 * 1024 * 1024);
 
 define('OPENAI_API_KEY', env('OPENAI_API_KEY', ''));
 define('OPENAI_MODEL', env('OPENAI_MODEL', 'gpt-4o-mini'));
+/** Only change for testing against a local stand-in; the key is never sent anywhere else. */
+define('OPENAI_BASE_URL', rtrim(env('OPENAI_BASE_URL', 'https://api.openai.com/v1'), '/'));
