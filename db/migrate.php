@@ -16,6 +16,9 @@ $columns = [
     ['attempts', 'question_order',    "JSON NULL AFTER flagged"],
     ['attempts', 'shuffle_options',   "TINYINT(1) NOT NULL DEFAULT 0 AFTER question_order"],
     ['attempts', 'results_viewed_at', "DATETIME(3) NULL AFTER submitted_at"],
+    ['quizzes', 'status', "ENUM('draft','ready') NOT NULL DEFAULT 'ready' AFTER time_limit_min"],
+    ['lecture_summaries', 'model', "VARCHAR(60) NULL AFTER sources"],
+    ['lecture_notes', 'model', "VARCHAR(60) NULL AFTER sources"],
 ];
 foreach ($columns as [$table, $column, $definition]) {
     $exists = q('SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$table, $column])->fetchColumn();

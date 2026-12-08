@@ -341,7 +341,7 @@ function course_stats(int $uid, array $courseIds): array
     }
     foreach (q("SELECT qz.course_id, COUNT(*) AS n,
                        SUM(EXISTS(SELECT 1 FROM attempts a WHERE a.quiz_id = qz.quiz_id AND a.user_id = ? AND a.status = 'submitted')) AS done
-                FROM quizzes qz WHERE qz.course_id IN ($in) GROUP BY qz.course_id", [$uid, ...$courseIds])->fetchAll() as $r) {
+                FROM quizzes qz WHERE qz.course_id IN ($in) AND qz.status = 'ready' GROUP BY qz.course_id", [$uid, ...$courseIds])->fetchAll() as $r) {
         $out[(int)$r['course_id']]['quizCount'] = (int)$r['n'];
         $out[(int)$r['course_id']]['completedQuizCount'] = (int)$r['done'];
     }
@@ -376,7 +376,7 @@ function topic_summary(int $uid, array $f = []): array
     foreach (group_results($uid, 'topic', $f) as $key => $list) {
         [$cid, $topic] = explode('|', (string)$key, 2);
         $sample = q('SELECT q.lecture_id FROM questions q JOIN quizzes qz ON qz.quiz_id = q.quiz_id
-                     WHERE qz.course_id = ? AND qz.user_id = ? AND q.topic = ? ORDER BY q.question_id LIMIT 1', [$cid, $uid, $topic])->fetchColumn();
+                     WHERE qz.course_id = ? AND qz.user_id = ? AND qz.status = \'ready\' AND q.topic = ? ORDER BY q.question_id LIMIT 1', [$cid, $uid, $topic])->fetchColumn();
         $missed = q("SELECT DISTINCT q.lecture_id, q.page_number FROM attempt_answers aa
                      JOIN attempts a ON a.attempt_id = aa.attempt_id JOIN questions q ON q.question_id = aa.question_id
                      JOIN quizzes qz ON qz.quiz_id = a.quiz_id
@@ -426,7 +426,7 @@ function learner_context(int $uid, array $course): array
     usort($weak, fn($a, $b) => $a['average'] <=> $b['average']);
     $unstarted = q("SELECT qz.quiz_id, qz.quiz_title,
                            (SELECT ql.lecture_id FROM quiz_lectures ql WHERE ql.quiz_id = qz.quiz_id ORDER BY ql.lecture_id LIMIT 1) AS lecture_id
-                    FROM quizzes qz WHERE qz.course_id = ? AND qz.user_id = ?
+                    FROM quizzes qz WHERE qz.course_id = ? AND qz.user_id = ? AND qz.status = 'ready'
                       AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.quiz_id = qz.quiz_id AND a.status = 'submitted')
                     ORDER BY qz.created_at, qz.quiz_id", [$cid, $uid])->fetchAll();
     return [
@@ -478,4 +478,130 @@ function recent_activity(int $uid, int $limit): array
             'link' => $link,
         ];
     }, $rows);
+}
+
+/* ---- Saving quizzes (from the AI generator, or the demo generator in the browser) ---- */
+
+/**
+ * Validate ONE question. Every lecture must be in $courseLectureIds (course isolation).
+ * → [clean question | null, error | null]
+ */
+function clean_question($qq, array $courseLectureIds): array
+{
+    if (!is_array($qq)) return [null, 'is not an object'];
+    $type = $qq['type'] ?? '';
+    $prompt = trim((string)($qq['prompt'] ?? ''));
+    if (!in_array($type, QUIZ_TYPES, true) || $prompt === '') return [null, 'is incomplete'];
+    $options = [];
+    foreach ((array)($qq['options'] ?? []) as $o) {
+        if (is_array($o) && isset($o['id'], $o['text']) && trim((string)$o['text']) !== '') {
+            $options[] = ['id' => mb_substr((string)$o['id'], 0, 20), 'text' => mb_substr(trim((string)$o['text']), 0, 1000)];
+        }
+    }
+    $ids = array_column($options, 'id');
+    $correct = $qq['correct'] ?? null;
+    if ($type === 'short') {
+        $kws = array_values(array_filter(array_map(fn($k) => mb_substr(trim((string)$k), 0, 80), (array)($correct['keywords'] ?? [])), 'strlen'));
+        if (!$kws) return [null, 'needs keywords'];
+        $correct = ['model' => mb_substr((string)($correct['model'] ?? $correct['modelAnswer'] ?? ''), 0, 2000), 'keywords' => array_slice($kws, 0, 8)];
+        $options = [];
+    } else {
+        $correct = array_values(array_unique(array_map('strval', (array)$correct)));
+        if (count($ids) !== count(array_unique($ids))) return [null, 'has duplicate options'];
+        if ($type === 'true_false' && $ids != ['t', 'f']) return [null, 'needs True/False options'];
+        if (count($options) < 2 || !$correct || array_diff($correct, $ids)) return [null, 'has an invalid answer'];
+        if ($type !== 'multi' && count($correct) !== 1) return [null, 'needs exactly one answer'];
+        if ($type === 'multi' && count($correct) === count($options)) return [null, 'can’t have every option correct'];
+    }
+    $lec = $qq['lectureId'] ?? null;
+    if ($lec !== null && !in_array(parse_id('lec', $lec), $courseLectureIds, true)) return [null, 'comes from another course'];
+    $page = $qq['page'] ?? null;
+    return [[
+        'type' => $type, 'prompt' => mb_substr($prompt, 0, 5000), 'options' => $options, 'correct' => $correct,
+        'explanation' => mb_substr(trim((string)($qq['explanation'] ?? '')), 0, 5000),
+        'lectureId' => $lec ? parse_id('lec', $lec) : null,
+        'page' => filter_var($page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 9999]]) ?: null,
+        'topic' => mb_substr(trim((string)($qq['topic'] ?? '')), 0, 120),
+        'difficulty' => in_array($qq['difficulty'] ?? '', ['easy', 'medium', 'hard'], true) ? $qq['difficulty'] : 'medium',
+    ], null];
+}
+
+function course_lecture_ids(int $courseId): array
+{
+    return array_map('intval', q('SELECT lecture_id FROM lectures WHERE course_id = ?', [$courseId])->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/** Insert cleaned questions at positions $startPos, $startPos + 1, … */
+function insert_questions(int $quizId, array $clean, int $startPos = 1): array
+{
+    $json = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $stmt = db()->prepare('INSERT INTO questions (quiz_id, position, question_type, question_text, options_json, correct_answer, explanation,
+                           lecture_id, page_number, topic, difficulty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $ids = [];
+    foreach (array_values($clean) as $i => $c) {
+        $stmt->execute([$quizId, $startPos + $i, $c['type'], $c['prompt'], $c['options'] ? $json($c['options']) : null, $json($c['correct']),
+                        $c['explanation'], $c['lectureId'], $c['page'], $c['topic'], $c['difficulty']]);
+        $ids[] = (int)db()->lastInsertId();
+    }
+    return $ids;
+}
+
+/**
+ * Create a quiz with its lectures and questions. A draft is a generated quiz shown as a
+ * preview (answers stay here); it becomes 'ready' when saved or started.
+ * $meta: title, source, difficulty, explanations, timeLimitMin, lectureIds (ints)
+ */
+function create_quiz_record(int $uid, int $courseId, array $meta, array $clean, bool $draft): int
+{
+    $lectureIds = $meta['lectureIds'] ?: array_values(array_unique(array_filter(array_column($clean, 'lectureId'))));
+    $pdo = db();
+    $pdo->beginTransaction();
+    q('INSERT INTO quizzes (user_id, course_id, quiz_title, source, difficulty, include_explanations, time_limit_min, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [$uid, $courseId, $meta['title'], $meta['source'], $meta['difficulty'], $meta['explanations'] ? 1 : 0, $meta['timeLimitMin'], $draft ? 'draft' : 'ready']);
+    $qid = (int)$pdo->lastInsertId();
+    $ql = $pdo->prepare('INSERT INTO quiz_lectures (quiz_id, lecture_id) VALUES (?, ?)');
+    foreach (array_unique($lectureIds) as $l) $ql->execute([$qid, $l]);
+    insert_questions($qid, $clean);
+    if (!$draft) log_activity($uid, 'quiz_created', $courseId, "Created “{$meta['title']}” (" . count($clean) . ' questions)', pub_id('qz', $qid));
+    $pdo->commit();
+    return $qid;
+}
+
+/** A draft becomes a saved quiz (logged once). */
+function publish_quiz(int $uid, array $qz): void
+{
+    if ($qz['status'] !== 'draft') return;
+    if (q("UPDATE quizzes SET status = 'ready' WHERE quiz_id = ? AND status = 'draft'", [$qz['quiz_id']])->rowCount() === 1) {
+        $n = (int)q('SELECT COUNT(*) FROM questions WHERE quiz_id = ?', [$qz['quiz_id']])->fetchColumn();
+        log_activity($uid, 'quiz_created', (int)$qz['course_id'], "Created “{$qz['quiz_title']}” ($n questions)", pub_id('qz', $qz['quiz_id']));
+    }
+}
+
+/** Previews nobody saved are removed after a day. */
+function purge_stale_drafts(int $uid): void
+{
+    q("DELETE FROM quizzes WHERE user_id = ? AND status = 'draft' AND created_at < ?", [$uid, now_db('-1 day')]);
+}
+
+/** Quiz settings from the request (shared by both generators). → [meta, errors] */
+function quiz_meta(array $in, array $course, array $courseLectureIds): array
+{
+    $errors = [];
+    $limit = $in['timeLimitMin'] ?? null;
+    if ($limit === '' || $limit === null) $limit = null;
+    elseif (filter_var($limit, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 120]]) === false) $errors['timeLimitMin'] = 'Use 1–120 minutes, or no limit.';
+    $lectureIds = [];
+    foreach ((array)($in['lectureIds'] ?? []) as $l) {
+        $id = parse_id('lec', $l);
+        if (!in_array($id, $courseLectureIds, true)) $errors['lectureIds'] = 'Every lecture must belong to this course.';
+        else $lectureIds[] = $id;
+    }
+    return [[
+        'title' => mb_substr(str_in($in, 'title'), 0, 120),
+        'source' => in_array($in['source'] ?? '', QUIZ_SOURCES, true) ? $in['source'] : 'ai',
+        'difficulty' => in_array($in['difficulty'] ?? '', QUIZ_LEVELS, true) ? $in['difficulty'] : 'medium',
+        'explanations' => ($in['explanations'] ?? true) !== false,
+        'timeLimitMin' => $limit === null ? null : (int)$limit,
+        'lectureIds' => array_values(array_unique($lectureIds)),
+    ], $errors];
 }

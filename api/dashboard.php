@@ -23,7 +23,7 @@ $in = $ids ? implode(',', array_fill(0, count($ids), '?')) : 'NULL';
 // Lectures and quizzes of active courses
 $lec = $ids ? q("SELECT COUNT(*) AS n, COALESCE(SUM(status = 'ready'), 0) AS ready FROM lectures WHERE course_id IN ($in)", $ids)->fetch() : ['n' => 0, 'ready' => 0];
 $quizRows = $ids ? array_map(fn($qz) => quiz_row($qz, $uid),
-    q("SELECT * FROM quizzes WHERE user_id = ? AND course_id IN ($in) ORDER BY created_at, quiz_id", [$uid, ...$ids])->fetchAll()) : [];
+    q("SELECT * FROM quizzes WHERE user_id = ? AND status = 'ready' AND course_id IN ($in) ORDER BY created_at, quiz_id", [$uid, ...$ids])->fetchAll()) : [];
 $waiting = array_values(array_filter($quizRows, fn($r) => $r['status'] !== 'completed'));
 $first = $courses[0]['id'] ?? null;
 $next = null;

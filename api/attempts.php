@@ -91,6 +91,7 @@ function start_attempt(array $user): void
     $questionIds = array_map(fn($id) => pub_id('q', $id), q('SELECT question_id FROM questions WHERE quiz_id = ? ORDER BY position', [$qid])->fetchAll(PDO::FETCH_COLUMN));
     if (!$questionIds) json_invalid([], 'This quiz has no questions.');
     $fresh = !empty(read_json_body()['fresh']);
+    publish_quiz($uid, $qz);   // starting a preview saves it
 
     $open = q("SELECT * FROM attempts WHERE quiz_id = ? AND user_id = ? AND status = 'in_progress' ORDER BY attempt_id DESC LIMIT 1", [$qid, $uid])->fetch();
     if ($open) {

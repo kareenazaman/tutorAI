@@ -36,7 +36,7 @@ switch (action()) {
                           'instructor' => $c['instructor'], 'term' => $c['term'], 'status' => $c['status']];
         // Saved quizzes made from this lecture (newest first)
         $quizzes = q('SELECT qz.* FROM quizzes qz JOIN quiz_lectures ql ON ql.quiz_id = qz.quiz_id
-                      WHERE ql.lecture_id = ? AND qz.user_id = ? ORDER BY qz.created_at DESC, qz.quiz_id DESC', [$l['lecture_id'], $uid])->fetchAll();
+                      WHERE ql.lecture_id = ? AND qz.user_id = ? AND qz.status = \'ready\' ORDER BY qz.created_at DESC, qz.quiz_id DESC', [$l['lecture_id'], $uid])->fetchAll();
         $out['quizzes'] = array_map(fn($qz) => quiz_row($qz, $uid), $quizzes);
         json_ok($out);
     case 'pages':

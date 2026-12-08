@@ -587,30 +587,49 @@
   const E = T.quizEngine;
   const quizById = (id) => db.quizzes.find(q => q.id === id);
   const myQuiz = (id) => { const q = quizById(id); return q && findCourse(q.courseId) ? q : null; };
-  /**
-   * With real quizzes, a generated quiz lives in the browser as a DRAFT ("draft_N")
-   * until it is saved or started; then it is posted to MySQL and gets a real "qz_" id.
-   */
-  const isDraftId = (id) => /^draft_/.test(String(id || ''));
   const Q = (action, query) => ({ service: 'quizzes', file: 'quizzes', action, query });
   const A = (action, query) => ({ service: 'attempts', file: 'attempts', action, query });
   const AN = (action, query) => ({ service: 'analytics', file: 'analytics', action, query });
 
-  /** A draft (with its answers — it was generated here) → api/quizzes.php?action=create. */
-  function saveDraft(id, title) {
-    const qz = db.quizzes.find(q => q.id === id && q.status === 'draft' && findCourse(q.courseId));
-    if (!qz) return Promise.reject(notFound('Quiz', id));
+  /**
+   * Quiz generation (config.realServices.ai): api/ai/quiz.php writes the questions with
+   * OpenAI and saves them in MySQL as a preview (status 'draft') — answers never reach
+   * the browser. Only when the server has NO API key (AI_NOT_CONFIGURED) does the demo
+   * generator below run in the browser; its quiz is saved to MySQL at once and the
+   * browser copy is deleted.
+   */
+  const aiNotConfigured = (err) => !!(err && err.details && err.details.code === 'AI_NOT_CONFIGURED');
+  const orDemo = (promise, demo) => promise.catch(err => (aiNotConfigured(err) ? demo() : Promise.reject(err)));
+
+  /** Demo-generated quiz (in the store) → MySQL as a preview; the local copy is removed. */
+  function persistDemoQuiz(localId, notice = null) {
+    const qz = db.quizzes.find(q => q.id === localId);
+    if (!qz) return Promise.reject(notFound('Quiz', localId));
     const body = {
-      courseId: qz.courseId, title: str(title).slice(0, 120) || qz.title, source: qz.source, difficulty: qz.difficulty,
+      draft: true, courseId: qz.courseId, title: qz.title, source: qz.source, difficulty: qz.difficulty,
       explanations: qz.settings.explanations, timeLimitMin: qz.settings.timeLimitMin, lectureIds: qz.lectureIds,
       questions: qz.questions.map(({ id: _localId, ...q }) => q)
     };
-    return php('POST', 'quizzes', 'create', { body }).then((row) => {
-      // Saved on the server: the browser copy (with answers) is no longer needed
-      db.quizzes = db.quizzes.filter(q => q.id !== id);
-      save();
-      return row;
+    const drop = () => { db.quizzes = db.quizzes.filter(q => q.id !== localId); save(); };
+    return php('POST', 'quizzes', 'create', { body }).then((preview) => { drop(); return { ...preview, notice }; }, (err) => { drop(); throw err; });
+  }
+
+  /** Demo generator for "Regenerate all" / "Swap" on a preview stored in MySQL. */
+  async function demoReplace(quizId, questionId = null) {
+    const qz = await T.api.quizzes.get(quizId);
+    await prepareGenerate({ courseId: qz.courseId, lectureIds: qz.lectureIds });
+    const old = questionId ? qz.questions.find(q => q.id === questionId) : null;
+    if (questionId && !old) throw notFound('Question', questionId);
+    const gen = generateQuestionsFor({
+      courseId: qz.courseId, lectureIds: qz.lectureIds, count: old ? 1 : qz.questions.length,
+      difficulty: old ? old.difficulty : qz.difficulty, types: old ? [old.type, ...qz.settings.types.filter(t => t !== old.type)] : qz.settings.types,
+      exclude: qz.questions.map(q => q.prompt)
     });
+    if (!gen.questions.length) throw invalid(old ? 'No other question could be written — this material is used up.' : 'Couldn’t write new questions from this material.');
+    const strip = ({ id: _localId, ...q }) => q;
+    return old
+      ? php('PUT', 'quizzes', 'replace-question', { query: { id: quizId, questionId }, body: { question: strip(gen.questions[0]) } })
+      : php('PUT', 'quizzes', 'replace-questions', { query: { id: quizId }, body: { questions: gen.questions.map(strip) } });
   }
 
   /**
@@ -1670,7 +1689,7 @@
 
       /** GET /api/quizzes/{id} → api/quizzes/show.php — metadata + questions WITHOUT answers (drafts included, for the preview). */
       get: (id) => request('GET', `/quizzes/${encodeURIComponent(id)}`, {
-        real: isDraftId(id) ? null : Q('get', { id }),   // drafts are still in the browser
+        real: Q('get', { id }),   // saved quizzes and previews (drafts): never with answers
         mock: () => { const q = myQuiz(id); return q ? publicQuiz(q) : notFound('Quiz', id); }
       }),
 
@@ -1704,7 +1723,16 @@
        * → quiz with questions WITHOUT answers (+ `notice` if fewer could be made)
        * 422: no ready lectures / invalid settings.
        */
-      generate: (rawOpts = {}) => prepareGenerate(rawOpts).then((opts) => request('POST', '/quizzes/generate', {
+      generate: (opts = {}) => (isReal('ai')
+        ? orDemo(php('POST', 'ai/quiz', 'generate', { body: opts }), () => T.api.quizzes.demoGenerate(opts))   // OpenAI, saved in MySQL
+        : T.api.quizzes.demoGenerate(opts)),
+
+      /**
+       * The demo (mock) generator in the browser. With real quizzes its result is saved to
+       * MySQL as a preview straight away and the browser copy is deleted. Used directly only
+       * when there is no AI service (or no API key on the server).
+       */
+      demoGenerate: (rawOpts = {}) => prepareGenerate(rawOpts).then((opts) => request('POST', '/quizzes/generate', {
         base: cfg.aiBaseUrl, body: opts, latency: cfg.mockAiLatencyMs,
         mock: () => {
           const course = findCourse(opts.courseId);
@@ -1762,7 +1790,7 @@
           if (!gen.questions.length) return invalid('There isn’t enough text in those lectures to write questions.', { lectureIds: 'Pick lectures with more content.' });
           const lecTitles = lectureIds.map(id => (db.lectures.find(l => l.id === id) || {}).title).filter(Boolean);
           const qz = {
-            id: isReal('quizzes') ? nextId('draft', db.quizzes) : nextId('qz', db.quizzes), courseId: course.id,
+            id: isReal('quizzes') ? nextId('tmp', db.quizzes) : nextId('qz', db.quizzes), courseId: course.id,
             title: str(opts.title).slice(0, 120) || titleHint || (focusTerms.length ? `${course.code}: ${focusTerms.slice(0, 3).join(', ')}` : `${course.code}: ${lecTitles.length === 1 ? lecTitles[0] : `${lecTitles.length} lectures`}`),
             source, lectureIds, difficulty,
             settings: { count, types, explanations: opts.explanations !== false, timeLimitMin: limit },
@@ -1771,10 +1799,12 @@
           db.quizzes.push(qz);
           return { ...publicQuiz(qz), notice: gen.short ? `Only ${gen.questions.length} of ${count} questions could be written from this material.` : null };
         }
-      })),
+      })).then((r) => (isReal('quizzes') ? persistDemoQuiz(r.id, r.notice) : r)),
 
       /** POST {aiBaseUrl}/quizzes/{id}/regenerate — new questions, same settings (drafts only). */
-      regenerate: (id) => request('POST', `/quizzes/${encodeURIComponent(id)}/regenerate`, {
+      regenerate: (id) => (isReal('ai') ? orDemo(php('POST', 'ai/quiz', 'regenerate', { query: { id } }), () => demoReplace(id))
+        : isReal('quizzes') ? demoReplace(id)
+        : request('POST', `/quizzes/${encodeURIComponent(id)}/regenerate`, {
         base: cfg.aiBaseUrl, latency: cfg.mockAiLatencyMs,
         mock: () => {
           const qz = myQuiz(id);
@@ -1785,10 +1815,12 @@
           qz.questions = gen.questions;
           return publicQuiz(qz);
         }
-      }),
+      })),
 
       /** POST {aiBaseUrl}/quizzes/{id}/questions/{qid}/swap — replace one question (drafts only). → the new question (no answer) */
-      swapQuestion: (id, questionId) => request('POST', `/quizzes/${encodeURIComponent(id)}/questions/${encodeURIComponent(questionId)}/swap`, {
+      swapQuestion: (id, questionId) => (isReal('ai') ? orDemo(php('POST', 'ai/quiz', 'swap', { query: { id, questionId } }), () => demoReplace(id, questionId))
+        : isReal('quizzes') ? demoReplace(id, questionId)
+        : request('POST', `/quizzes/${encodeURIComponent(id)}/questions/${encodeURIComponent(questionId)}/swap`, {
         base: cfg.aiBaseUrl, latency: Math.round(cfg.mockAiLatencyMs / 2),
         mock: () => {
           const qz = myQuiz(id);
@@ -1802,11 +1834,11 @@
           qz.questions[idx] = gen.questions[0];
           return E.sanitizeQuestion(gen.questions[0]);
         }
-      }),
+      })),
 
       /** PATCH /api/quizzes/{id} → api/quizzes/save.php — a draft becomes a saved quiz ("Save for later" / "Start quiz"). */
       save: (id, { title } = {}) => (isReal('quizzes')
-        ? (isDraftId(id) ? saveDraft(id, title) : T.api.quizzes.get(id).then(({ questions, ...row }) => row))
+        ? php('PATCH', 'quizzes', 'save', { query: { id }, body: { title } })   // a preview becomes a saved quiz
         : request('PATCH', `/quizzes/${encodeURIComponent(id)}`, {
         body: { status: 'ready', title },
         mock: () => {
@@ -1842,12 +1874,9 @@
        * (the first in the quiz's order, later ones shuffled — "Retry").
        * → { attempt, quiz } — quiz questions have NO answers.
        */
-      start: (quizId, { fresh = false } = {}) => (isReal('attempts') && isDraftId(quizId)
-        ? saveDraft(quizId).then(row => row.id)            // a draft is saved to MySQL first
-        : Promise.resolve(quizId)
-      ).then((realQuizId) => request('POST', `/quizzes/${encodeURIComponent(quizId)}/attempts`, {
+      start: (quizId, { fresh = false } = {}) => request('POST', `/quizzes/${encodeURIComponent(quizId)}/attempts`, {
         body: { fresh },
-        real: A('start', { quizId: realQuizId }),
+        real: A('start', { quizId }),   // starting a preview saves it (server side)
         mock: () => {
           const qz = myQuiz(quizId);
           if (!qz) return notFound('Quiz', quizId);
@@ -1868,7 +1897,7 @@
           db.attempts.push(att);
           return { attempt: att, quiz: publicQuiz(qz, att), resumed: false, fresh };
         }
-      })),
+      }),
 
       /**
        * GET /api/attempts/{id} → api/attempts/show.php

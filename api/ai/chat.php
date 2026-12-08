@@ -15,6 +15,7 @@
  */
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/tutor_lib.php';
+require_once __DIR__ . '/lib.php';   // openai_chat(): key from .env, 30 s timeout, never exposes errors
 
 const CONTEXT_PAGES = 3;
 const HISTORY_MESSAGES = 6;
@@ -170,34 +171,4 @@ function respond(int $convId, ?int $userMessageId, int $assistantId): void
         'userMessage' => $userMessageId ? message_by_id($userMessageId) : null,
         'message' => message_by_id($assistantId),
     ]);
-}
-
-/** Chat Completions via curl, 30 s timeout. Returns the reply text, or null on any failure (logged, never shown). */
-function openai_chat(array $messages): ?string
-{
-    if (OPENAI_API_KEY === '') {
-        error_log('[TutorAI] OPENAI_API_KEY is not set');
-        return null;
-    }
-    $ch = curl_init(OPENAI_BASE_URL . '/chat/completions');
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 30,
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . OPENAI_API_KEY],
-        CURLOPT_POSTFIELDS => json_encode(['model' => OPENAI_MODEL, 'messages' => $messages, 'temperature' => 0.2, 'max_tokens' => 700],
-                                          JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-    ]);
-    $raw = curl_exec($ch);
-    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $err = curl_error($ch);
-    curl_close($ch);
-    if ($raw === false || $status !== 200) {
-        error_log("[TutorAI] OpenAI call failed (HTTP $status) " . ($err ?: mb_substr((string)$raw, 0, 300)));
-        return null;
-    }
-    $data = json_decode((string)$raw, true);
-    $text = $data['choices'][0]['message']['content'] ?? null;
-    return is_string($text) && trim($text) !== '' ? trim($text) : null;
 }

@@ -153,6 +153,7 @@ CREATE TABLE lecture_summaries (
   lecture_id        INT UNSIGNED NOT NULL,
   content           MEDIUMTEXT NOT NULL,                -- Markdown
   sources           JSON NOT NULL,                      -- [{lectureId, page, snippet}]
+  model             VARCHAR(60) NULL,                   -- OpenAI model, or 'demo' for the built-in generator
   created_at        DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (summary_id),
   UNIQUE KEY uq_lecture_summaries_lecture (lecture_id),
@@ -164,6 +165,7 @@ CREATE TABLE lecture_notes (
   lecture_id        INT UNSIGNED NOT NULL,
   content           MEDIUMTEXT NOT NULL,
   sources           JSON NOT NULL,
+  model             VARCHAR(60) NULL,                   -- OpenAI model, or 'demo' for the built-in generator
   created_at        DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (notes_id),
   UNIQUE KEY uq_lecture_notes_lecture (lecture_id),
@@ -219,6 +221,7 @@ CREATE TABLE quizzes (
   difficulty        ENUM('easy','medium','hard','mixed') NOT NULL DEFAULT 'medium',
   include_explanations TINYINT(1) NOT NULL DEFAULT 1,
   time_limit_min    SMALLINT UNSIGNED NULL,
+  status            ENUM('draft','ready') NOT NULL DEFAULT 'ready', -- draft = generated, shown as a preview, not saved yet
   created_at        DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (quiz_id),
   KEY idx_quizzes_user_course (user_id, course_id, created_at),
