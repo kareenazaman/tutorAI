@@ -15,7 +15,7 @@ document.addEventListener('tutorai:ready', () => {
   // Why the visitor is here: their account was just deleted, or a page needs sign-in
   const params = new URLSearchParams(window.location.search);
   if (params.get('deleted') === '1') {
-    V.formAlert(formEl, { variant: 'success', title: 'Your account was deleted', message: 'Your profile and study data have been removed. You can create a new account at any time.' });
+    V.formAlert(formEl, { variant: 'success', title: 'Your account has been deleted.', message: 'Your profile, study data and uploaded files have been removed. You can create a new account at any time.' });
   } else if (params.get('next')) {
     V.formAlert(formEl, { variant: 'info', title: 'Please sign in', message: 'Sign in to continue to that page.' });
   }

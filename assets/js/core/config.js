@@ -19,7 +19,7 @@ window.TutorAI = window.TutorAI || {};
 TutorAI.config = Object.freeze({
   appName: 'TutorAI',
   tagline: 'Learn. Practise. Improve.',
-  version: '1.5.9',
+  version: '1.6.0',
 
   /**
    * Data source switch.
@@ -61,7 +61,8 @@ TutorAI.config = Object.freeze({
     ai: true,         // api/ai/quiz.php + api/ai/study.php — quiz questions, summaries and study notes written
                       // by OpenAI in PHP and saved in MySQL. With no OPENAI_API_KEY on the server, the demo
                       // generator in the browser is used instead (its results are saved to MySQL too)
-    settings: true    // api/settings.php — notifications, weekly goal and reduced motion in user_settings
+    settings: true,   // api/settings.php — notifications, weekly goal and reduced motion in user_settings
+    account: true     // api/account.php — Download my data (JSON export) and Delete account (password + DELETE)
   }),
 
   /** PHP + MySQL endpoints, relative to the project root (api/auth.php …) */

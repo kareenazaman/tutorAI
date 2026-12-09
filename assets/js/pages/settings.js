@@ -181,16 +181,18 @@ document.addEventListener('tutorai:ready', async () => {
   const modalEl = document.getElementById('delete-account-modal');
   const delForm = document.getElementById('delete-account-form');
   const delBtn = $('button[type="submit"]', delForm);
-  modalEl.addEventListener('shown.bs.modal', () => delForm.elements.confirm.focus());
+  const needsPassword = !!(T.config.realServices && T.config.realServices.account);   // the server checks it
+  modalEl.addEventListener('shown.bs.modal', () => (needsPassword ? delForm.elements.password : delForm.elements.confirm).focus());
   modalEl.addEventListener('hidden.bs.modal', () => { accountForm.reset(); V.clearFormAlert(delForm); });
 
   const accountForm = V.bind(delForm, {
+    ...(needsPassword ? { password: [V.required('Enter your current password.')] } : {}),
     confirm: [V.required('Type DELETE to confirm.'), (v) => (v.trim() === 'DELETE' ? null : 'Type DELETE in capital letters.')]
   }, {
     onSubmit: async (values) => {
       T.ui.setButtonLoading(delBtn, true);
       try {
-        await T.api.account.remove({ confirm: values.confirm.trim() });
+        await T.api.account.remove({ confirm: values.confirm.trim(), password: needsPassword ? values.password : undefined });
         T.utils.storage.remove(T.config.storageKeys.rememberedEmail);
         window.location.replace(T.utils.url('pages/auth/login.html?deleted=1'));
       } catch (err) {

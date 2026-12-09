@@ -54,7 +54,7 @@ Rows from the real services are mirrored into the mock store, so the services th
 | Settings | **Real** (`api/settings.php`): notifications, weekly goal and reduced motion in `user_settings` |
 | Summaries, study notes | **Real** (`api/ai/study.php`): written by OpenAI from that lecture's pages, cited by page, saved in `lecture_summaries` / `lecture_notes` and shown again from there (regenerated only on request) |
 | Notifications | **Demo**: still in the browser's mock store (`localStorage`) |
-| Download my data, delete account (Settings) | **Demo**: work on the browser's copy only and don't reach the server yet (the page says so) |
+| Download my data, delete account (Settings) | **Real** (`api/account.php`): one JSON export (profile without password hash, settings, courses, lecture metadata, quizzes, attempts, chats; quiz answers only for submitted quizzes). Delete needs the current password and typing DELETE; the MySQL foreign keys cascade, `uploads/{userId}/` is removed, the session ends. Admin accounts can't delete themselves there |
 | No API key | Quiz writing, summaries and notes fall back to the **demo generator** in the browser (marked *Demo response*); its results are still saved to MySQL. The chat shows its friendly error. With a key, any OpenAI failure shows a friendly error with **Try again** |
 
 ## Project layout

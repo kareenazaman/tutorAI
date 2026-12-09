@@ -2699,6 +2699,7 @@
        * Everything stored about the signed-in student, as JSON (never passwords).
        */
       export: () => request('GET', '/account/export', {
+        real: { service: 'account', file: 'account', action: 'export' },
         mock: () => {
           const uid = me();
           const courses = myCourses();
@@ -2742,11 +2743,12 @@
 
       /**
        * DELETE /api/account → api/account/delete.php
-       * body: { confirm: 'DELETE' }. Removes the student and everything they own,
-       * then ends the session. (Demo: only this browser's store is affected.)
+       * body: { password, confirm: 'DELETE' }. Removes the student and everything they own
+       * (MySQL cascades + uploaded PDFs), then ends the session. Mock: only this browser's store.
        */
-      remove: ({ confirm } = {}) => request('DELETE', '/account', {
-        body: { confirm },
+      remove: ({ confirm, password } = {}) => request(isReal('account') ? 'POST' : 'DELETE', '/account', {
+        body: { confirm, password },
+        real: { service: 'account', file: 'account', action: 'delete', after: (data) => { adoptUser(null); return data; } },
         mock: () => {
           if (confirm !== 'DELETE') return invalid('Type DELETE to confirm.', { confirm: 'Type DELETE to confirm.' });
           const uid = me();
