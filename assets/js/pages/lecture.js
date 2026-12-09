@@ -8,10 +8,18 @@
  *          (Bootstrap responsive offcanvas: offcanvas-xl / offcanvas-md)
  *
  * Data: lectures.get / lectures.pages / lectures.list (course list),
- * ai.summarize / ai.studyNotes / ai.generateQuiz. Results are saved in
- * the mock store, so they are shown again after a reload.
- * Citation links inside results (lecture.html?id=…&page=…) jump to that
- * page without reloading when they point at this lecture.
+ * ai.summarize / ai.studyNotes / ai.generateQuiz. Saved summaries and notes
+ * come back with the lecture.
+ *
+ * Centre views (tabs above the viewer, ?view=document|summary|notes):
+ * Document · Summary · Study notes — the last two appear once generated.
+ * The right panel only has the tool buttons (and their AI "thinking" state).
+ * When a NEW summary / notes finishes, a small card flies from the clicked
+ * button to its tab (FLIP + Web Animations API), the tab pops in and the
+ * result fades up. Regenerating or opening a saved one just switches tab
+ * with the fade. No animation at all with reduced motion (OS or Settings).
+ * Citation links inside results (lecture.html?id=…&page=…) switch to the
+ * Document view at that page when they point at this lecture.
  */
 document.addEventListener('tutorai:ready', async () => {
   'use strict';
@@ -121,23 +129,22 @@ document.addEventListener('tutorai:ready', async () => {
       </select>`;
   }
 
+  /** The two generated views. */
+  const TOOLS = {
+    summary: { name: 'Summary', icon: 'sparkles', tone: 'lavender', subtitle: 'Key points with page references', generate: 'Generate summary', open: 'Open summary', action: 'summarize' },
+    notes: { name: 'Study notes', icon: 'notebook-pen', tone: 'powder', subtitle: 'Key terms and page-by-page notes', generate: 'Create study notes', open: 'Open study notes', action: 'notes' }
+  };
+
   function toolsHtml() {
     return `
-      <section class="tai-card lw-tool" aria-labelledby="tool-summary-title">
+      ${['summary', 'notes'].map(kind => `
+      <section class="tai-card lw-tool" aria-labelledby="tool-${kind}-title">
         <div class="lw-tool__head">
-          <span class="tai-icon-tile tai-icon-tile--lavender">${T.ui.icon('sparkles')}</span>
-          <div><h3 class="tai-card__title" id="tool-summary-title">Summary</h3><p class="tai-card__subtitle">Key points with page references</p></div>
+          <span class="tai-icon-tile tai-icon-tile--${TOOLS[kind].tone}">${T.ui.icon(TOOLS[kind].icon)}</span>
+          <div><h3 class="tai-card__title" id="tool-${kind}-title">${TOOLS[kind].name}</h3><p class="tai-card__subtitle">${TOOLS[kind].subtitle}</p></div>
         </div>
-        <div data-tool="summary"></div>
-      </section>
-
-      <section class="tai-card lw-tool" aria-labelledby="tool-notes-title">
-        <div class="lw-tool__head">
-          <span class="tai-icon-tile tai-icon-tile--powder">${T.ui.icon('notebook-pen')}</span>
-          <div><h3 class="tai-card__title" id="tool-notes-title">Study notes</h3><p class="tai-card__subtitle">Key terms and page-by-page notes</p></div>
-        </div>
-        <div data-tool="notes"></div>
-      </section>
+        <div data-tool="${kind}"></div>
+      </section>`).join('')}
 
       <section class="tai-card lw-tool" aria-labelledby="tool-quiz-title">
         <div class="lw-tool__head">
@@ -204,6 +211,12 @@ document.addEventListener('tutorai:ready', async () => {
           </div>
         </header>
 
+        <div class="lw-tabs" role="tablist" aria-label="Lecture views" data-tabs>
+          <button type="button" class="lw-tab is-active" role="tab" id="lw-tab-document" aria-selected="true" aria-controls="lw-view-document" data-action="view" data-view="document">${T.ui.icon('file-text')}<span>Document</span></button>
+          ${['summary', 'notes'].map(kind => `<button type="button" class="lw-tab" role="tab" id="lw-tab-${kind}" aria-selected="false" aria-controls="lw-view-${kind}" tabindex="-1" data-action="view" data-view="${kind}" hidden>${T.ui.icon(TOOLS[kind].icon)}<span>${TOOLS[kind].name}</span></button>`).join('')}
+        </div>
+
+        <div class="lw-view" id="lw-view-document" role="tabpanel" aria-labelledby="lw-tab-document" data-view-panel="document">
         <div class="tai-card tai-card--flush lw-viewer">
           <div class="lw-viewer__bar">
             <span class="tai-badge tai-badge--butter" title="TutorAI shows the text it extracted, not the original PDF layout">${T.ui.icon('scan-text')}Extracted text</span>
@@ -239,6 +252,9 @@ document.addEventListener('tutorai:ready', async () => {
           </dl>
           ${generated ? `<div class="alert alert-warning mt-3 mb-0" role="note">${T.ui.icon('flask-conical')}<div class="alert-body"><p class="alert-title">Demo content</p><p>This lecture was uploaded in demo mode, so its pages are generated placeholders, not text from your PDF.</p></div></div>` : ''}
         </section>
+        </div>
+
+        ${['summary', 'notes'].map(kind => `<section class="tai-card lw-view lw-result-view" id="lw-view-${kind}" role="tabpanel" aria-labelledby="lw-tab-${kind}" tabindex="-1" data-view-panel="${kind}" hidden></section>`).join('')}
       </section>
 
       <aside class="lw-right offcanvas-md offcanvas-bottom" id="lw-tools" tabindex="-1" aria-labelledby="lw-tools-title">
@@ -316,47 +332,207 @@ document.addEventListener('tutorai:ready', async () => {
   const select = document.getElementById('lw-select');
   if (select) select.addEventListener('change', () => { window.location.href = lectureUrl(select.value); });
 
-  /* ---- Study tools --------------------------------------------------------- */
-  const toolEl = (name) => $(`[data-tool="${name}"]`, root);
-  const loading = (lines = 4) => `<div class="lw-tool__loading" aria-busy="true">${T.ui.skeleton('text', lines)}<p class="tai-small tai-muted mb-0 mt-2">${T.ui.icon('sparkles', 'icon-xs')} Reading ${pages.length} pages…</p></div>`;
-  const errorBox = (msg, action) => `
-    <div class="alert alert-danger mb-0" role="alert">${T.ui.icon('circle-alert')}<div class="alert-body"><p class="alert-title">Something went wrong</p><p>${escape(msg)}</p>
-      <button type="button" class="btn btn-secondary btn-sm mt-2" data-action="${action}">${T.ui.icon('rotate-ccw')}<span>Try again</span></button></div></div>`;
+  /* ---- Views (tabs above the viewer) -------------------------------------- */
+  const results = { summary: lecture.summary || null, notes: lecture.notes || null };
+  const busy = { summary: false, notes: false };
+  const failed = { summary: null, notes: null };
+  let view = 'document';
+  const tabsEl = $('[data-tabs]', root);
+  const tabFor = (v) => document.getElementById(`lw-tab-${v}`);
+  const panelFor = (v) => document.getElementById(`lw-view-${v}`);
+  const reduced = () => T.utils.reducedMotion();
+  const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
-  function renderSummary(s) {
-    const el = toolEl('summary');
-    if (!s) {
-      el.innerHTML = `<button type="button" class="btn btn-soft w-100" data-action="summarize">${T.ui.icon('sparkles')}<span>Generate summary</span></button>`;
-    } else {
-      el.innerHTML = `
-        <div class="tai-prose lw-result">${MD.renderMarkdown(s.content)}</div>
-        <div class="lw-result__foot">
-          ${s.model && s.model !== 'demo' ? '' : '<span class="tai-badge tai-badge--outline">Demo response</span>'}
-          <span class="tai-small tai-muted">Generated ${escape(timeAgo(s.createdAt).toLowerCase())}</span>
-          <button type="button" class="btn btn-ghost btn-sm ms-auto" data-action="summarize">${T.ui.icon('refresh-cw')}<span>Regenerate</span></button>
-        </div>`;
-    }
+  /** Saved result → full-width view with Markdown, Copy, Download .md, Regenerate. */
+  function renderResult(kind) {
+    const r = results[kind];
+    const panel = panelFor(kind);
+    if (!r) { panel.innerHTML = ''; return; }
+    const demo = !(r.model && r.model !== 'demo');
+    panel.innerHTML = `
+      <header class="lw-result-view__head">
+        <span class="tai-icon-tile tai-icon-tile--${TOOLS[kind].tone}">${T.ui.icon(TOOLS[kind].icon)}</span>
+        <div class="min-w-0">
+          <h2 class="tai-card__title mb-0">${TOOLS[kind].name}</h2>
+          <p class="tai-card__subtitle mb-0">${escape(label)} · ${demo ? '<span class="tai-badge tai-badge--outline tai-badge--sm me-1">Demo response</span>' : ''}${kind === 'summary' ? 'Generated' : 'Created'} ${escape(timeAgo(r.createdAt).toLowerCase())}</p>
+        </div>
+      </header>
+      <div class="tai-prose lw-result">${MD.renderMarkdown(r.content)}</div>
+      <div class="lw-result__actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="copy-result" data-kind="${kind}">${T.ui.icon('copy')}<span>Copy</span></button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="download-result" data-kind="${kind}">${T.ui.icon('download')}<span>Download .md</span></button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="${TOOLS[kind].action}">${T.ui.icon('refresh-cw')}<span>Regenerate</span></button>
+      </div>`;
+    T.ui.icons(panel);
+  }
+
+  /**
+   * Right panel: only the buttons. While the AI works, the button itself shows the "thinking"
+   * state (same size, so nothing below moves); an error adds a Try again box.
+   */
+  function renderTool(kind) {
+    const el = toolEl(kind);
+    const t = TOOLS[kind];
+    const has = !!results[kind];
+    const thinking = `<button type="button" class="btn btn-soft w-100 lw-busy" disabled aria-busy="true">
+        <span class="lw-thinking__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Reading ${pages.length} page${pages.length === 1 ? '' : 's'}…</span></button>`;
+    el.innerHTML = `
+      <div class="lw-tool__buttons" ${busy[kind] ? 'role="status"' : ''}>
+        ${busy[kind] ? thinking : has
+          ? `<button type="button" class="btn btn-soft flex-fill" data-action="view" data-view="${kind}">${T.ui.icon('panel-top-open')}<span>${t.open}</span></button>
+             <button type="button" class="btn btn-ghost btn-icon" data-action="${t.action}" aria-label="Regenerate ${t.name.toLowerCase()}" title="Regenerate">${T.ui.icon('refresh-cw')}</button>`
+          : `<button type="button" class="btn btn-soft w-100" data-action="${t.action}">${T.ui.icon(t.icon)}<span>${t.generate}</span></button>`}
+      </div>
+      ${failed[kind] ? `<div class="alert alert-danger mt-3 mb-0" role="alert">${T.ui.icon('circle-alert')}<div class="alert-body"><p class="alert-title">Something went wrong</p><p>${escape(failed[kind])}</p>
+          <button type="button" class="btn btn-secondary btn-sm mt-2" data-action="${t.action}">${T.ui.icon('rotate-ccw')}<span>Try again</span></button></div></div>` : ''}`;
     T.ui.icons(el);
   }
 
-  function renderNotes(n) {
-    const el = toolEl('notes');
-    if (!n) {
-      el.innerHTML = `<button type="button" class="btn btn-soft w-100" data-action="notes">${T.ui.icon('notebook-pen')}<span>Create study notes</span></button>`;
-    } else {
-      el.innerHTML = `
-        <div class="lw-notes" data-notes>
-          <div class="tai-prose lw-result">${MD.renderMarkdown(n.content)}</div>
-        </div>
-        <button type="button" class="btn btn-link btn-sm px-0" data-action="toggle-notes" aria-expanded="false">${T.ui.icon('chevrons-down')}<span>Show all notes</span></button>
-        <div class="lw-result__actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-action="copy-notes">${T.ui.icon('copy')}<span>Copy</span></button>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="download-notes">${T.ui.icon('download')}<span>Download .md</span></button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="notes">${T.ui.icon('refresh-cw')}<span>Regenerate</span></button>
-        </div>
-        <p class="tai-small tai-muted mb-0 mt-2">${n.model && n.model !== 'demo' ? '' : '<span class="tai-badge tai-badge--outline me-1">Demo response</span>'}Created ${escape(timeAgo(n.createdAt).toLowerCase())}</p>`;
+  /** Switch the centre view. fade: the 300 ms fade + 12 px slide up (never with reduced motion). */
+  function setView(next, { fade = true, focusTab = false } = {}) {
+    if (next !== 'document' && !results[next]) next = 'document';
+    view = next;
+    ['document', 'summary', 'notes'].forEach(v => {
+      const tab = tabFor(v); const panel = panelFor(v); const on = v === next;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+    const p = new URLSearchParams(window.location.search);
+    if (next === 'document') p.delete('view'); else p.set('view', next);
+    history.replaceState(null, '', `${window.location.pathname}?${p}`);
+    keepTabInStrip(tabFor(next));
+    if (focusTab) tabFor(next).focus();
+    if (next === 'document' && zoomPref === 'fit') applyZoom();
+    if (fade && !reduced()) {
+      panelFor(next).animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE_OUT });
     }
-    T.ui.icons(el);
+  }
+
+  /** Mobile: the tab strip scrolls sideways — keep the given tab inside it (no page scroll). */
+  function keepTabInStrip(tab) {
+    const left = tab.offsetLeft - tabsEl.offsetLeft;
+    if (left < tabsEl.scrollLeft) tabsEl.scrollLeft = left - 8;
+    else if (left + tab.offsetWidth > tabsEl.scrollLeft + tabsEl.clientWidth) tabsEl.scrollLeft = left + tab.offsetWidth - tabsEl.clientWidth + 8;
+  }
+
+  /** Spring-like progress (gentle overshoot, settles at 1). */
+  const springy = (t) => { const c = 1.15; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+  /**
+   * FLIP flight: a small card with the tool's icon and name is placed at the tab (Last),
+   * inverted to the clicked button (First), then played back along a gentle arc while it
+   * shrinks into the tab. Resolves when it has landed.
+   */
+  function flyToTab(kind, first) {
+    const tab = tabFor(kind);
+    // The tabs must be on screen (e.g. tools below the viewer, or the mobile sheet)
+    const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tai-topbar-h')) || 64;
+    const r0 = tabsEl.getBoundingClientRect();
+    // 'instant', not 'auto': Bootstrap sets :root { scroll-behavior: smooth }, and the tab must be measured after the scroll
+    if (r0.top < topbar + 8 || r0.bottom > window.innerHeight - 8) tabsEl.scrollIntoView({ block: 'center', behavior: 'instant' });
+    keepTabInStrip(tab);
+    const last = tab.getBoundingClientRect();
+    const firstX = (first.fixed ? first.left : first.left - window.scrollX) + first.width / 2;
+    const firstY = (first.fixed ? first.top : first.top - window.scrollY) + first.height / 2;
+
+    const card = document.createElement('div');
+    card.className = 'lw-fly';
+    card.setAttribute('aria-hidden', 'true');
+    card.innerHTML = `<span class="tai-icon-tile tai-icon-tile--${TOOLS[kind].tone}">${T.ui.icon(TOOLS[kind].icon)}</span><span>${TOOLS[kind].name}</span>`;
+    document.body.appendChild(card);
+    T.ui.icons(card);
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    // Last: centred on the tab
+    const lastX = last.left + last.width / 2, lastY = last.top + last.height / 2;
+    card.style.left = `${lastX - cw / 2}px`;
+    card.style.top = `${lastY - ch / 2}px`;
+    // Invert: from the button's centre; arc control point above the straight line
+    const dx = firstX - lastX, dy = firstY - lastY;
+    const lift = Math.min(140, Math.hypot(dx, dy) * 0.35);
+    const cx = dx / 2, cy = Math.min(dy, 0) / 2 - lift;
+    const endScale = Math.min(1, last.height / ch, last.width / cw);
+    const frames = [];
+    const N = 24;
+    for (let i = 0; i <= N; i++) {
+      const lin = i / N;
+      const t = springy(lin);                        // time → progress (overshoots a little, settles)
+      const u = 1 - t;
+      const x = u * u * dx + 2 * u * t * cx;         // quadratic Bézier from (dx,dy) via (cx,cy) to (0,0)
+      const y = u * u * dy + 2 * u * t * cy;
+      const scale = 1 + (endScale - 1) * Math.min(1, Math.max(0, t));
+      frames.push({ offset: lin, transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`, opacity: lin < 0.08 ? lin / 0.08 : lin > 0.9 ? 1 - (lin - 0.9) / 0.1 * 0.6 : 1 });
+    }
+    return new Promise((resolve) => {
+      const anim = card.animate(frames, { duration: 550, easing: 'linear', fill: 'forwards' });
+      const done = () => { card.remove(); resolve(); };
+      anim.onfinish = done;
+      anim.oncancel = done;
+    });
+  }
+
+  /** A newly generated result: fly (unless reduced motion), pop the tab in, fade the view up. */
+  async function revealNew(kind, first) {
+    const tab = tabFor(kind);
+    tab.hidden = false;
+    if (reduced() || !first) { setView(kind, { fade: false }); return; }
+    tab.style.visibility = 'hidden';                 // in the layout (measurable), not yet seen
+    await flyToTab(kind, first);
+    tab.style.visibility = '';
+    tab.animate([{ transform: 'scale(0.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+      { duration: 260, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+    setView(kind, { fade: true });
+  }
+
+  async function runTool(kind, sourceBtn) {
+    if (busy[kind]) return;
+    const isNew = !results[kind];
+    // Where the flight starts: the clicked button. Decide now (the button is re-rendered while busy)
+    // whether it is a tool button, and whether it sits in the position: fixed mobile sheet.
+    const sheet = document.getElementById('lw-tools');
+    const fromTool = !!(sourceBtn && sourceBtn.closest('[data-tool]'));
+    const sheetOpen = () => !!(sheet && sheet.classList.contains('show') && bootstrap.Offcanvas.getInstance(sheet));
+    const inSheet = fromTool && sheetOpen() && sheet.contains(sourceBtn);
+    const where = (r) => (inSheet
+      ? { left: r.left, top: r.top, width: r.width, height: r.height, fixed: true }       // screen position
+      : { left: r.left + window.scrollX, top: r.top + window.scrollY, width: r.width, height: r.height });   // page position
+    let first = null;
+    if (sourceBtn && sourceBtn.isConnected) {
+      const r = sourceBtn.getBoundingClientRect();
+      if (r.width && r.height) first = where(r);
+    }
+    busy[kind] = true; failed[kind] = null;
+    renderTool(kind);
+    try {
+      const r = await (kind === 'summary' ? T.api.ai.summarize({ lectureId: lecture.id }) : T.api.ai.studyNotes({ lectureId: lecture.id }));
+      results[kind] = r;
+      busy[kind] = false;
+      renderResult(kind);
+      // Re-measure the start right before the flight: the tool's button row (where the clicked button was)
+      const row = fromTool ? $('.lw-tool__buttons', toolEl(kind)) : null;
+      if (row && (!inSheet || sheetOpen())) {
+        const r2 = row.getBoundingClientRect();
+        if (r2.width && r2.height) first = where(r2);
+      }
+      const oc = sheet && bootstrap.Offcanvas.getInstance(sheet);
+      if (oc && sheet.classList.contains('show')) {
+        // Mobile: let the sheet close first (Bootstrap unlocks scrolling and returns focus, which can
+        // scroll the page) so the tab is measured where it really is; the card then flies from where
+        // the button was in the sheet.
+        await new Promise((resolve) => { sheet.addEventListener('hidden.bs.offcanvas', resolve, { once: true }); oc.hide(); setTimeout(resolve, 800); });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+      renderTool(kind);
+      announce(`${TOOLS[kind].name} ready.`);
+      if (isNew) await revealNew(kind, first);
+      else setView(kind, { fade: true });          // regenerate: no flying card
+    } catch (err) {
+      busy[kind] = false;
+      failed[kind] = err.message;
+      renderTool(kind);
+      announce(err.message);
+    }
   }
 
   function renderQuizzes(quizzes, newId = null) {
@@ -375,24 +551,7 @@ document.addEventListener('tutorai:ready', async () => {
     T.ui.icons(el);
   }
 
-  async function runTool(name, fn, render, button) {
-    const el = toolEl(name);
-    if (button) T.ui.setButtonLoading(button, true);
-    el.innerHTML = loading(name === 'notes' ? 6 : 4);
-    try {
-      const result = await fn();
-      render(result);
-      announce(`${name === 'summary' ? 'Summary' : 'Study notes'} ready.`);
-      return result;
-    } catch (err) {
-      el.innerHTML = errorBox(err.message, name === 'summary' ? 'summarize' : 'notes');
-      T.ui.icons(el);
-      announce(err.message);
-      return null;
-    } finally {
-      if (button && document.body.contains(button)) T.ui.setButtonLoading(button, false);
-    }
-  }
+  const toolEl = (name) => $(`[data-tool="${name}"]`, root);
 
   // Quiz form (validation.js keeps it consistent with other forms)
   const quizForm = document.getElementById('quiz-form');
@@ -417,19 +576,19 @@ document.addEventListener('tutorai:ready', async () => {
     }
   });
 
-  function downloadNotes(n) {
-    const blob = new Blob([n.content], { type: 'text/markdown;charset=utf-8' });
+  function downloadResult(kind) {
+    const r = results[kind];
+    const blob = new Blob([r.content], { type: 'text/markdown;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${course.code.replace(/\s+/g, '')}-${lecture.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-notes.md`;
+    a.download = `${course.code.replace(/\s+/g, '')}-${lecture.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${kind}.md`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   }
 
-  let notes = lecture.notes;
   root.addEventListener('click', async (e) => {
-    // Citation links to this lecture → jump to the page in place
+    // Citation links to this lecture → Document view at that page, in place
     const link = e.target.closest('a[href*="lecture.html"]');
     if (link && !e.metaKey && !e.ctrlKey) {
       const target = new URL(link.getAttribute('href'), window.location.href);
@@ -437,8 +596,9 @@ document.addEventListener('tutorai:ready', async () => {
         e.preventDefault();
         const tools = bootstrap.Offcanvas.getInstance(document.getElementById('lw-tools'));
         if (tools) tools.hide();
+        if (view !== 'document') setView('document', { fade: true });
         goToPage(target.searchParams.get('page'), { flash: true, force: true });
-        $('.lw-viewer', root).scrollIntoView({ block: 'start', behavior: T.utils.reducedMotion() ? 'auto' : 'smooth' });
+        tabsEl.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
         return;
       }
     }
@@ -450,27 +610,41 @@ document.addEventListener('tutorai:ready', async () => {
     else if (action === 'zoom-in') setZoom(currentZoom() + 0.1);
     else if (action === 'zoom-out') setZoom(currentZoom() - 0.1);
     else if (action === 'zoom-fit') setZoom('fit');
-    else if (action === 'summarize') runTool('summary', () => T.api.ai.summarize({ lectureId: lecture.id }), renderSummary, a.tagName === 'BUTTON' ? a : null);
-    else if (action === 'notes') {
-      const n = await runTool('notes', () => T.api.ai.studyNotes({ lectureId: lecture.id }), renderNotes, a);
-      if (n) notes = n;
-    } else if (action === 'toggle-notes') {
-      const box = $('[data-notes]', root);
-      const open = box.classList.toggle('is-open');
-      a.setAttribute('aria-expanded', String(open));
-      a.querySelector('span').textContent = open ? 'Show less' : 'Show all notes';
-    } else if (action === 'copy-notes' && notes) {
-      const ok = await MD.copyText(notes.content);
-      T.ui.toast({ title: ok ? 'Notes copied' : 'Couldn’t copy', message: ok ? 'Markdown is on your clipboard.' : 'Select the notes and copy them manually.', variant: ok ? 'success' : 'warning' });
-    } else if (action === 'download-notes' && notes) {
-      downloadNotes(notes);
+    else if (action === 'view') {
+      const v = a.dataset.view;
+      const tools = bootstrap.Offcanvas.getInstance(document.getElementById('lw-tools'));
+      if (tools && a.closest('#lw-tools')) tools.hide();
+      if (v !== view) setView(v, { fade: true });   // opening a saved result: just switch with the fade
     }
+    else if (action === 'summarize') runTool('summary', a);
+    else if (action === 'notes') runTool('notes', a);
+    else if ((action === 'copy-result') && results[a.dataset.kind]) {
+      const ok = await MD.copyText(results[a.dataset.kind].content);
+      T.ui.toast({ title: ok ? 'Copied' : 'Couldn’t copy', message: ok ? 'Markdown is on your clipboard.' : 'Select the text and copy it manually.', variant: ok ? 'success' : 'warning' });
+    } else if (action === 'download-result' && results[a.dataset.kind]) {
+      downloadResult(a.dataset.kind);
+    }
+  });
+
+  // Tabs: arrow keys move between the visible tabs (WAI-ARIA tabs pattern)
+  tabsEl.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const tabs = $$('[role="tab"]', tabsEl).filter(t => !t.hidden);
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    setView(tabs[next].dataset.view, { fade: true, focusTab: true });
   });
 
   /* ---- Boot ---------------------------------------------------------------- */
   renderPage();
   applyZoom();
-  renderSummary(lecture.summary);
-  renderNotes(lecture.notes);
+  ['summary', 'notes'].forEach(kind => {
+    renderTool(kind);
+    renderResult(kind);
+    tabFor(kind).hidden = !results[kind];
+  });
   renderQuizzes(lecture.quizzes);
+  setView(params.get('view') || 'document', { fade: false });   // ?view=summary|notes opens a saved result
 });

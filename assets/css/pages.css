@@ -314,10 +314,55 @@
 .page-lecture .lw-result h2, .page-lecture .lw-result h3 { font-size: 1rem; }
 .page-lecture .lw-result__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tai-space-2); margin-top: var(--tai-space-3); padding-top: var(--tai-space-3); border-top: 1px solid var(--tai-border); }
 .page-lecture .lw-result__actions { display: flex; flex-wrap: wrap; gap: var(--tai-space-2); margin-top: var(--tai-space-2); }
-.page-lecture .lw-notes { position: relative; max-height: 260px; overflow: hidden; }
-.page-lecture .lw-notes::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(transparent, var(--tai-white)); pointer-events: none; }
-.page-lecture .lw-notes.is-open { max-height: none; }
-.page-lecture .lw-notes.is-open::after { display: none; }
+/* Centre views: Document | Summary | Study notes */
+.page-lecture .lw-tabs {
+  display: flex; gap: 4px; min-width: 0; height: 44px; padding: 4px; flex-shrink: 0;
+  background: var(--tai-gray-50); border-radius: 999px; width: max-content; max-width: 100%;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  scroll-margin-top: calc(var(--tai-topbar-h, 64px) + 12px);
+}
+.page-lecture .lw-tabs::-webkit-scrollbar { display: none; }
+.page-lecture .lw-tab {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 36px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--tai-text-muted);
+  font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-semibold); white-space: nowrap;
+  transition: background var(--tai-dur-fast) var(--tai-ease), color var(--tai-dur-fast) var(--tai-ease);
+}
+.page-lecture .lw-tab .lucide { width: 16px; height: 16px; }
+.page-lecture .lw-tab:hover { color: var(--tai-black); }
+.page-lecture .lw-tab.is-active { background: var(--tai-white); color: var(--tai-black); box-shadow: var(--tai-shadow-sm); }
+.page-lecture .lw-tab:focus-visible { box-shadow: var(--tai-focus-ring); outline: none; }
+.page-lecture .lw-view { display: flex; flex-direction: column; gap: var(--tai-space-4); min-width: 0; }
+.page-lecture .lw-view[hidden] { display: none; }
+.page-lecture .lw-result-view { padding: var(--tai-space-6); gap: var(--tai-space-5); }
+.page-lecture .lw-result-view:focus { outline: none; }
+.page-lecture .lw-result-view__head { display: flex; align-items: center; gap: var(--tai-space-3); }
+.page-lecture .lw-result-view .lw-result { font-size: var(--tai-fs-base, 1rem); max-width: 75ch; }
+.page-lecture .lw-result-view .lw-result h1 { font-size: 1.375rem; }
+.page-lecture .lw-result-view .lw-result h2 { font-size: 1.125rem; }
+.page-lecture .lw-result-view .lw-result h3 { font-size: 1rem; }
+.page-lecture .lw-result-view .lw-result__actions { padding-top: var(--tai-space-4); border-top: 1px solid var(--tai-border); margin-top: 0; }
+/* Tool buttons + the AI "thinking" line */
+.page-lecture .lw-tool__buttons { display: flex; gap: var(--tai-space-2); }
+.page-lecture .lw-busy:disabled { opacity: 1; cursor: progress; }
+.page-lecture .lw-busy .lw-thinking__dots { margin-right: 2px; }
+.page-lecture .lw-thinking__dots { display: inline-flex; gap: 3px; }
+.page-lecture .lw-thinking__dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: lw-dot 1.2s var(--tai-ease) infinite; }
+.page-lecture .lw-thinking__dots i:nth-child(2) { animation-delay: 0.15s; }
+.page-lecture .lw-thinking__dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes lw-dot { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+html[data-motion="reduce"] .page-lecture .lw-thinking__dots i { animation: none; opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { .page-lecture .lw-thinking__dots i { animation: none; opacity: 0.6; } }
+/* The card that flies from a tool button to its new tab (positioned by lecture.js) */
+.lw-fly {
+  position: fixed; z-index: 1090; pointer-events: none; will-change: transform, opacity;
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px;
+  background: var(--tai-white); border-radius: 999px; box-shadow: var(--tai-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.12));
+  font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-semibold); color: var(--tai-black); white-space: nowrap;
+  transform-origin: center;
+}
+.lw-fly .tai-icon-tile { width: 28px; height: 28px; border-radius: 999px; }
+.lw-fly .tai-icon-tile .lucide { width: 15px; height: 15px; }
 .page-lecture .lw-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--tai-space-2); }
 .page-lecture .lw-choice label { position: relative; }
 .page-lecture .lw-choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
@@ -641,4 +686,7 @@ body.tai-focus { background: var(--tai-gray-50); }
   .page-admin .ad-table td[data-label="Program"] { grid-column: 3 / -1; }
   .page-admin .ad-table td[data-label="Action"] { grid-column: 1 / -1; }
   .page-admin .ad-table td[data-label="Action"] .btn { width: auto; }
+}
+@media (max-width: 767.98px) {
+  .page-lecture .lw-result-view { padding: var(--tai-space-4); }
 }
