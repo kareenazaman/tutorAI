@@ -70,7 +70,7 @@ document.addEventListener('tutorai:ready', async () => {
       <button type="button" class="tutor-card${c.status === 'archived' ? ' is-archived' : ''}" style="${UI.coverStyle(c.color)}"
               data-course="${escape(c.id)}" aria-pressed="${on}" tabindex="${on ? 0 : -1}" aria-controls="tutor-stage"
               aria-label="${escape(`${c.code}: ${c.title}. ${c.mastery == null ? 'No mastery yet' : `Mastery ${c.mastery}%`}. ${s.conversationCount} chat${s.conversationCount === 1 ? '' : 's'}${c.status === 'archived' ? '. Archived' : ''}`)}">
-        <span class="tutor-card__code">${escape(c.code)}</span>
+        <span class="tutor-card__code">${T.ui.icon(UI.courseIcon(c))}${escape(c.code)}</span>
         <span class="tutor-card__title">${escape(c.title)}</span>
         <span class="tutor-card__meta" aria-hidden="true">
           <span class="tutor-card__chip">${c.mastery == null ? 'Mastery —' : `Mastery ${c.mastery}%`}</span>

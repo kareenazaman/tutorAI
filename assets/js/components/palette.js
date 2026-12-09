@@ -107,7 +107,7 @@
     if (role === 'student') {
       T.api.courses.list().then(courses => {
         items = items.concat(courses.map(c => ({
-          group: 'Courses', label: c.title, keywords: c.code, icon: 'book-open',
+          group: 'Courses', label: c.title, keywords: c.code, icon: T.components.CourseUI ? T.components.CourseUI.courseIcon(c) : 'book-open',
           tone: c.color || 'lavender', hint: c.code, href: url(`pages/student/course.html?id=${encodeURIComponent(c.id)}`)
         })));
         if (el.classList.contains('is-open')) filter();

@@ -54,7 +54,7 @@ document.addEventListener('tutorai:ready', async () => {
         <div class="course-head__cover">
           <span class="tai-chip">${T.ui.icon('calendar-range')}${escape(c.term || 'No term')}</span>
           ${c.status === 'archived' ? `<span class="tai-chip">${T.ui.icon('archive')}Archived</span>` : ''}
-          <span class="tai-tile__deco">${T.ui.icon(UI.iconFor(c))}</span>
+          <span class="tai-tile__deco">${T.ui.icon(UI.courseIcon(c))}</span>
         </div>
         <div class="course-head__body">
           <div class="course-head__text">

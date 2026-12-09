@@ -85,7 +85,7 @@ document.addEventListener('tutorai:ready', async () => {
           <span class="fw-semibold text-white">${course.progress}%</span>
         </div>
         <p class="tai-tile__meta mt-2 mb-0">${escape(UI.coverageText(course))}${course.mastery === null ? '' : ` · mastery ${course.mastery}%`}</p>
-        <span class="tai-tile__deco">${T.ui.icon(UI.iconFor(course))}</span>
+        <span class="tai-tile__deco">${T.ui.icon(UI.courseIcon(course))}</span>
       </a>`;
   }
 

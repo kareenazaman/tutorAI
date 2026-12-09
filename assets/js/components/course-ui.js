@@ -16,22 +16,42 @@
   const COLORS = ['lavender', 'powder', 'sage', 'butter', 'pink', 'peach'];
   const COLOR_LABELS = { lavender: 'Lavender', powder: 'Powder blue', sage: 'Mint', butter: 'Butter', pink: 'Pink', peach: 'Peach' };
 
-  /** Pick a decorative icon from the course title or subject code. */
-  function iconFor(course) {
-    const text = `${course.title || ''}`.toLowerCase();
-    const rules = [
-      [/database|sql|data model/, 'database'],
-      [/machine learning|neural|\bai\b|intelligence/, 'brain'],
-      [/statistic|probab|calculus|algebra|math/, 'sigma'],
-      [/web|programming|software|code|design/, 'code'],
-      [/chem/, 'flask-conical'], [/bio|genetic/, 'dna'], [/physic/, 'atom'],
-      [/history|politic|law/, 'landmark'], [/business|econom|account/, 'briefcase'],
-      [/language|english|writing|literature/, 'languages'], [/art|music/, 'palette']
-    ];
-    for (const [re, icon] of rules) if (re.test(text)) return icon;
-    const prefix = String(course.code || '').split(/\s+/)[0].toUpperCase();
-    return { COMP: 'code', CPSC: 'code', STAT: 'sigma', MATH: 'sigma', CHEM: 'flask-conical', BIOL: 'dna', PHYS: 'atom' }[prefix] || 'book-open';
+  /**
+   * The one course icon used everywhere a course is shown (cards, course header, AI Tutor
+   * cards, dashboard, search). Picked from keywords in the title and code, first match wins;
+   * then from the subject prefix of the code (COMP 3610 → COMP); else a book.
+   * Every name exists in the pinned Lucide build (lucide@1.73.0).
+   */
+  const COURSE_ICON_RULES = [
+    [/\bpsycholog|\bpsych\b|\bpsyc\b/, 'brain-circuit'],                                   // psychology
+    [/database|\bsql\b|data model/, 'database'],                                             // database / SQL
+    [/machine learning|deep learning|artificial intelligence|\bai\b|neural/, 'brain'],       // machine learning / AI
+    [/\bweb\b|programming|software|coding|\bcode\b|computer science|algorithm|data structure/, 'code'],   // web / programming
+    [/math|statistic|probab|calculus|algebra|geometry|discrete/, 'sigma'],                   // math / statistics
+    [/chemi/, 'flask-conical'],                                                               // chemistry
+    [/biolog|genetic|\bcell\b|anatomy/, 'dna'],                                              // biology
+    [/physic/, 'atom'],                                                                       // physics
+    [/business|econom|finance|accounting|marketing|management|enterprise/, 'briefcase'],      // business / economics
+    [/histor/, 'landmark'],                                                                   // history
+    [/\bart\b|\barts\b|design|drawing|painting|illustration/, 'palette'],                     // art / design
+    [/language|english|linguist|literature|writing|french|spanish|german/, 'languages'],      // language / English
+    [/music/, 'music']                                                                        // music
+  ];
+  const COURSE_ICON_PREFIX = {
+    COMP: 'code', CPSC: 'code', CS: 'code', SENG: 'code', WEB: 'code', INFO: 'code',
+    MATH: 'sigma', STAT: 'sigma', CHEM: 'flask-conical', BIOL: 'dna', BIO: 'dna', PHYS: 'atom',
+    BUSN: 'briefcase', BUS: 'briefcase', ECON: 'briefcase', ACCT: 'briefcase', HIST: 'landmark',
+    ART: 'palette', ARTS: 'palette', DES: 'palette', ENGL: 'languages', LANG: 'languages',
+    PSYC: 'brain-circuit', PSY: 'brain-circuit', MUSI: 'music', MUS: 'music'
+  };
+  function courseIcon(course) {
+    const c = course || {};
+    const text = `${c.title || ''} ${c.code || ''}`.toLowerCase();
+    for (const [re, icon] of COURSE_ICON_RULES) if (re.test(text)) return icon;
+    const prefix = String(c.code || '').trim().split(/[\s\d-]+/)[0].toUpperCase();
+    return COURSE_ICON_PREFIX[prefix] || 'book-open';
   }
+  const iconFor = courseIcon;   // older name
 
   const coverStyle = (color) => {
     const c = COLORS.includes(color) ? color : 'lavender';
@@ -55,7 +75,7 @@
   const scoreTone = (score) => (score == null ? 'outline' : score >= 80 ? 'sage' : score >= 65 ? 'butter' : 'pink');
 
   T.components.CourseUI = {
-    COLORS, COLOR_LABELS, LECTURE_STATUS, iconFor, coverStyle, courseUrl, uploadUrl, scoreTone,
+    COLORS, COLOR_LABELS, LECTURE_STATUS, courseIcon, iconFor, coverStyle, courseUrl, uploadUrl, scoreTone,
 
     lectureStatus(status) {
       const s = LECTURE_STATUS[status] || LECTURE_STATUS.processing;
@@ -113,7 +133,7 @@
           <div class="tai-course-card__cover">
             <span class="tai-chip">${T.ui.icon('file-text')}${lectures} lecture${lectures === 1 ? '' : 's'}</span>
             ${menu ? '' : `<span class="tai-tile__arrow" aria-hidden="true">${T.ui.icon('arrow-up-right')}</span>`}
-            <span class="tai-tile__deco">${T.ui.icon(iconFor(course))}</span>
+            <span class="tai-tile__deco">${T.ui.icon(courseIcon(course))}</span>
           </div>
           ${menu ? `
           <div class="dropdown tai-course-card__menu">

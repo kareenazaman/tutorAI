@@ -384,7 +384,8 @@
 .page-tutor .tutor-card[aria-pressed="true"] { border-color: var(--tai-black); transform: translateY(-3px); box-shadow: var(--tai-shadow-sm); }
 .page-tutor .tutor-card:focus-visible { box-shadow: var(--tai-focus-ring); border-radius: var(--tai-radius-lg); }
 .page-tutor .tutor-card.is-archived { filter: saturate(0.4); }
-.page-tutor .tutor-card__code { font-size: var(--tai-fs-2xs); font-weight: var(--tai-fw-semibold); letter-spacing: var(--tai-ls-wide); text-transform: uppercase; }
+.page-tutor .tutor-card__code .lucide { width: 14px; height: 14px; flex-shrink: 0; }
+.page-tutor .tutor-card__code { display: inline-flex; align-items: center; gap: 5px; font-size: var(--tai-fs-2xs); font-weight: var(--tai-fw-semibold); letter-spacing: var(--tai-ls-wide); text-transform: uppercase; }
 .page-tutor .tutor-card__title { width: 100%; font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-semibold); color: var(--tai-black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .page-tutor .tutor-card__meta { display: flex; gap: 6px; margin-top: auto; }
 .page-tutor .tutor-card__chip {
