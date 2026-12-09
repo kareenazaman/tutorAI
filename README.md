@@ -482,12 +482,14 @@ How "Remember me" behaves:
 
 JavaScript can't read either cookie.
 
-### Known limitations
+## Known limitations and future improvements
 
-- **No email server.** The password-reset link is shown on the page (labelled *Demo*). `DEMO_RESET_LINKS=false` in `.env` turns this off.
-- **PDF only.** PDF.js extracts the text in the browser, so scanned PDFs (images with no text layer) give the AI nothing to read.
-- **Upload size.** The upload limit can't be higher than PHP's `upload_max_filesize` / `post_max_size`. The admin setting accepts at most 40 MB.
-- **AI needs your own key and costs.** The AI features need your own OpenAI key and use paid API calls. Short answers are marked by keyword matching, not by the AI.
-- **No background jobs.** Notifications are created only when something happens (lecture ready, quiz submitted, account status changed). There is no scheduled reminder email.
-- **No extra request protection.** There are no CSRF tokens beyond SameSite=Lax cookies and JSON request bodies, and sign-in attempts are not rate-limited.
-- **Tested on one setup only.** Testing was done in Chrome on XAMPP (PHP 8.2, MariaDB 10.4). Other browsers and hosting set-ups were not tested.
+| Area | Current behaviour | Planned improvement |
+|---|---|---|
+| Password reset | No email server is configured, so the reset link is shown on screen in demo mode (disable with `DEMO_RESET_LINKS=false` in `.env`). | Send reset links by email (e.g. PHPMailer with SMTP). |
+| Lecture files | PDFs only. Text is extracted in the browser with PDF.js, so scanned PDFs without a text layer can't be read by the AI. | Server-side extraction with OCR for scanned documents. |
+| Upload size | Limited by PHP's `upload_max_filesize` and `post_max_size`; the admin setting allows up to 40 MB. | Chunked uploads for larger files. |
+| AI features | Require an OpenAI API key (paid usage). Short-answer questions are graded by key-idea matching. | AI-assisted grading for short answers. |
+| Notifications | Created when events happen (lecture ready, quiz submitted, account status changes). | Scheduled study reminders. |
+| Security | Sessions use HttpOnly, SameSite=Lax cookies and prepared statements throughout. | Add CSRF tokens and login rate limiting. |
+| Testing | Tested in Chrome on XAMPP (PHP 8.2, MariaDB 10.4). | Cross-browser testing and deployment to a hosted server. |
