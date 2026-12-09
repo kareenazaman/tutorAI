@@ -234,23 +234,43 @@
 }
 
 /* Lecture workspace (pages/student/lecture.html) */
-.page-lecture .lw { display: grid; grid-template-columns: 250px minmax(0, 1fr) 340px; gap: var(--tai-space-5); align-items: start; }
-.page-lecture .lw-left, .page-lecture .lw-right { min-width: 0; }
-@media (min-width: 1200px) { .page-lecture .lw-left .offcanvas-body, .page-lecture .lw-right .offcanvas-body { padding: 0; } .page-lecture .lw-left { position: sticky; top: calc(var(--tai-topbar-h) + var(--tai-space-4)); } }
-.page-lecture .lw-panel { display: flex; flex-direction: column; gap: var(--tai-space-3); }
-.page-lecture .lw-course {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: var(--tai-space-4); border-radius: var(--tai-radius-lg);
-  background: var(--cover); color: var(--cover-ink);
+.page-lecture .lw {
+  --lw-left: 212px; --lw-right: 276px;
+  display: grid; grid-template-columns: var(--lw-left) minmax(0, 1fr) var(--lw-right); gap: var(--tai-space-4); align-items: start;
+  transition: grid-template-columns 240ms var(--tai-ease);
 }
-.page-lecture .lw-course:hover { color: var(--cover-ink); filter: brightness(0.98); }
-.page-lecture .lw-course .tai-eyebrow { color: inherit; opacity: 0.8; }
-.page-lecture .lw-course__title { font-family: var(--tai-font-display); font-size: 1.25rem; line-height: 1.15; color: var(--tai-black); }
-.page-lecture .lw-lectures { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.page-lecture .lw.is-left-collapsed { --lw-left: 36px; }
+html[data-motion="reduce"] .page-lecture .lw { transition: none; }
+@media (prefers-reduced-motion: reduce) { .page-lecture .lw { transition: none; } }
+.page-lecture .lw-left, .page-lecture .lw-right { min-width: 0; }
+.page-lecture .lw-left .offcanvas-body > *, .page-lecture .lw-right .offcanvas-body > * { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 1200px) {
+  .page-lecture .lw-left .offcanvas-body, .page-lecture .lw-right .offcanvas-body { padding: 0; }
+  .page-lecture .lw-left { position: sticky; top: calc(var(--tai-topbar-h) + var(--tai-space-4)); }
+  .page-lecture .lw.is-left-collapsed .lw-course,
+  .page-lecture .lw.is-left-collapsed #lw-lectures-nav { display: none; }
+  .page-lecture .lw.is-left-collapsed .lw-left__head { justify-content: center; padding: 0; border: 0; }
+}
+.page-lecture .lw-collapse { display: none; flex-shrink: 0; }
+@media (min-width: 1200px) { .page-lecture .lw-collapse { display: inline-flex; } }
+.page-lecture .lw-panel { display: flex; flex-direction: column; gap: var(--tai-space-2); }
+/* Compact course header: small code, 18px sans title (2 lines max) */
+.page-lecture .lw-left__head { display: flex; align-items: flex-start; gap: var(--tai-space-1); padding: 0 0 var(--tai-space-2); border-bottom: 1px solid var(--tai-border); }
+.page-lecture .lw-course { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; padding: 2px 4px; border-radius: var(--tai-radius-md); color: var(--tai-black); }
+.page-lecture .lw-course:hover { color: var(--tai-black); background: var(--tai-gray-50); }
+.page-lecture .lw-course__code {
+  align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--cover); color: var(--cover-ink);
+  font-size: var(--tai-fs-xs); font-weight: var(--tai-fw-semibold); letter-spacing: 0.02em;
+}
+.page-lecture .lw-course__title {
+  font-family: var(--tai-font-sans, inherit); font-size: 18px; font-weight: var(--tai-fw-semibold); line-height: 1.25; color: var(--tai-black);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.page-lecture .lw-lectures { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
 .page-lecture .lw-lectures__item {
-  display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 4px 8px;
-  padding: 8px 10px; border-radius: var(--tai-radius-md);
-  color: var(--tai-black); font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-medium);
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 2px 8px;
+  padding: 5px 8px; border-radius: var(--tai-radius-md);
+  color: var(--tai-black); font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-medium); line-height: 1.3;
 }
 .page-lecture a.lw-lectures__item:hover { background: var(--tai-gray-50); color: var(--tai-black); }
 .page-lecture .lw-lectures__item.is-active { background: var(--tai-black); color: var(--tai-white); }
@@ -258,8 +278,8 @@
 .page-lecture .lw-lectures__item.is-disabled { color: var(--tai-text-faint); cursor: not-allowed; }
 .page-lecture .lw-lectures__item.is-disabled .tai-badge { grid-column: 2; justify-self: start; }
 .page-lecture .lw-lectures__num {
-  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
-  background: var(--tai-gray-100); font-size: var(--tai-fs-xs); font-weight: var(--tai-fw-semibold);
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+  background: var(--tai-gray-100); font-size: 11px; font-weight: var(--tai-fw-semibold);
 }
 .page-lecture .lw-lectures__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -306,9 +326,46 @@
 .page-lecture .lw-info__grid dt { font-size: var(--tai-fs-xs); font-weight: var(--tai-fw-medium); color: var(--tai-text-muted); }
 .page-lecture .lw-info__grid dd { margin: 2px 0 0; font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-medium); color: var(--tai-black); }
 
-.page-lecture .lw-tools { display: flex; flex-direction: column; gap: var(--tai-space-4); }
-.page-lecture .lw-tool { padding: var(--tai-space-5); }
-.page-lecture .lw-tool__head { display: flex; align-items: center; gap: var(--tai-space-3); margin-bottom: var(--tai-space-4); }
+.page-lecture .lw-tools { display: flex; flex-direction: column; }
+/* One "Study tools" card of compact rows */
+.page-lecture .lw-study { padding: var(--tai-space-3); overflow: visible; }
+.page-lecture .lw-study__title { font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-semibold); color: var(--tai-black); margin: 2px 4px var(--tai-space-2); }
+.page-lecture .lw-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.page-lecture .lw-row {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
+  padding: 6px 4px; border-top: 1px solid var(--tai-border);
+}
+.page-lecture .lw-row:first-child { border-top: 0; }
+.page-lecture .lw-row__label, .page-lecture .lw-row__link { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.page-lecture .lw-row__icon { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+.page-lecture .lw-row__icon .lucide { width: 15px; height: 15px; }
+.page-lecture .lw-row__name { font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-semibold); color: var(--tai-black); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-lecture .lw-row__action { display: flex; justify-content: flex-end; }
+.page-lecture .lw-row__action .btn-sm { padding-block: 3px; min-height: 30px; }
+.page-lecture .lw-row__action .btn-icon.btn-sm { width: 30px; height: 30px; min-height: 30px; padding: 0; }
+.page-lecture .lw-row__error { grid-column: 1 / -1; }
+.page-lecture .lw-row__error:empty { display: none; }
+.page-lecture .lw-row__alert { padding: var(--tai-space-2) var(--tai-space-3); font-size: var(--tai-fs-sm); }
+.page-lecture .lw-row--link { grid-template-columns: minmax(0, 1fr); padding: 0; }
+.page-lecture .lw-row__link { padding: 6px 4px; border-radius: var(--tai-radius-md); color: var(--tai-black); }
+.page-lecture .lw-row__link:hover { background: var(--tai-gray-50); color: var(--tai-black); }
+.page-lecture .lw-row__arrow { margin-left: auto; color: var(--tai-text-muted); display: inline-flex; }
+.page-lecture .lw-row__arrow .lucide { width: 16px; height: 16px; }
+.page-lecture .lw-study__quizzes:not(:empty) { margin-top: var(--tai-space-2); padding: var(--tai-space-3) 4px 2px; border-top: 1px solid var(--tai-border); }
+.page-lecture .lw-study__quizzes .tai-row { padding-block: 6px; }
+/* Quiz options popover, anchored under the quiz row's Generate button */
+.page-lecture .lw-pop {
+  position: absolute; z-index: 20; top: calc(100% - 2px); right: 0; width: min(260px, 100%);
+  padding: var(--tai-space-3); background: var(--tai-white); border: 1px solid var(--tai-border);
+  border-radius: var(--tai-radius-lg); box-shadow: var(--tai-shadow-md, 0 8px 24px rgba(0, 0, 0, 0.12));
+}
+.page-lecture .lw-pop::before {
+  content: ""; position: absolute; top: -6px; right: 28px; width: 10px; height: 10px; transform: rotate(45deg);
+  background: var(--tai-white); border-left: 1px solid var(--tai-border); border-top: 1px solid var(--tai-border);
+}
+.page-lecture .lw-pop[hidden] { display: none; }
+.page-lecture .lw-pop__label { display: block; font-size: var(--tai-fs-xs); font-weight: var(--tai-fw-semibold); color: var(--tai-text-muted); margin-bottom: 4px; padding: 0; }
+.page-lecture .lw-pop .lw-choice span { padding: 4px; }
 .page-lecture .lw-result { font-size: var(--tai-fs-sm); }
 .page-lecture .lw-result h1 { font-size: 1.125rem; }
 .page-lecture .lw-result h2, .page-lecture .lw-result h3 { font-size: 1rem; }
@@ -359,19 +416,22 @@ html[data-motion="reduce"] .page-lecture .lw-thinking__dots i { animation: none;
 }
 .page-lecture .lw-choice input:checked + span { background: var(--tai-black); border-color: var(--tai-black); color: var(--tai-white); }
 .page-lecture .lw-choice input:focus-visible + span { box-shadow: var(--tai-focus-ring); }
-.page-lecture .lw-ask { min-height: 0; }
-.page-lecture .lw-ask .tai-tile__title { font-size: 1.375rem; }
 
 @media (max-width: 1199.98px) {
-  .page-lecture .lw { grid-template-columns: minmax(0, 1fr) 320px; }
+  .page-lecture .lw, .page-lecture .lw.is-left-collapsed { grid-template-columns: minmax(0, 1fr) var(--lw-right); }
 }
 @media (max-width: 991.98px) {
-  .page-lecture .lw { grid-template-columns: minmax(0, 1fr); }
+  .page-lecture .lw, .page-lecture .lw.is-left-collapsed { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767.98px) {
   .page-lecture .lw-viewer__bar { padding: var(--tai-space-3); }
   .page-lecture .lw-stage { padding: var(--tai-space-2); max-height: 70vh; --sheet-w: 360px; --sheet-pad: 26px; }
   .page-lecture .offcanvas-bottom { height: 80vh; border-radius: 20px 20px 0 0; }
+  /* Study tools sheet: as tall as its rows; the quiz options open in the flow (never clipped) */
+  .page-lecture #lw-tools.offcanvas-bottom { height: auto; max-height: 80vh; }
+  .page-lecture .lw-right .lw-study { padding: 0; border: 0; box-shadow: none; background: transparent; }
+  .page-lecture .lw-right .lw-pop { position: static; grid-column: 1 / -1; width: auto; margin-top: var(--tai-space-1); box-shadow: none; }
+  .page-lecture .lw-right .lw-pop::before { display: none; }
 }
 
 /* AI Tutor (pages/student/ai-tutor.html) — card row + the selected course's space (.tai-chat in components.css) */

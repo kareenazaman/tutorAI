@@ -1,7 +1,8 @@
 /**
  * TutorAI — Lecture workspace (pages/student/lecture.html?id=lec_3003&page=2)
  * ------------------------------------------------------------------
- * ≥1200px  three panels: lectures · document viewer · study tools
+ * ≥1200px  three panels: lectures (compact header; collapsible, remembered) · document viewer · study tools
+ *          (one "Study tools" card of compact rows; the quiz options open in a popover under its button)
  * 992–1199 lectures become a dropdown; viewer + tools side by side
  * 768–991  dropdown; tools below the viewer
  * <768     viewer full width; lectures and tools open as bottom sheets
@@ -135,50 +136,59 @@ document.addEventListener('tutorai:ready', async () => {
     notes: { name: 'Study notes', icon: 'notebook-pen', tone: 'powder', subtitle: 'Key terms and page-by-page notes', generate: 'Create study notes', open: 'Open study notes', action: 'notes' }
   };
 
+  /**
+   * One "Study tools" card of compact rows: icon + name (description as a tooltip) + a small
+   * right-aligned action. The quiz options open in a small popover under the quiz row's button.
+   */
   function toolsHtml() {
+    const rowLabel = (icon, tone, name, tip) => `<span class="lw-row__label" title="${escape(tip)}">
+        <span class="tai-icon-tile tai-icon-tile--${tone} lw-row__icon">${T.ui.icon(icon)}</span><span class="lw-row__name">${escape(name)}</span></span>`;
     return `
-      ${['summary', 'notes'].map(kind => `
-      <section class="tai-card lw-tool" aria-labelledby="tool-${kind}-title">
-        <div class="lw-tool__head">
-          <span class="tai-icon-tile tai-icon-tile--${TOOLS[kind].tone}">${T.ui.icon(TOOLS[kind].icon)}</span>
-          <div><h3 class="tai-card__title" id="tool-${kind}-title">${TOOLS[kind].name}</h3><p class="tai-card__subtitle">${TOOLS[kind].subtitle}</p></div>
-        </div>
-        <div data-tool="${kind}"></div>
-      </section>`).join('')}
-
-      <section class="tai-card lw-tool" aria-labelledby="tool-quiz-title">
-        <div class="lw-tool__head">
-          <span class="tai-icon-tile tai-icon-tile--sage">${T.ui.icon('list-checks')}</span>
-          <div><h3 class="tai-card__title" id="tool-quiz-title">Practice quiz</h3><p class="tai-card__subtitle">Preview it, then take it — results count towards your average score</p></div>
-        </div>
-        <form class="lw-quiz-form" id="quiz-form" action="/lectures/${escape(lecture.id)}/quiz" method="post" novalidate>
-          <div data-form-status></div>
-          <fieldset class="mb-3">
-            <legend class="form-label">Questions</legend>
-            <div class="lw-choice">
-              <label><input type="radio" name="count" value="5" checked><span>5</span></label>
-              <label><input type="radio" name="count" value="10"><span>10</span></label>
+      <section class="tai-card lw-study" aria-labelledby="lw-study-title">
+        <h2 class="lw-study__title d-none d-md-block" id="lw-study-title">Study tools</h2>
+        <ul class="lw-rows">
+          ${['summary', 'notes'].map(kind => `
+          <li class="lw-row">
+            ${rowLabel(TOOLS[kind].icon, TOOLS[kind].tone, TOOLS[kind].name, TOOLS[kind].subtitle)}
+            <div class="lw-row__action" data-tool="${kind}"></div>
+            <div class="lw-row__error" data-tool-error="${kind}"></div>
+          </li>`).join('')}
+          <li class="lw-row lw-row--quiz">
+            ${rowLabel('list-checks', 'sage', 'Practice quiz', 'Preview it, then take it — results count towards your average score')}
+            <div class="lw-row__action">
+              <button type="button" class="btn btn-soft btn-sm" data-action="quiz-popover" aria-expanded="false" aria-controls="lw-quiz-pop" aria-label="Generate a practice quiz">${T.ui.icon('wand-sparkles')}<span>Generate</span></button>
             </div>
-          </fieldset>
-          <div class="mb-3">
-            <label class="form-label" for="quiz-difficulty">Difficulty</label>
-            <select id="quiz-difficulty" name="difficulty" class="form-select">
-              <option value="easy">Easy — match ideas to sections</option>
-              <option value="medium" selected>Medium — a mix</option>
-              <option value="hard">Hard — recall key terms</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-soft w-100">${T.ui.icon('wand-sparkles')}<span>Generate quiz</span></button>
-        </form>
-        <div data-tool="quiz" class="mt-3"></div>
-      </section>
-
-      <a class="tai-tile tai-tile--lavender tai-tile--interactive lw-ask" href="${escape(url(`pages/student/ai-tutor.html?course=${encodeURIComponent(course.id)}&lecture=${encodeURIComponent(lecture.id)}`))}">
-        <div class="tai-tile__top"><span class="tai-tile__label">${T.ui.icon('message-circle')}AI Tutor</span><span class="tai-tile__arrow">${T.ui.icon('arrow-up-right')}</span></div>
-        <h3 class="tai-tile__title">Ask AI about this lecture</h3>
-        <p class="tai-tile__meta">Answers cite pages from ${escape(label)} only.</p>
-        <span class="tai-tile__deco">${T.ui.icon('sparkles')}</span>
-      </a>`;
+            <div class="lw-pop" id="lw-quiz-pop" role="dialog" aria-label="Practice quiz options" hidden>
+              <form class="lw-quiz-form" id="quiz-form" action="/lectures/${escape(lecture.id)}/quiz" method="post" novalidate>
+                <div data-form-status></div>
+                <fieldset class="mb-2">
+                  <legend class="lw-pop__label">Questions</legend>
+                  <div class="lw-choice">
+                    <label><input type="radio" name="count" value="5" checked><span>5</span></label>
+                    <label><input type="radio" name="count" value="10"><span>10</span></label>
+                  </div>
+                </fieldset>
+                <div class="mb-3">
+                  <label class="lw-pop__label" for="quiz-difficulty">Difficulty</label>
+                  <select id="quiz-difficulty" name="difficulty" class="form-select form-select-sm">
+                    <option value="easy">Easy — match ideas to sections</option>
+                    <option value="medium" selected>Medium — a mix</option>
+                    <option value="hard">Hard — recall key terms</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-100">${T.ui.icon('wand-sparkles')}<span>Generate quiz</span></button>
+              </form>
+            </div>
+          </li>
+          <li class="lw-row lw-row--link">
+            <a class="lw-row__link" href="${escape(url(`pages/student/ai-tutor.html?course=${encodeURIComponent(course.id)}&lecture=${encodeURIComponent(lecture.id)}`))}" title="Answers cite pages from ${escape(label)} only">
+              <span class="tai-icon-tile tai-icon-tile--lavender lw-row__icon">${T.ui.icon('message-circle')}</span><span class="lw-row__name">Ask AI Tutor</span>
+              <span class="lw-row__arrow">${T.ui.icon('arrow-up-right')}</span>
+            </a>
+          </li>
+        </ul>
+        <div class="lw-study__quizzes" data-tool="quiz"></div>
+      </section>`;
   }
 
   root.innerHTML = `
@@ -190,11 +200,14 @@ document.addEventListener('tutorai:ready', async () => {
         </div>
         <div class="offcanvas-body">
           <div class="lw-panel">
-            <a class="lw-course" href="${escape(UI.courseUrl(course.id, 'lectures'))}" style="${UI.coverStyle(course.color)}">
-              <span class="tai-eyebrow">${escape(course.code)}</span>
-              <span class="lw-course__title">${escape(course.title)}</span>
-            </a>
-            <nav aria-label="Lectures in ${escape(course.code)}">${lectureList()}</nav>
+            <div class="lw-left__head">
+              <a class="lw-course" href="${escape(UI.courseUrl(course.id, 'lectures'))}" title="${escape(course.code)}: ${escape(course.title)}">
+                <span class="lw-course__code" style="${UI.coverStyle(course.color)}">${escape(course.code)}</span>
+                <span class="lw-course__title">${escape(course.title)}</span>
+              </a>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm lw-collapse" data-action="toggle-left" aria-expanded="true" aria-controls="lw-lectures-nav" aria-label="Hide lecture list" title="Hide lecture list">${T.ui.icon('panel-left-close')}</button>
+            </div>
+            <nav id="lw-lectures-nav" aria-label="Lectures in ${escape(course.code)}">${lectureList()}</nav>
           </div>
         </div>
       </aside>
@@ -263,7 +276,6 @@ document.addEventListener('tutorai:ready', async () => {
           <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#lw-tools" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body">
-          <h2 class="visually-hidden d-none d-md-block">Study tools</h2>
           <div class="lw-tools">${toolsHtml()}</div>
         </div>
       </aside>
@@ -375,20 +387,25 @@ document.addEventListener('tutorai:ready', async () => {
    */
   function renderTool(kind) {
     const el = toolEl(kind);
+    const errEl = $(`[data-tool-error="${kind}"]`, root);
     const t = TOOLS[kind];
     const has = !!results[kind];
-    const thinking = `<button type="button" class="btn btn-soft w-100 lw-busy" disabled aria-busy="true">
-        <span class="lw-thinking__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Reading ${pages.length} page${pages.length === 1 ? '' : 's'}…</span></button>`;
+    const reading = `Reading ${pages.length} page${pages.length === 1 ? '' : 's'}…`;
+    const thinking = `<button type="button" class="btn btn-soft btn-sm lw-busy" disabled aria-busy="true" title="${reading}">
+        <span class="lw-thinking__dots" aria-hidden="true"><i></i><i></i><i></i></span><span aria-hidden="true">Reading…</span><span class="visually-hidden">${reading}</span></button>`;
     el.innerHTML = `
       <div class="lw-tool__buttons" ${busy[kind] ? 'role="status"' : ''}>
         ${busy[kind] ? thinking : has
-          ? `<button type="button" class="btn btn-soft flex-fill" data-action="view" data-view="${kind}">${T.ui.icon('panel-top-open')}<span>${t.open}</span></button>
-             <button type="button" class="btn btn-ghost btn-icon" data-action="${t.action}" aria-label="Regenerate ${t.name.toLowerCase()}" title="Regenerate">${T.ui.icon('refresh-cw')}</button>`
-          : `<button type="button" class="btn btn-soft w-100" data-action="${t.action}">${T.ui.icon(t.icon)}<span>${t.generate}</span></button>`}
-      </div>
-      ${failed[kind] ? `<div class="alert alert-danger mt-3 mb-0" role="alert">${T.ui.icon('circle-alert')}<div class="alert-body"><p class="alert-title">Something went wrong</p><p>${escape(failed[kind])}</p>
-          <button type="button" class="btn btn-secondary btn-sm mt-2" data-action="${t.action}">${T.ui.icon('rotate-ccw')}<span>Try again</span></button></div></div>` : ''}`;
+          ? `<button type="button" class="btn btn-soft btn-sm" data-action="view" data-view="${kind}" aria-label="${t.open}">${T.ui.icon('panel-top-open')}<span>Open</span></button>
+             <button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="${t.action}" aria-label="Regenerate ${t.name.toLowerCase()}" title="Regenerate">${T.ui.icon('refresh-cw')}</button>`
+          : `<button type="button" class="btn btn-soft btn-sm" data-action="${t.action}" aria-label="${t.generate}">${T.ui.icon('wand-sparkles')}<span>Generate</span></button>`}
+      </div>`;
+    errEl.innerHTML = failed[kind]
+      ? `<div class="alert alert-danger lw-row__alert mb-0" role="alert">${T.ui.icon('circle-alert')}<div class="alert-body"><p class="alert-title">Something went wrong</p><p>${escape(failed[kind])}</p>
+          <button type="button" class="btn btn-secondary btn-sm mt-2" data-action="${t.action}">${T.ui.icon('rotate-ccw')}<span>Try again</span></button></div></div>`
+      : '';
     T.ui.icons(el);
+    T.ui.icons(errEl);
   }
 
   /** Switch the centre view. fade: the 300 ms fade + 12 px slide up (never with reduced motion). */
@@ -494,7 +511,7 @@ document.addEventListener('tutorai:ready', async () => {
     // Where the flight starts: the clicked button. Decide now (the button is re-rendered while busy)
     // whether it is a tool button, and whether it sits in the position: fixed mobile sheet.
     const sheet = document.getElementById('lw-tools');
-    const fromTool = !!(sourceBtn && sourceBtn.closest('[data-tool]'));
+    const fromTool = !!(sourceBtn && sourceBtn.closest('[data-tool], [data-tool-error]'));
     const sheetOpen = () => !!(sheet && sheet.classList.contains('show') && bootstrap.Offcanvas.getInstance(sheet));
     const inSheet = fromTool && sheetOpen() && sheet.contains(sourceBtn);
     const where = (r) => (inSheet
@@ -512,8 +529,8 @@ document.addEventListener('tutorai:ready', async () => {
       results[kind] = r;
       busy[kind] = false;
       renderResult(kind);
-      // Re-measure the start right before the flight: the tool's button row (where the clicked button was)
-      const row = fromTool ? $('.lw-tool__buttons', toolEl(kind)) : null;
+      // Re-measure the start right before the flight: the row's button (Open, where Generate was)
+      const row = fromTool ? $('.lw-tool__buttons .btn', toolEl(kind)) : null;
       if (row && (!inSheet || sheetOpen())) {
         const r2 = row.getBoundingClientRect();
         if (r2.width && r2.height) first = where(r2);
@@ -624,6 +641,8 @@ document.addEventListener('tutorai:ready', async () => {
       if (tools && a.closest('#lw-tools')) tools.hide();
       if (v !== view) setView(v, { fade: true });   // opening a saved result: just switch with the fade
     }
+    else if (action === 'quiz-popover') setQuizPop(quizPop.hidden);
+    else if (action === 'toggle-left') setLeftCollapsed(!lw.classList.contains('is-left-collapsed'));
     else if (action === 'summarize') runTool('summary', a);
     else if (action === 'notes') runTool('notes', a);
     else if ((action === 'copy-result') && results[a.dataset.kind]) {
@@ -644,6 +663,40 @@ document.addEventListener('tutorai:ready', async () => {
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
     setView(tabs[next].dataset.view, { fade: true, focusTab: true });
   });
+
+  /* ---- Quiz options popover (anchored to the quiz row's Generate button) ---- */
+  const quizPop = document.getElementById('lw-quiz-pop');
+  const quizPopBtn = $('[data-action="quiz-popover"]', root);
+  function setQuizPop(open, { returnFocus = true } = {}) {
+    if (open === !quizPop.hidden) return;
+    quizPop.hidden = !open;
+    quizPopBtn.setAttribute('aria-expanded', String(open));
+    if (open) (quizPop.querySelector('input[name="count"]:checked') || quizPop.querySelector('input, select')).focus();
+    else if (returnFocus) quizPopBtn.focus();
+  }
+  quizPop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); setQuizPop(false); } });
+  document.addEventListener('click', (e) => {
+    if (!quizPop.hidden && !quizPop.contains(e.target) && !quizPopBtn.contains(e.target)) setQuizPop(false, { returnFocus: false });
+  });
+  document.getElementById('lw-tools').addEventListener('hide.bs.offcanvas', () => setQuizPop(false, { returnFocus: false }));
+
+  /* ---- Collapsible lecture list (≥1200px): the viewer takes the space ------- */
+  const LEFT_KEY = 'tai.lecture.leftCollapsed';
+  const lw = $('.lw', root);
+  const collapseBtn = $('[data-action="toggle-left"]', root);
+  function setLeftCollapsed(collapsed, { save = true } = {}) {
+    lw.classList.toggle('is-left-collapsed', collapsed);
+    const text = collapsed ? 'Show lecture list' : 'Hide lecture list';
+    collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    collapseBtn.setAttribute('aria-label', text);
+    collapseBtn.title = text;
+    collapseBtn.innerHTML = T.ui.icon(collapsed ? 'panel-left-open' : 'panel-left-close');
+    T.ui.icons(collapseBtn);
+    if (save) storage.set(LEFT_KEY, collapsed);
+  }
+  if (storage.get(LEFT_KEY, false) === true) setLeftCollapsed(true, { save: false });
+  // Fit zoom follows the viewer's width (window resize, collapsing the list, the grid transition)
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (zoomPref === 'fit' && view === 'document') applyZoom(); }).observe(stage);
 
   /* ---- Boot ---------------------------------------------------------------- */
   renderPage();
