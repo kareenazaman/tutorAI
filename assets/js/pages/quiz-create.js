@@ -338,6 +338,7 @@ document.addEventListener('tutorai:ready', async () => {
           <button type="button" class="btn btn-primary" data-action="start">${T.ui.icon('play')}<span>Start quiz</span></button>`
       })}
       ${draft.notice ? `<div class="alert alert-warning" role="status">${T.ui.icon('triangle-alert')}<div class="alert-body"><p>${escape(draft.notice)}</p></div></div>` : ''}
+      ${draft.generator === 'demo' ? `<div class="alert alert-warning" role="note">${T.ui.icon('flask-conical')}<div class="alert-body"><p class="alert-title">Demo questions</p><p>${T.config.realServices && T.config.realServices.ai ? 'The server has no OpenAI API key, so these questions were written by the built-in demo generator from your lecture text.' : 'These questions were written by the built-in demo generator from your lecture text.'}</p></div></div>` : ''}
       <div class="alert alert-ai" role="note">${T.ui.icon('eye-off')}<div class="alert-body"><p class="alert-title">Answers are hidden</p><p>This preview never includes the answers — you’ll see them, with explanations and page references, after you submit.</p></div></div>
       <section class="tai-card" aria-label="Questions">
         <ol class="qc-questions" data-questions>${draft.questions.map(questionCard).join('')}</ol>

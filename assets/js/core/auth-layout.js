@@ -91,6 +91,7 @@
     if (T.auth && ['login', 'register'].includes(document.body.dataset.page)) T.auth.redirectIfSignedIn();
     build();
     T.ui.enhance(document);
+    T.utils.serviceNotices();
     document.dispatchEvent(new CustomEvent('tutorai:ready', { detail: { layout: 'auth', page: document.body.dataset.page } }));
   }
 

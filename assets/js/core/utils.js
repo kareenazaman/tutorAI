@@ -8,6 +8,17 @@
   const ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
   T.utils = {
+    /**
+     * Notices that must match reality: an element with data-when-real="svc" is shown only when
+     * config.realServices.svc is on, data-when-mock="svc" only when it is off (comma list = all of
+     * them). Both start hidden in the HTML, so a wrong notice never flashes.
+     */
+    serviceNotices(root = document) {
+      const on = (list) => String(list).split(',').every(s => !!(T.config.realServices || {})[s.trim()]);
+      root.querySelectorAll('[data-when-real]').forEach(el => { el.hidden = !on(el.dataset.whenReal); });
+      root.querySelectorAll('[data-when-mock]').forEach(el => { el.hidden = on(el.dataset.whenMock); });
+    },
+
     /** Escape untrusted text before inserting it into an HTML string. */
     escape(value) {
       return String(value ?? '').replace(/[&<>"']/g, ch => ESCAPE_MAP[ch]);

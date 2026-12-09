@@ -10,7 +10,8 @@
   T.components = T.components || {};
 
   function profileMenu(role) {
-    const reset = T.config.useMockData ? `<li><hr class="dropdown-divider"></li>
+    // Only while courses still live in the browser store (with the PHP API they are in MySQL)
+    const reset = T.config.useMockData && !(T.config.realServices && T.config.realServices.courses) ? `<li><hr class="dropdown-divider"></li>
       <li><button type="button" class="dropdown-item" data-action="reset-demo-data">${T.ui.icon('rotate-ccw')}Reset demo data</button></li>` : '';
     if (role === 'admin') {
       return `<li><a class="dropdown-item" href="${escape(url('pages/admin/dashboard.html'))}">${T.ui.icon('gauge')}Admin Dashboard</a></li>${reset}`;

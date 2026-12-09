@@ -149,7 +149,7 @@ document.addEventListener('tutorai:ready', async () => {
           <p class="qr-short__label">Your answer</p>
           <p class="qr-short__text">${value ? escape(value).replace(/\n/g, '<br>') : '<span class="tai-muted">No answer</span>'}</p>
           <div class="qr-feedback">
-            <p class="qr-short__label">${T.ui.icon('sparkles', 'icon-xs')} AI feedback (demo)</p>
+            <p class="qr-short__label">${T.ui.icon('list-checks', 'icon-xs')} Feedback (key ideas found in your answer)</p>
             <p class="mb-2">${f.matched.length >= f.required ? 'You covered the key ideas.' : f.matched.length ? `You covered ${f.matched.length} of the ${f.required} key ideas needed for full marks — ${r.points > 0 ? `partial credit (${r.points} point)` : `cover at least ${Math.ceil(f.required / 2)} for partial credit`}.` : 'None of the key ideas came through yet.'}</p>
             <div class="qr-keywords">${f.matched.map(k => `<span class="tai-badge tai-badge--sage">${T.ui.icon('check')}${escape(k)}</span>`).join('')}${f.missing.map(k => `<span class="tai-badge tai-badge--outline">${escape(k)}</span>`).join('')}</div>
           </div>

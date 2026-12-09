@@ -620,7 +620,8 @@
       questions: qz.questions.map(({ id: _localId, ...q }) => q)
     };
     const drop = () => { db.quizzes = db.quizzes.filter(q => q.id !== localId); save(); };
-    return php('POST', 'quizzes', 'create', { body }).then((preview) => { drop(); return { ...preview, notice }; }, (err) => { drop(); throw err; });
+    // generator: 'demo' lets the preview say the questions came from the demo generator
+    return php('POST', 'quizzes', 'create', { body }).then((preview) => { drop(); return { ...preview, notice, generator: 'demo' }; }, (err) => { drop(); throw err; });
   }
 
   /** Demo generator for "Regenerate all" / "Swap" on a preview stored in MySQL. */
@@ -638,7 +639,7 @@
     const strip = ({ id: _localId, ...q }) => q;
     return old
       ? php('PUT', 'quizzes', 'replace-question', { query: { id: quizId, questionId }, body: { question: strip(gen.questions[0]) } })
-      : php('PUT', 'quizzes', 'replace-questions', { query: { id: quizId }, body: { questions: gen.questions.map(strip) } });
+      : php('PUT', 'quizzes', 'replace-questions', { query: { id: quizId }, body: { questions: gen.questions.map(strip) } }).then(q => ({ ...q, generator: 'demo' }));
   }
 
   /**
@@ -1813,7 +1814,7 @@
           db.quizzes.push(qz);
           return { ...publicQuiz(qz), notice: gen.short ? `Only ${gen.questions.length} of ${count} questions could be written from this material.` : null };
         }
-      })).then((r) => (isReal('quizzes') ? persistDemoQuiz(r.id, r.notice) : r)),
+      })).then((r) => (isReal('quizzes') ? persistDemoQuiz(r.id, r.notice) : { ...r, generator: 'demo' })),
 
       /** POST {aiBaseUrl}/quizzes/{id}/regenerate — new questions, same settings (drafts only). */
       regenerate: (id) => (isReal('ai') ? orDemo(php('POST', 'ai/quiz', 'regenerate', { query: { id } }), () => demoReplace(id))

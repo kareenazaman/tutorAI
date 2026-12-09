@@ -36,7 +36,7 @@ Password for every account: `Practise2026!`
 
 ## What is real and what is still demo
 
-`assets/js/core/config.js → realServices` switches each service between the PHP API and the in-browser mock store.
+`assets/js/core/config.js → realServices` switches each service between the PHP API and the in-browser mock store. Demo notices on the pages follow the same switches (`data-when-real` / `data-when-mock`), so a notice only says "demo" while that feature really is.
 Rows from the real services are mirrored into the mock store, so the services that are still mock keep working with the same IDs.
 
 | Area | Status |
@@ -54,6 +54,7 @@ Rows from the real services are mirrored into the mock store, so the services th
 | Settings | **Real** (`api/settings.php`): notifications, weekly goal and reduced motion in `user_settings` |
 | Summaries, study notes | **Real** (`api/ai/study.php`): written by OpenAI from that lecture's pages, cited by page, saved in `lecture_summaries` / `lecture_notes` and shown again from there (regenerated only on request) |
 | Notifications | **Demo**: still in the browser's mock store (`localStorage`) |
+| Download my data, delete account (Settings) | **Demo**: work on the browser's copy only and don't reach the server yet (the page says so) |
 | No API key | Quiz writing, summaries and notes fall back to the **demo generator** in the browser (marked *Demo response*); its results are still saved to MySQL. The chat shows its friendly error. With a key, any OpenAI failure shows a friendly error with **Try again** |
 
 ## Project layout

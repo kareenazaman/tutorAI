@@ -77,6 +77,7 @@ document.addEventListener('tutorai:ready', async () => {
   /* ---- Build the page from the template ---------------------------------- */
   root.innerHTML = '';
   root.appendChild(document.getElementById('upload-template').content.cloneNode(true));
+  T.utils.serviceNotices(root);   // the demo / real upload note that matches config.realServices
 
   const formEl = document.getElementById('upload-form');
   const views = { form: formEl, progress: $('[data-upload-view="progress"]', root), done: $('[data-upload-view="done"]', root) };

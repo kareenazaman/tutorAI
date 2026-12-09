@@ -264,6 +264,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('tai-no-transition')));
 
     const [user] = await Promise.all([loadUser().catch(() => null), loadNotifications()]);
+    T.utils.serviceNotices();
     document.dispatchEvent(new CustomEvent('tutorai:ready', { detail: { role, user } }));
   }
 
