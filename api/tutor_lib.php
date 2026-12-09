@@ -82,11 +82,11 @@ function message_by_id(int $id): array
 /** Insert a message and bump the conversation's updated_at. Returns the new message id. */
 function add_message(int $convId, string $role, string $content, ?array $sources = null, ?array $context = null, string $status = 'complete'): int
 {
-    q('INSERT INTO messages (conversation_id, sender_type, message_content, sources, context, status) VALUES (?, ?, ?, ?, ?, ?)', [
+    q('INSERT INTO messages (conversation_id, sender_type, message_content, sources, context, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)', [
         $convId, $role, $content,
         $sources === null ? null : json_encode($sources, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         $context === null ? null : json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        $status,
+        $status, actor_id(),   // the student who asked (also for the AI's reply, which their request created)
     ]);
     $id = (int)db()->lastInsertId();
     q('UPDATE conversations SET updated_at = ? WHERE conversation_id = ?', [now_db(), $convId]);

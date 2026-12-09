@@ -45,7 +45,7 @@ switch (action()) {
             }
         }
         $title = mb_substr(str_in($in, 'title'), 0, 80) ?: 'New conversation';
-        q('INSERT INTO conversations (user_id, course_id, lecture_id, title) VALUES (?, ?, ?, ?)', [$uid, $course['course_id'], $lectureId, $title]);
+        q('INSERT INTO conversations (user_id, course_id, lecture_id, title, created_by) VALUES (?, ?, ?, ?, ?)', [$uid, $course['course_id'], $lectureId, $title, $uid]);
         json_ok(conversation_out(q('SELECT * FROM conversations WHERE conversation_id = ?', [db()->lastInsertId()])->fetch()), 201);
     case 'rename':
         require_method('PATCH');

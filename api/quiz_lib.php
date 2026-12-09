@@ -536,11 +536,11 @@ function insert_questions(int $quizId, array $clean, int $startPos = 1): array
 {
     $json = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $stmt = db()->prepare('INSERT INTO questions (quiz_id, position, question_type, question_text, options_json, correct_answer, explanation,
-                           lecture_id, page_number, topic, difficulty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+                           lecture_id, page_number, topic, difficulty, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $ids = [];
     foreach (array_values($clean) as $i => $c) {
         $stmt->execute([$quizId, $startPos + $i, $c['type'], $c['prompt'], $c['options'] ? $json($c['options']) : null, $json($c['correct']),
-                        $c['explanation'], $c['lectureId'], $c['page'], $c['topic'], $c['difficulty']]);
+                        $c['explanation'], $c['lectureId'], $c['page'], $c['topic'], $c['difficulty'], actor_id()]);
         $ids[] = (int)db()->lastInsertId();
     }
     return $ids;
@@ -556,11 +556,11 @@ function create_quiz_record(int $uid, int $courseId, array $meta, array $clean, 
     $lectureIds = $meta['lectureIds'] ?: array_values(array_unique(array_filter(array_column($clean, 'lectureId'))));
     $pdo = db();
     $pdo->beginTransaction();
-    q('INSERT INTO quizzes (user_id, course_id, quiz_title, source, difficulty, include_explanations, time_limit_min, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [$uid, $courseId, $meta['title'], $meta['source'], $meta['difficulty'], $meta['explanations'] ? 1 : 0, $meta['timeLimitMin'], $draft ? 'draft' : 'ready']);
+    q('INSERT INTO quizzes (user_id, course_id, quiz_title, source, difficulty, include_explanations, time_limit_min, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [$uid, $courseId, $meta['title'], $meta['source'], $meta['difficulty'], $meta['explanations'] ? 1 : 0, $meta['timeLimitMin'], $draft ? 'draft' : 'ready', $uid]);
     $qid = (int)$pdo->lastInsertId();
-    $ql = $pdo->prepare('INSERT INTO quiz_lectures (quiz_id, lecture_id) VALUES (?, ?)');
-    foreach (array_unique($lectureIds) as $l) $ql->execute([$qid, $l]);
+    $ql = $pdo->prepare('INSERT INTO quiz_lectures (quiz_id, lecture_id, created_by) VALUES (?, ?, ?)');
+    foreach (array_unique($lectureIds) as $l) $ql->execute([$qid, $l, $uid]);
     insert_questions($qid, $clean);
     if (!$draft) log_activity($uid, 'quiz_created', $courseId, "Created “{$meta['title']}” (" . count($clean) . ' questions)', pub_id('qz', $qid));
     $pdo->commit();

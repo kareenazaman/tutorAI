@@ -86,9 +86,9 @@ function create_course(int $uid): void
 {
     $v = validate_course(read_json_body(), $uid, false);
     $now = now_db();
-    q('INSERT INTO courses (user_id, code, title, instructor, term, color, description, created_at, last_accessed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [$uid, $v['code'], $v['title'], $v['instructor'], $v['term'], $v['color'], $v['description'], $now, $now]);
+    q('INSERT INTO courses (user_id, code, title, instructor, term, color, description, created_at, last_accessed_at, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [$uid, $v['code'], $v['title'], $v['instructor'], $v['term'], $v['color'], $v['description'], $now, $now, $uid]);
     $id = (int)db()->lastInsertId();
     log_activity($uid, 'course_created', $id, "Added {$v['code']} — {$v['title']}");
     json_ok(courses_with_stats(course_rows('c.course_id = ?', [$id]), $uid)[0], 201);

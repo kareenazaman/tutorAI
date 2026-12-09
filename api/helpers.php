@@ -213,8 +213,14 @@ function password_problem(string $pw): ?string
 
 function log_activity(int $userId, string $type, ?int $courseId, string $title, ?string $refId = null): void
 {
-    q('INSERT INTO activity_log (user_id, type, course_id, ref_id, title) VALUES (?, ?, ?, ?, ?)',
-      [$userId, $type, $courseId, $refId, mb_substr($title, 0, 200)]);
+    q('INSERT INTO activity_log (user_id, type, course_id, ref_id, title, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+      [$userId, $type, $courseId, $refId, mb_substr($title, 0, 200), actor_id() ?? $userId]);
+}
+
+/** created_by for INSERTs: the signed-in user (null when nobody is signed in, e.g. a CLI script). */
+function actor_id(): ?int
+{
+    return !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
 }
 
 /* ---- Courses & lectures (shared by courses.php, lectures.php, ai/) ---- */

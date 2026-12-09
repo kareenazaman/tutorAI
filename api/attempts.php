@@ -99,8 +99,8 @@ function start_attempt(array $user): void
     }
     // First attempt keeps the quiz's order; retries shuffle questions and options
     $previous = (int)q('SELECT COUNT(*) FROM attempts WHERE quiz_id = ? AND user_id = ?', [$qid, $uid])->fetchColumn();
-    q('INSERT INTO attempts (quiz_id, user_id, status, current_index, flagged, shuffle_options, total, started_at) VALUES (?, ?, \'in_progress\', 0, \'[]\', ?, ?, ?)',
-      [$qid, $uid, $previous > 0 ? 1 : 0, count($questionIds), now_db()]);
+    q('INSERT INTO attempts (quiz_id, user_id, status, current_index, flagged, shuffle_options, total, started_at, created_by) VALUES (?, ?, \'in_progress\', 0, \'[]\', ?, ?, ?, ?)',
+      [$qid, $uid, $previous > 0 ? 1 : 0, count($questionIds), now_db(), $uid]);
     $aid = (int)db()->lastInsertId();
     $order = $previous > 0 ? seeded_shuffle($questionIds, pub_id('att', $aid), fn($id) => $id) : $questionIds;
     q('UPDATE attempts SET question_order = ? WHERE attempt_id = ?', [json_encode($order), $aid]);
@@ -167,13 +167,13 @@ function save_attempt(array $user): void
     $pdo->beginTransaction();
     if (isset($in['answers']) && is_array($in['answers'])) {
         q('DELETE FROM attempt_answers WHERE attempt_id = ?', [$aid]);
-        $ins = $pdo->prepare('INSERT INTO attempt_answers (attempt_id, question_id, selected_answer) VALUES (?, ?, ?)');
+        $ins = $pdo->prepare('INSERT INTO attempt_answers (attempt_id, question_id, selected_answer, created_by) VALUES (?, ?, ?, ?)');
         foreach ($in['answers'] as $qid => $v) {
             $q = $questions[$qid] ?? null;
             if (!$q) continue;
             $clean = clean_answer($q, $v);
             if (!is_answered($q, $clean)) continue;
-            $ins->execute([$aid, parse_id('q', $qid), json_encode($clean, JSON_UNESCAPED_UNICODE)]);
+            $ins->execute([$aid, parse_id('q', $qid), json_encode($clean, JSON_UNESCAPED_UNICODE), (int)$user['user_id']]);
         }
     }
     if (isset($in['currentIndex']) && is_int($in['currentIndex'])) {
@@ -204,12 +204,12 @@ function submit_attempt(array $user): void
     $questions = quiz_questions((int)$a['quiz_id']);
     // Graded from the answers stored on the server (nothing saved after the time limit counts)
     $g = grade_attempt($questions, attempt_answers($aid));
-    $up = $pdo->prepare('INSERT INTO attempt_answers (attempt_id, question_id, selected_answer, is_correct, points_awarded, feedback)
-                         VALUES (?, ?, NULL, ?, ?, ?)
+    $up = $pdo->prepare('INSERT INTO attempt_answers (attempt_id, question_id, selected_answer, is_correct, points_awarded, feedback, created_by)
+                         VALUES (?, ?, NULL, ?, ?, ?, ?)
                          ON DUPLICATE KEY UPDATE is_correct = VALUES(is_correct), points_awarded = VALUES(points_awarded), feedback = VALUES(feedback)');
     foreach ($g['perQuestion'] as $r) {
         $up->execute([$aid, parse_id('q', $r['questionId']), $r['correct'] ? 1 : 0, $r['points'],
-                      isset($r['feedback']) ? json_encode($r['feedback'], JSON_UNESCAPED_UNICODE) : null]);
+                      isset($r['feedback']) ? json_encode($r['feedback'], JSON_UNESCAPED_UNICODE) : null, $uid]);
     }
     q("UPDATE attempts SET status = 'submitted', submitted_at = ?, score = ?, total = ?, percent = ?, timed_out = ? WHERE attempt_id = ?",
       [now_db(), $g['score'], $g['total'], $g['percent'], past_deadline($a, 0) ? 1 : 0, $aid]);

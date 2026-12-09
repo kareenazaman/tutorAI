@@ -40,9 +40,9 @@ switch (action()) {
             }
         }
         if ($errors) json_invalid($errors, 'Check the highlighted settings.');
-        $stmt = db()->prepare('INSERT INTO user_settings (user_id, setting_name, setting_value) VALUES (?, ?, ?)
+        $stmt = db()->prepare('INSERT INTO user_settings (user_id, setting_name, setting_value, created_by) VALUES (?, ?, ?, ?)
                                ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
-        foreach ($save as $name => $value) $stmt->execute([$uid, $name, $value]);
+        foreach ($save as $name => $value) $stmt->execute([$uid, $name, $value, $uid]);
         json_ok(user_settings($uid));
     default:
         json_error('Unknown action.', 404);

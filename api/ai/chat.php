@@ -66,7 +66,7 @@ if (!empty($in['replaceMessageId'])) {
     if ($text === '') json_invalid(['message' => 'Type a question first.'], 'Type a question first.');
     if (mb_len($text) > MAX_MESSAGE) json_invalid(['message' => 'Use ' . MAX_MESSAGE . ' characters or fewer.'], 'Keep questions under ' . MAX_MESSAGE . ' characters.');
     if (!$conv) {
-        q('INSERT INTO conversations (user_id, course_id, lecture_id, title) VALUES (?, ?, ?, ?)', [$uid, $courseId, $lectureId, clip_title($text)]);
+        q('INSERT INTO conversations (user_id, course_id, lecture_id, title, created_by) VALUES (?, ?, ?, ?, ?)', [$uid, $courseId, $lectureId, clip_title($text), $uid]);
         $conv = q('SELECT * FROM conversations WHERE conversation_id = ?', [db()->lastInsertId()])->fetch();
     }
     $userMessageId = add_message((int)$conv['conversation_id'], 'user', $text);

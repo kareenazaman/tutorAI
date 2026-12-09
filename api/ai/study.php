@@ -93,9 +93,10 @@ function save_study(int $uid, array $lecture, string $kind, string $content, arr
     $table = $kind === 'summary' ? 'lecture_summaries' : 'lecture_notes';
     $json = json_encode($sources, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     // Table name comes from the fixed choice above
-    q("INSERT INTO $table (lecture_id, content, sources, model, created_at) VALUES (?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE content = VALUES(content), sources = VALUES(sources), model = VALUES(model), created_at = VALUES(created_at)",
-      [$lecture['lecture_id'], $content, $json, $model, now_db()]);
+    q("INSERT INTO $table (lecture_id, content, sources, model, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE content = VALUES(content), sources = VALUES(sources), model = VALUES(model),
+                               created_at = VALUES(created_at), created_by = VALUES(created_by)",
+      [$lecture['lecture_id'], $content, $json, $model, now_db(), $uid]);
     if ($kind === 'notes') log_activity($uid, 'notes_generated', (int)$lecture['course_id'], "Created study notes for “{$lecture['title']}”", pub_id('lec', $lecture['lecture_id']));
     return study_record((int)$lecture['lecture_id'], $kind);
 }

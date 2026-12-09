@@ -124,8 +124,8 @@ function set_status(array $admin): void
     $pdo = db();
     $pdo->beginTransaction();
     q('UPDATE users SET status = ?, status_changed_at = ? WHERE user_id = ?', [$status, $now, $id]);
-    q('INSERT INTO admin_actions (admin_id, user_id, action, from_status, to_status, reason, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [$admin['user_id'], $id, $status === 'active' ? 'activate' : 'deactivate', $user['status'], $status, $why, $now]);
+    q('INSERT INTO admin_actions (admin_id, user_id, action, from_status, to_status, reason, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [$admin['user_id'], $id, $status === 'active' ? 'activate' : 'deactivate', $user['status'], $status, $why, $now, $admin['user_id']]);
     $pdo->commit();
     // A deactivated student's open sessions end on their next request (current_user() re-checks status)
     json_ok(user_rows('AND u.user_id = ?', [$id])[0]);

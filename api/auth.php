@@ -94,6 +94,7 @@ function register(): void
         throw $e;
     }
     $id = (int)db()->lastInsertId();
+    q('UPDATE users SET created_by = ? WHERE user_id = ?', [$id, $id]);   // self-registration: created by themselves
     start_user_session($id, false);   // signed in straight away
     json_ok(user_out(q('SELECT * FROM users WHERE user_id = ?', [$id])->fetch()), 201);
 }
@@ -109,8 +110,8 @@ function forgot_password(): void
     if ($user && $user['status'] === 'active') {
         $token = bin2hex(random_bytes(32));                   // sent to the user; only its hash is stored
         q('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', [now_db(), $user['user_id']]);
-        q('INSERT INTO password_resets (user_id, reset_token_hash, expires_at) VALUES (?, ?, ?)',
-          [$user['user_id'], hash('sha256', $token), now_db('+' . RESET_MINUTES . ' minutes')]);
+        q('INSERT INTO password_resets (user_id, reset_token_hash, expires_at, created_by) VALUES (?, ?, ?, ?)',
+          [$user['user_id'], hash('sha256', $token), now_db('+' . RESET_MINUTES . ' minutes'), $user['user_id']]);   // requested for (and by) that account
         // No email server: in demo mode the link is returned so the page can show it
         if (DEMO_RESET_LINKS) $out['demoResetLink'] = 'pages/auth/reset-password.html?token=' . $token;
     }

@@ -133,9 +133,9 @@ function upload(array $user): void
     if (!move_uploaded_file($f['tmp_name'], "$dir/$stored")) throw new RuntimeException('move_uploaded_file failed');
     $storagePath = 'uploads/' . (int)$user['user_id'] . '/' . $stored;
 
-    q("INSERT INTO lectures (course_id, title, lecture_number, topic, description, file_name, file_size_kb, storage_path, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'extracting')",
-      [$c['course_id'], $title, $num, $title, $description, mb_substr($origName, 0, 255), max(1, (int)round($f['size'] / 1024)), $storagePath]);
+    q("INSERT INTO lectures (course_id, title, lecture_number, topic, description, file_name, file_size_kb, storage_path, status, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'extracting', ?)",
+      [$c['course_id'], $title, $num, $title, $description, mb_substr($origName, 0, 255), max(1, (int)round($f['size'] / 1024)), $storagePath, (int)$user['user_id']]);
     $id = (int)db()->lastInsertId();
     q('UPDATE courses SET last_accessed_at = ? WHERE course_id = ?', [now_db(), $c['course_id']]);
     json_ok(lecture_out(q('SELECT * FROM lectures WHERE lecture_id = ?', [$id])->fetch()), 201);
@@ -153,13 +153,13 @@ function save_pages(array $user): void
     $pdo = db();
     $pdo->beginTransaction();
     q('DELETE FROM lecture_pages WHERE lecture_id = ?', [$l['lecture_id']]);
-    $stmt = $pdo->prepare('INSERT INTO lecture_pages (lecture_id, page_number, heading, body) VALUES (?, ?, ?, ?)');
+    $stmt = $pdo->prepare('INSERT INTO lecture_pages (lecture_id, page_number, heading, body, created_by) VALUES (?, ?, ?, ?, ?)');
     $n = 0;
     foreach (array_values($pages) as $i => $p) {
         if (!is_array($p)) continue;
         $text = mb_substr(trim((string)($p['text'] ?? '')), 0, MAX_PAGE_CHARS);
         $heading = mb_substr(trim((string)($p['heading'] ?? '')), 0, 200);
-        $stmt->execute([$l['lecture_id'], $i + 1, $heading, $text]);
+        $stmt->execute([$l['lecture_id'], $i + 1, $heading, $text, (int)$user['user_id']]);
         $n++;
     }
     q("UPDATE lectures SET page_count = ?, status = 'processing' WHERE lecture_id = ?", [$n, $l['lecture_id']]);
