@@ -19,7 +19,7 @@ window.TutorAI = window.TutorAI || {};
 TutorAI.config = Object.freeze({
   appName: 'TutorAI',
   tagline: 'Learn. Practise. Improve.',
-  version: '1.7.0',
+  version: '1.7.1',
 
   /**
    * Data source switch.

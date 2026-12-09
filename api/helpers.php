@@ -102,6 +102,9 @@ function current_user(): ?array
         } else {
             end_session();
         }
+    } elseif (!empty($_COOKIE[REMEMBER_COOKIE])) {
+        // The PHP session has expired (or the browser was closed): sign in again from "Remember me"
+        $user = login_from_remember_cookie();
     }
     return $user;
 }
@@ -320,4 +323,81 @@ function public_app_settings(): array
         'registrationOpen' => app_setting('registration_open') === '1',
         'maintenanceMessage' => app_setting('maintenance_message'),
     ];
+}
+
+/* ---- "Remember me" (cookie tutorai_remember + table remember_tokens) -------------------
+ * Cookie value: selector:validator (both random). The table stores the selector and only
+ * sha256(validator), so a database leak can't be used to sign in. HttpOnly + SameSite=Lax
+ * (+ Secure on HTTPS), 30 days. Each automatic sign-in replaces the token (rotation); a
+ * wrong validator for a known selector looks like theft, so all of that user's tokens go.
+ * The PHP session cookie (TUTORAISESSID) stays a session cookie (also HttpOnly). */
+const REMEMBER_COOKIE = 'tutorai_remember';
+const REMEMBER_DAYS = 30;
+
+function remember_cookie_options(int $expires): array
+{
+    return ['expires' => $expires, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'];
+}
+
+/** New token for this user: a row in remember_tokens + the cookie. */
+function issue_remember_token(int $userId): void
+{
+    $selector = bin2hex(random_bytes(12));      // 24 hex characters
+    $validator = bin2hex(random_bytes(32));
+    q('INSERT INTO remember_tokens (user_id, selector, token_hash, expires_at, created_by) VALUES (?, ?, ?, ?, ?)',
+      [$userId, $selector, hash('sha256', $validator), now_db('+' . REMEMBER_DAYS . ' days'), $userId]);
+    setcookie(REMEMBER_COOKIE, "$selector:$validator", remember_cookie_options(time() + REMEMBER_DAYS * 86400));
+    $_COOKIE[REMEMBER_COOKIE] = "$selector:$validator";
+}
+
+function clear_remember_cookie(): void
+{
+    setcookie(REMEMBER_COOKIE, '', remember_cookie_options(time() - 3600));
+    unset($_COOKIE[REMEMBER_COOKIE]);
+}
+
+/** Logout: delete this browser's token and its cookie. */
+function forget_remember_token(): void
+{
+    [$selector] = explode(':', (string)($_COOKIE[REMEMBER_COOKIE] ?? ''), 2) + [''];
+    if ($selector !== '') q('DELETE FROM remember_tokens WHERE selector = ?', [$selector]);
+    clear_remember_cookie();
+}
+
+/** Password changed / reset, account deactivated: every remembered browser must sign in again. */
+function forget_all_remember_tokens(int $userId): void
+{
+    q('DELETE FROM remember_tokens WHERE user_id = ?', [$userId]);
+}
+
+/** Valid cookie → start a session for its (active) user, rotate the token, return the user row. */
+function login_from_remember_cookie(): ?array
+{
+    $parts = explode(':', (string)$_COOKIE[REMEMBER_COOKIE], 2);
+    if (count($parts) !== 2 || !preg_match('/^[a-f0-9]{24}$/', $parts[0]) || !preg_match('/^[a-f0-9]{64}$/', $parts[1])) {
+        clear_remember_cookie();
+        return null;
+    }
+    [$selector, $validator] = $parts;
+    $row = q('SELECT * FROM remember_tokens WHERE selector = ?', [$selector])->fetch();
+    if (!$row) { clear_remember_cookie(); return null; }
+    if (!hash_equals($row['token_hash'], hash('sha256', $validator))) {
+        forget_all_remember_tokens((int)$row['user_id']);   // someone has an old/forged validator
+        clear_remember_cookie();
+        return null;
+    }
+    $user = q('SELECT * FROM users WHERE user_id = ?', [$row['user_id']])->fetch();
+    q('DELETE FROM remember_tokens WHERE id = ?', [$row['id']]);   // one use only (rotated below)
+    if ($row['expires_at'] < now_db() || !$user || $user['status'] !== 'active') {
+        clear_remember_cookie();
+        return null;
+    }
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int)$user['user_id'];
+    $_SESSION['via_remember'] = true;
+    issue_remember_token((int)$user['user_id']);
+    q('UPDATE remember_tokens SET last_used_at = ? WHERE selector = ?', [now_db(), explode(':', $_COOKIE[REMEMBER_COOKIE])[0]]);
+    q('UPDATE users SET last_login_at = ? WHERE user_id = ?', [now_db(), $user['user_id']]);
+    return $user;
 }

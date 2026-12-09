@@ -81,6 +81,7 @@ function delete_account(array $user): void
     // Foreign keys cascade from users to everything the student owns
     q('DELETE FROM users WHERE user_id = ? AND role = \'student\'', [$uid]);
     delete_upload_folder($uid);
+    clear_remember_cookie();   // its tokens were deleted with the user (ON DELETE CASCADE)
     end_session();
     json_ok(['ok' => true]);
 }

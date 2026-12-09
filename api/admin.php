@@ -128,6 +128,7 @@ function set_status(array $admin): void
     $pdo = db();
     $pdo->beginTransaction();
     q('UPDATE users SET status = ?, status_changed_at = ? WHERE user_id = ?', [$status, $now, $id]);
+    if ($status !== 'active') forget_all_remember_tokens($id);   // no automatic sign-in for a deactivated account
     q('INSERT INTO admin_actions (admin_id, user_id, action, from_status, to_status, reason, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       [$admin['user_id'], $id, $status === 'active' ? 'activate' : 'deactivate', $user['status'], $status, $why, $now, $admin['user_id']]);
     // The student is told (system notices can't be switched off); they see it when they can sign in again

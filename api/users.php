@@ -78,5 +78,9 @@ function change_password(array $user): void
     if ($p = password_problem($new)) json_invalid(['newPassword' => $p]);
     q('UPDATE users SET password_hash = ? WHERE user_id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['user_id']]);
     session_regenerate_id(true);
+    // Other remembered browsers must sign in again; this one keeps its session (and gets a fresh token if it had one)
+    $hadToken = !empty($_COOKIE[REMEMBER_COOKIE]);
+    forget_all_remember_tokens((int)$user['user_id']);
+    if ($hadToken) issue_remember_token((int)$user['user_id']);
     json_ok(['ok' => true]);
 }

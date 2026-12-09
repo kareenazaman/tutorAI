@@ -17,7 +17,7 @@ const BAD_LOGIN = 'Incorrect email or password. Check your details and try again
 switch (action()) {
     case 'login':           login(); break;
     case 'register':        register(); break;
-    case 'logout':          require_method('POST'); end_session(); json_ok(['ok' => true]);
+    case 'logout':          require_method('POST'); forget_remember_token(); end_session(); json_ok(['ok' => true]);
     case 'session':         require_method('GET'); $u = current_user(); json_ok(['user' => $u ? user_out($u) : null]);
     case 'forgot-password': forgot_password(); break;
     case 'reset-password':  reset_password(); break;
@@ -47,19 +47,16 @@ function login(): void
     json_ok(user_out($user));
 }
 
-/** New session id (prevents session fixation); "remember me" keeps the cookie for 30 days. */
+/**
+ * New session id (prevents session fixation). The session cookie stays a session cookie;
+ * "Remember me" adds the separate 30-day tutorai_remember cookie (see helpers.php).
+ */
 function start_user_session(int $userId, bool $remember): void
 {
     session_regenerate_id(true);
     $_SESSION['user_id'] = $userId;
-    if ($remember) {
-        $p = session_get_cookie_params();
-        setcookie(session_name(), session_id(), [
-            'expires' => time() + 30 * 86400, 'path' => $p['path'], 'httponly' => true,
-            'samesite' => 'Lax', 'secure' => $p['secure'],
-        ]);
-        ini_set('session.gc_maxlifetime', (string)(30 * 86400));
-    }
+    forget_remember_token();                // a token from an earlier sign-in on this browser
+    if ($remember) issue_remember_token($userId);
 }
 
 function register(): void
@@ -139,6 +136,7 @@ function reset_password(): void
     $pdo->beginTransaction();
     q('UPDATE users SET password_hash = ? WHERE user_id = ?', [password_hash($password, PASSWORD_DEFAULT), $row['user_id']]);
     q('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', [now_db(), $row['user_id']]);
+    forget_all_remember_tokens((int)$row['user_id']);   // remembered browsers must sign in with the new password
     $pdo->commit();
     json_ok(['ok' => true]);
 }
