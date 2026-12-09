@@ -262,7 +262,7 @@
       if (!m.sources || !m.sources.length) return '';
       return `<div class="tai-chat__used" aria-label="Sources"><span class="tai-chat__used-label">Used:</span>${m.sources.map(s => s.missing
         ? `<span class="tai-chat__chip is-missing">Lecture removed</span>`
-        : `<a class="tai-chat__chip" href="${escape(lectureUrl(s.lectureId, s.page))}">${T.ui.icon('file-text', 'icon-xs')}${escape(s.lectureNumber ? `Lecture ${s.lectureNumber}` : 'Lecture')} p.${s.page}</a>`).join('')}</div>`;
+        : `<a class="tai-chat__chip" href="${escape(lectureUrl(s.lectureId, s.page))}">${T.ui.icon('file-text', 'icon-xs')}${escape(s.lectureNumber ? `Lecture ${s.lectureNumber}` : (s.lectureTitle || 'Lecture'))} p.${s.page}</a>`).join('')}</div>`;
     }
 
     const lastAssistantId = () => { const a = [...messages].reverse().find(m => m.role === 'assistant'); return a && a.id; };
@@ -411,7 +411,7 @@
               : `<ol class="tai-chat__sources">${sources.map((s, i) => s.missing
                 ? `<li class="tai-chat__source is-missing"><span class="tai-chat__source-num">${i + 1}</span><span>This lecture was deleted.</span></li>`
                 : `<li><a class="tai-chat__source" href="${escape(lectureUrl(s.lectureId, s.page))}"><span class="tai-chat__source-num">${i + 1}</span>
-                  <span class="min-w-0"><span class="tai-chat__source-title">${escape(s.lectureTitle)}</span><span class="tai-chat__source-page">${escape(s.lectureNumber ? `Lecture ${s.lectureNumber}` : 'Lecture')} · page ${s.page}</span>
+                  <span class="min-w-0"><span class="tai-chat__source-title">${escape(s.lectureTitle)}</span><span class="tai-chat__source-page">${escape(s.lectureNumber ? `Lecture ${s.lectureNumber} · page ${s.page}` : `Page ${s.page}`)}</span>
                   <span class="tai-chat__source-snippet">${escape(s.snippet)}</span></span></a></li>`).join('')}</ol>`}
           </section>`;
         T.ui.icons($('[data-context]'));

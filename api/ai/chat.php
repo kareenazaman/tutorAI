@@ -91,7 +91,8 @@ if (!$pages) {
                 LIMIT " . CONTEXT_PAGES, $scope)->fetchAll();
 }
 
-$label = fn(array $p): string => $p['lecture_number'] !== null ? "Lecture {$p['lecture_number']}" : "Lecture “{$p['title']}”";
+/** How a source is shown to the model and in chips: the lecture TITLE, plus its number only when it has one. */
+$sourceLabel = fn(array $p): string => ($p['lecture_number'] !== null ? "Lecture {$p['lecture_number']}: " : '') . "\"{$p['title']}\"";
 
 if (!$pages) {
     // No ready lecture text in this course: answer without calling the model
@@ -102,13 +103,14 @@ if (!$pages) {
 
 /* ---- The prompt ---- */
 $system = "You are TutorAI, a study tutor for the course {$course['code']} — {$course['title']}.\n"
-    . "Answer ONLY from the lecture pages provided below. Do not use outside knowledge.\n"
-    . "Cite every fact as (Lecture N, p. X) using the labels given with each page.\n"
+    . "Answer ONLY from the numbered sources below (lecture pages). Do not use outside knowledge.\n"
+    . "Cite every fact with the NUMBER of its source in square brackets, e.g. [1] or [2][3].\n"
+    . "Cite ONLY with those numbers: never write lecture numbers, lecture titles or page numbers as a citation, and never cite a number that isn't listed.\n"
     . "If the pages don't cover the question, say so plainly and suggest what the student could look for instead.\n"
     . "Use Markdown: short paragraphs, bullet lists and **bold** key terms. Keep answers focused.\n\n"
-    . "Lecture pages:\n";
-foreach ($pages as $p) {
-    $system .= "\n--- [" . $label($p) . ", p. {$p['page_number']}]" . ($p['heading'] !== '' ? " {$p['heading']}" : '') . " ---\n"
+    . "Sources:\n";
+foreach (array_values($pages) as $i => $p) {
+    $system .= "\n--- [" . ($i + 1) . '] ' . $sourceLabel($p) . ", p. {$p['page_number']}" . ($p['heading'] !== '' ? " — {$p['heading']}" : '') . " ---\n"
         . mb_substr($p['body'], 0, PAGE_CHARS) . "\n";
 }
 
@@ -134,30 +136,35 @@ if ($answer === null) {
     exit;
 }
 
-/* ---- Sources: only cited pages that were actually provided (course isolation re-check) ---- */
-$byKey = [];
-foreach ($pages as $p) $byKey[$label($p) . '|' . $p['page_number']] = $p;
+/* ---- Citations: keep only [n] that match a source we sent (course isolation re-check) ----
+ * Sources are renumbered in the order the answer first cites them, so [1] in the text is
+ * sources[0] in messages.sources (the "Sources for the latest answer" panel numbers them the same way).
+ * Each [n] becomes a link to that lecture page; numbers we didn't send are dropped. */
+$sent = array_values($pages);
+$display = [];        // model's source number => number shown to the student
 $sources = [];
-$answer = preg_replace_callback('/\((Lecture\s+(?:\d+|“[^”]+”)),?\s*p(?:age|\.)?\s*(\d+)\)/u', function ($m) use ($byKey, &$sources) {
-    $p = $byKey[$m[1] . '|' . (int)$m[2]] ?? null;
-    if (!$p) return $m[0];
-    $lid = pub_id('lec', $p['lecture_id']);
-    $key = $lid . '|' . $p['page_number'];
-    if (!isset($sources[$key])) {
-        $snippet = trim(preg_replace('/\s+/u', ' ', mb_substr($p['body'], 0, 160)));
-        $sources[$key] = ['lectureId' => $lid, 'page' => (int)$p['page_number'], 'snippet' => $snippet, 'label' => $m[1]];
-    }
-    // Same link format as the rest of the app: opens the lecture at that page
-    return "([{$m[1]}, p. {$p['page_number']}](lecture.html?id=" . rawurlencode($lid) . "&page={$p['page_number']}))";
-}, $answer);
-// "Used:" chips — the cited pages, linking to the lecture reader
 $context = [];
-foreach ($sources as $k => $s) {
-    $context[] = ['type' => 'lecture', 'label' => "{$s['label']} p.{$s['page']}", 'ref' => ['lectureId' => $s['lectureId']],
-                  'link' => 'pages/student/lecture.html?id=' . rawurlencode($s['lectureId']) . "&page={$s['page']}"];
-    unset($sources[$k]['label']);
-}
-$sources = array_values($sources);
+$answer = preg_replace_callback('/\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\](?!\()/', function ($m) use ($sent, &$display, &$sources, &$context, $sourceLabel) {
+    $out = '';
+    foreach (preg_split('/\s*,\s*/', $m[1]) as $n) {
+        $p = $sent[(int)$n - 1] ?? null;
+        if (!$p) continue;                                        // not a source we sent: drop it
+        $lid = pub_id('lec', $p['lecture_id']);
+        $page = (int)$p['page_number'];
+        if (!isset($display[(int)$n])) {
+            $display[(int)$n] = count($display) + 1;
+            $sources[] = ['lectureId' => $lid, 'page' => $page, 'snippet' => trim(preg_replace('/\s+/u', ' ', mb_substr($p['body'], 0, 160)))];
+            // "Used:" chips under the answer
+            $context[] = ['type' => 'lecture', 'label' => ($p['lecture_number'] !== null ? "Lecture {$p['lecture_number']}" : mb_strimwidth($p['title'], 0, 32, '…')) . " p.$page",
+                          'ref' => ['lectureId' => $lid], 'link' => 'pages/student/lecture.html?id=' . rawurlencode($lid) . "&page=$page"];
+        }
+        $out .= '[\\[' . $display[(int)$n] . '\\]](lecture.html?id=' . rawurlencode($lid) . "&page=$page)";
+    }
+    return $out;
+}, $answer);
+// Old-style citations the model may still invent, e.g. "(Lecture 9, p. 8)", match nothing we sent: remove them
+$answer = preg_replace('/\s*\((?:Lecture|Lec\.)\s[^()]*?p(?:age|\.)\s*\d+\)/u', '', $answer);
+$answer = trim(preg_replace(['/(?<=\S)[ \t]{2,}(?=\S)/u', '/[ \t]+([.,;:])/u'], [' ', '$1'], $answer));
 
 $mid = add_message($convId, 'assistant', $answer, $sources, $context);
 respond($convId, $userMessageId, $mid);
