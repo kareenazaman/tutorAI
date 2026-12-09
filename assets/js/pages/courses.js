@@ -246,7 +246,9 @@ document.addEventListener('tutorai:ready', async () => {
     $('[data-submit-label]', formEl).textContent = course ? 'Save changes' : 'Add course';
     modal.show();
   }
-  modalEl.addEventListener('shown.bs.modal', () => formEl.elements.code.focus());
+  // ?edit=…&focus=description (the course page's "+ Add description" link) focuses the description
+  let focusField = 'code';
+  modalEl.addEventListener('shown.bs.modal', () => { (formEl.elements[focusField] || formEl.elements.code).focus(); focusField = 'code'; });
 
   /* ---- Delete -------------------------------------------------------------- */
   async function deleteCourse(course) {
@@ -295,9 +297,9 @@ document.addEventListener('tutorai:ready', async () => {
     openModal();
   } else if (deep.get('edit')) {
     const c = courses.find(x => x.id === deep.get('edit'));
-    if (c) openModal(c);
+    if (c) { if (deep.get('focus') === 'description') focusField = 'description'; openModal(c); }
     else T.ui.toast({ title: 'Course not found', message: 'That course may have been deleted.', variant: 'warning' });
   }
   // Drop one-off deep links, and the old ?sort= from earlier versions' links
-  if (deep.has('new') || deep.has('edit') || deep.has('sort')) syncUrl();
+  if (deep.has('new') || deep.has('edit') || deep.has('focus') || deep.has('sort')) syncUrl();
 });

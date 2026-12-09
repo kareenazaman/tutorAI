@@ -60,7 +60,13 @@ document.addEventListener('tutorai:ready', async () => {
           <div class="course-head__text">
             <span class="tai-eyebrow">${escape(c.code)}</span>
             <h1 class="course-head__title" id="course-title">${escape(c.title)}</h1>
-            <p class="tai-meta mb-0">${T.ui.icon('user', 'icon-xs')} ${escape(c.instructor || 'No instructor added')} · ${c.lectureCount} lecture${c.lectureCount === 1 ? '' : 's'} · ${c.completedQuizCount} quiz${c.completedQuizCount === 1 ? '' : 'zes'} completed</p>
+            ${c.description ? `
+            <div class="course-head__desc">
+              <p class="course-head__desc-text" id="course-desc">${escape(c.description)}</p>
+              <button type="button" class="btn btn-link btn-sm course-head__more" data-action="desc-toggle" aria-expanded="false" aria-controls="course-desc" hidden>Show more</button>
+            </div>` : ''}
+            <p class="tai-meta mb-0">${T.ui.icon('user', 'icon-xs')} ${escape(c.instructor || 'No instructor added')} · ${c.lectureCount} lecture${c.lectureCount === 1 ? '' : 's'} · ${c.completedQuizCount} quiz${c.completedQuizCount === 1 ? '' : 'zes'} completed${c.description ? '' : `
+              · <a class="course-head__add" href="${escape(url(`pages/student/courses.html?edit=${encodeURIComponent(c.id)}&focus=description`))}">${T.ui.icon('plus', 'icon-xs')}Add description</a>`}</p>
           </div>
           <div class="course-head__metrics">
             <div class="course-head__metric">
@@ -167,12 +173,6 @@ document.addEventListener('tutorai:ready', async () => {
       </div>
       <div class="row g-4">
         <div class="col-lg-7 d-flex flex-column gap-4">
-          <section class="tai-card" aria-labelledby="about-title">
-            <div class="tai-card__header"><h2 class="tai-card__title" id="about-title">About this course</h2></div>
-            ${c.description
-              ? `<p class="mb-0">${escape(c.description)}</p>`
-              : `<p class="tai-meta mb-0">No description yet. <a class="text-ink fw-semibold" href="${escape(url(`pages/student/courses.html?edit=${encodeURIComponent(c.id)}`))}">Add one</a></p>`}
-          </section>
           <section class="tai-card" aria-labelledby="latest-title">
             <div class="tai-card__header">
               <div><h2 class="tai-card__title" id="latest-title">Latest lectures</h2><p class="tai-card__subtitle">Most recently uploaded</p></div>
@@ -457,7 +457,18 @@ document.addEventListener('tutorai:ready', async () => {
     root.innerHTML = `${header()}${tabsNav()}<div class="course-panel" data-tab-panel></div>`;
     T.ui.enhance(root);
     renderPanel();
+    updateDescToggle();
   }
+
+  /** Description in the header: 2 lines, "Show more" only when it's actually cut off. */
+  function updateDescToggle() {
+    const text = $('.course-head__desc-text', root);
+    const btn = $('[data-action="desc-toggle"]', root);
+    if (!text || !btn) return;
+    if (btn.getAttribute('aria-expanded') === 'true') return;   // expanded: keep the "Show less" button
+    btn.hidden = text.scrollHeight <= text.clientHeight + 1;
+  }
+  window.addEventListener('resize', T.utils.debounce(updateDescToggle, 150));
 
   function goToTab(next, { push = true } = {}) {
     if (!tabIds.includes(next)) return;
@@ -526,7 +537,14 @@ document.addEventListener('tutorai:ready', async () => {
     }
     const action = e.target.closest('[data-action]');
     if (!action) return;
-    if (action.dataset.action === 'delete-lecture') deleteLecture(action.dataset.id);
+    if (action.dataset.action === 'desc-toggle') {
+      const open = action.getAttribute('aria-expanded') !== 'true';
+      $('.course-head__desc-text', root).classList.toggle('is-expanded', open);
+      action.setAttribute('aria-expanded', String(open));
+      action.textContent = open ? 'Show less' : 'Show more';
+      if (!open) updateDescToggle();
+    }
+    else if (action.dataset.action === 'delete-lecture') deleteLecture(action.dataset.id);
     else if (action.dataset.action === 'ask-ai') {
       // Lecture-scoped chat in this course's AI Tutor tab
       pendingChat = { lectureId: action.dataset.id, conversationId: null };
