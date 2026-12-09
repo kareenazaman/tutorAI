@@ -224,9 +224,12 @@ document.addEventListener('tutorai:ready', async () => {
           </div>
         </header>
 
-        <div class="tai-segmented lw-tabs" data-segmented role="tablist" aria-label="Lecture views" data-tabs>
-          <button type="button" class="tai-segmented__item active" role="tab" id="lw-tab-document" aria-selected="true" aria-controls="lw-view-document" data-action="view" data-view="document">${T.ui.icon('file-text')}<span>Document</span></button>
-          ${['summary', 'notes'].map(kind => `<button type="button" class="tai-segmented__item" role="tab" id="lw-tab-${kind}" aria-selected="false" aria-controls="lw-view-${kind}" tabindex="-1" data-action="view" data-view="${kind}" hidden>${T.ui.icon(TOOLS[kind].icon)}<span>${TOOLS[kind].name}</span></button>`).join('')}
+        <div class="lw-tabbar">
+          <div class="tai-segmented lw-tabs" data-segmented role="tablist" aria-label="Lecture views" data-tabs>
+            <button type="button" class="tai-segmented__item active" role="tab" id="lw-tab-document" aria-selected="true" aria-controls="lw-view-document" data-action="view" data-view="document">${T.ui.icon('file-text')}<span>Document</span></button>
+            ${['summary', 'notes'].map(kind => `<button type="button" class="tai-segmented__item" role="tab" id="lw-tab-${kind}" aria-selected="false" aria-controls="lw-view-${kind}" tabindex="-1" data-action="view" data-view="${kind}" hidden>${T.ui.icon(TOOLS[kind].icon)}<span>${TOOLS[kind].name}</span></button>`).join('')}
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon btn-sm lw-focus-btn" data-action="focus" aria-pressed="false" aria-label="Focus mode" title="Focus mode">${T.ui.icon('maximize-2')}</button>
         </div>
 
         <div class="lw-view" id="lw-view-document" role="tabpanel" aria-labelledby="lw-tab-document" data-view-panel="document">
@@ -641,6 +644,7 @@ document.addEventListener('tutorai:ready', async () => {
       if (tools && a.closest('#lw-tools')) tools.hide();
       if (v !== view) setView(v, { fade: true });   // opening a saved result: just switch with the fade
     }
+    else if (action === 'focus') setFocus(!focusOn);
     else if (action === 'quiz-popover') setQuizPop(quizPop.hidden);
     else if (action === 'toggle-left') setLeftCollapsed(!lw.classList.contains('is-left-collapsed'));
     else if (action === 'summarize') runTool('summary', a);
@@ -696,7 +700,66 @@ document.addEventListener('tutorai:ready', async () => {
   }
   if (storage.get(LEFT_KEY, false) === true) setLeftCollapsed(true, { save: false });
   // Fit zoom follows the viewer's width (window resize, collapsing the list, the grid transition)
-  if ('ResizeObserver' in window) new ResizeObserver(() => { if (zoomPref === 'fit' && view === 'document') applyZoom(); }).observe(stage);
+  // (next frame, and only when the width changed, so a scrollbar appearing can't start a resize loop)
+  if ('ResizeObserver' in window) {
+    let lastW = 0, raf = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (stage.clientWidth === lastW) return;
+        lastW = stage.clientWidth;
+        if (zoomPref === 'fit' && view === 'document') applyZoom();
+      });
+    }).observe(stage);
+  }
+
+  /* ---- Focus (reading) mode ------------------------------------------------
+   * Hides the app sidebar, topbar, lecture list and Study tools; the tabs, page controls and
+   * content fill the screen. Also asks for browser fullscreen when supported (focus mode works
+   * without it, e.g. iOS or a denied request). Esc, the Exit focus button or leaving fullscreen
+   * restores the layout and the scroll position. Nothing is remembered between visits. */
+  let focusOn = false, focusScrollY = 0, focusFullscreen = false;
+  const focusBtn = $('[data-action="focus"]', root);
+  function setFocus(on) {
+    if (on === focusOn) return;
+    focusOn = on;
+    if (on) {
+      focusScrollY = window.scrollY;
+      ['lw-tools', 'lw-lectures'].forEach(id => { const oc = bootstrap.Offcanvas.getInstance(document.getElementById(id)); if (oc) oc.hide(); });
+      setQuizPop(false, { returnFocus: false });
+    }
+    document.documentElement.classList.toggle('lw-focus', on);
+    focusBtn.setAttribute('aria-pressed', String(on));
+    focusBtn.setAttribute('aria-label', on ? 'Exit focus mode' : 'Focus mode');
+    focusBtn.title = on ? 'Exit focus (Esc)' : 'Focus mode';
+    focusBtn.classList.toggle('btn-icon', !on);
+    focusBtn.innerHTML = on ? `${T.ui.icon('minimize-2')}<span>Exit focus</span>` : T.ui.icon('maximize-2');
+    T.ui.icons(focusBtn);
+    if (on) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const el = document.documentElement;
+      if (document.fullscreenEnabled && el.requestFullscreen) {
+        el.requestFullscreen().then(() => { focusFullscreen = !!document.fullscreenElement; }).catch(() => { focusFullscreen = false; });
+      }
+    } else {
+      focusFullscreen = false;
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      requestAnimationFrame(() => window.scrollTo({ top: focusScrollY, behavior: 'instant' }));
+    }
+    if (!reduced()) {
+      $('.lw-center', root).animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: EASE_OUT });
+    }
+    announce(on ? 'Focus mode on. Press Escape to exit.' : 'Focus mode off.');
+  }
+  // Leaving fullscreen (the browser's own Esc, or F11) also leaves focus mode
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && focusOn && focusFullscreen) { focusFullscreen = false; setFocus(false); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !focusOn || e.defaultPrevented) return;
+    if (document.querySelector('.modal.show, .offcanvas.show') || !quizPop.hidden) return;   // those close first
+    setFocus(false);
+  });
 
   /* ---- Boot ---------------------------------------------------------------- */
   renderPage();
