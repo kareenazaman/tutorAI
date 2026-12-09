@@ -19,7 +19,7 @@ window.TutorAI = window.TutorAI || {};
 TutorAI.config = Object.freeze({
   appName: 'TutorAI',
   tagline: 'Learn. Practise. Improve.',
-  version: '1.5.1',
+  version: '1.5.2',
 
   /**
    * Data source switch.
@@ -54,13 +54,14 @@ TutorAI.config = Object.freeze({
     lectures: true,   // api/lectures.php — PDF upload, page text (PDF.js), list/get/delete
     tutor: true,      // api/conversations.php + api/ai/chat.php — chats in MySQL, replies from OpenAI
                       // (summaries, study notes and quiz generation stay on the mock AI)
-    quizzes: true,    // api/quizzes.php — generated quizzes saved in MySQL (drafts stay in the browser until saved)
+    quizzes: true,    // api/quizzes.php — quizzes in MySQL; a generated quiz is a server-side preview until saved
     attempts: true,   // api/attempts.php — start / autosave / submit, graded in PHP (needs quizzes)
     analytics: true,  // api/analytics.php, activity.php, dashboard.php — progress, mastery, charts, dashboard,
                       // and the AI Tutor's learner context, all from attempts in MySQL (needs quizzes + attempts)
-    ai: true          // api/ai/quiz.php + api/ai/study.php — quiz questions, summaries and study notes written
+    ai: true,         // api/ai/quiz.php + api/ai/study.php — quiz questions, summaries and study notes written
                       // by OpenAI in PHP and saved in MySQL. With no OPENAI_API_KEY on the server, the demo
                       // generator in the browser is used instead (its results are saved to MySQL too)
+    settings: true    // api/settings.php — notifications, weekly goal and reduced motion in user_settings
   }),
 
   /** PHP + MySQL endpoints, relative to the project root (api/auth.php …) */

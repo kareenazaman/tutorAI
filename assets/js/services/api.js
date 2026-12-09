@@ -590,6 +590,11 @@
   const Q = (action, query) => ({ service: 'quizzes', file: 'quizzes', action, query });
   const A = (action, query) => ({ service: 'attempts', file: 'attempts', action, query });
   const AN = (action, query) => ({ service: 'analytics', file: 'analytics', action, query });
+  /** Settings from MySQL, copied into the store for the (still demo) notification preferences. */
+  const S = (action) => ({ service: 'settings', file: 'settings', action, after: (st) => {
+    db.settings = db.settings.filter(x => x.userId !== me()).concat([{ userId: me(), notifications: st.notifications, weeklyGoalDays: st.weeklyGoalDays, reducedMotion: st.reducedMotion, updatedAt: st.updatedAt }]);
+    return st;
+  } });
 
   /**
    * Quiz generation (config.realServices.ai): api/ai/quiz.php writes the questions with
@@ -2140,9 +2145,9 @@
        * the next quiz. Archived courses are left out.
        */
       summary: () => request('GET', '/dashboard/summary', {
-        // PHP counts study days this week in local time; the weekly target is a (still mock) user setting
+        // PHP counts study days this week in local time; the target comes from the settings
         real: { service: 'analytics', file: 'dashboard', action: 'summary', query: { weekStart: localWeekStart().toISOString(), tz: new Date().getTimezoneOffset() },
-          after: (d) => ({ ...d, weeklyGoal: { ...d.weeklyGoal, goalDays: userSettings(me()).weeklyGoalDays } }) },
+          after: (d) => (isReal('settings') ? d : { ...d, weeklyGoal: { ...d.weeklyGoal, goalDays: userSettings(me()).weeklyGoalDays } }) },
         mock: () => {
           const user = sessionUser();
           const courses = myCourses().filter(c => c.status !== 'archived').map(withStats).sort(byNewest('lastAccessedAt'));
@@ -2649,7 +2654,7 @@
 
     settings: {
       /** GET /api/settings → api/settings/show.php — defaults until the student saves */
-      get: () => request('GET', '/settings', { mock: () => userSettings(me()) }),
+      get: () => request('GET', '/settings', { real: S('get'), mock: () => userSettings(me()) }),
 
       /**
        * PATCH /api/settings → api/settings/update.php
@@ -2659,6 +2664,7 @@
        */
       update: (changes = {}) => request('PATCH', '/settings', {
         body: changes,
+        real: S('update'),
         mock: () => {
           const errors = {};
           if (changes.weeklyGoalDays !== undefined && !(Number.isInteger(changes.weeklyGoalDays) && changes.weeklyGoalDays >= 1 && changes.weeklyGoalDays <= 7)) {

@@ -14,7 +14,7 @@ Frontend: HTML, CSS, JavaScript, Bootstrap 5. Backend: plain PHP (PDO) + MySQL/M
    (creates the `tutorai` database with 18 tables; re-importing resets it).
    Command line: `mysql -u root < db/tutorai_schema.sql`
 4. **Configure:** copy `.env.example` to `.env`. XAMPP's defaults (`root`, empty password) already match.
-   For the AI Tutor, set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-4o-mini`).
+   For the AI features (tutor chat, quiz writing, summaries, study notes), set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-4o-mini`). The key stays in PHP; it is never sent to the browser.
 5. **Load the demo data:** `php db/seed.php`
    (already have the database from an earlier version? run `php db/migrate.php` first)
    (macOS XAMPP: `/Applications/XAMPP/bin/php db/seed.php`), or open
@@ -48,17 +48,20 @@ Rows from the real services are mirrored into the mock store, so the services th
 | Courses | **Real** (`api/courses.php`): owner-only CRUD |
 | Lectures, PDF upload | **Real** (`api/lectures.php`): PHP validates the PDF (extension, MIME type, `%PDF-` header, 20 MB) and stores it in `uploads/{userId}/`. PDF.js reads each page's text in the browser and it is saved to `lecture_pages` |
 | AI Tutor chat | **Real** (`api/conversations.php`, `api/ai/chat.php`): conversations and messages are stored in MySQL. Replies come from OpenAI using up to 3 matching pages from **that course only** (FULLTEXT search), with citations like *(Lecture 3, p. 6)*. Without an API key, or when OpenAI fails, the chat shows a friendly error with **Retry** |
-| Quizzes | **Real** (`api/quizzes.php`): saved quizzes, their lectures and questions (with `lecture_id`, page, topic) are stored in MySQL. The questions are still *written* by the mock generator in the browser; a generated quiz stays a browser draft until you save or start it |
+| Quizzes | **Real** (`api/quizzes.php`, `api/ai/quiz.php`): questions are written by OpenAI in PHP from **that course's pages only**, returned as JSON, validated (one retry if invalid) and tagged with lecture, page and topic. A generated quiz is saved in MySQL as a preview (`status = 'draft'`) until you save or start it; the browser never receives answers before submitting |
 | Attempts and grading | **Real** (`api/attempts.php`): start/resume, autosave, submit. **Graded in PHP** from `questions.correct_answer`, with per-answer results; correct answers and explanations are only sent after submitting; time limits are enforced on the server |
 | Progress, mastery, analytics, dashboard, activity | **Real** (`api/analytics.php`, `dashboard.php`, `activity.php`): computed from submitted attempts, each question crediting its own lecture; the AI Tutor's suggestions use the same data |
-| Notifications, settings | **Demo**: still in the browser's mock store (`localStorage`) |
-| AI summaries, study notes, quiz question writing | **Demo**: mock AI in the browser, using the course's real lecture text |
+| Settings | **Real** (`api/settings.php`): notifications, weekly goal and reduced motion in `user_settings` |
+| Summaries, study notes | **Real** (`api/ai/study.php`): written by OpenAI from that lecture's pages, cited by page, saved in `lecture_summaries` / `lecture_notes` and shown again from there (regenerated only on request) |
+| Notifications | **Demo**: still in the browser's mock store (`localStorage`) |
+| No API key | Quiz writing, summaries and notes fall back to the **demo generator** in the browser (marked *Demo response*); its results are still saved to MySQL. The chat shows its friendly error. With a key, any OpenAI failure shows a friendly error with **Try again** |
 
 ## Project layout
 
 ```
 api/            PHP endpoints: auth, users, admin, courses, lectures, quizzes, attempts, analytics,
-                dashboard, activity, conversations, ai/chat (+ config, db, helpers, quiz_lib)
+                dashboard, activity, settings, conversations, ai/chat, ai/quiz, ai/study
+                (+ config, db, helpers, quiz_lib, ai/lib)
 db/             tutorai_schema.sql, migrate.php, seed.php, seed-data.json
                 (rebuild it from the frontend's mock data with: node db/tools/export-seed.js)
 uploads/        uploaded PDFs (not in git, not served)

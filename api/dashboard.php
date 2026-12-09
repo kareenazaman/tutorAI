@@ -4,7 +4,7 @@
  *   GET dashboard.php?action=summary&weekStart=<ISO of local Monday 00:00>&tz=<getTimezoneOffset()>
  * → { user, weeklyGoal: { studiedDays, weekStart }, stats, continueCourse, recentCourses,
  *     recentActivity, weakTopics, nextQuiz }   (archived courses are left out)
- * The weekly goal's target (goalDays) is a user setting the browser adds.
+ * The weekly goal's target (goalDays) comes from user_settings.
  */
 declare(strict_types=1);
 require_once __DIR__ . '/quiz_lib.php';
@@ -42,7 +42,7 @@ usort($weak, fn($a, $b) => $a['average'] <=> $b['average']);
 
 json_ok([
     'user' => user_out($user),
-    'weeklyGoal' => ['studiedDays' => count($days), 'weekStart' => iso($weekStart)],
+    'weeklyGoal' => ['goalDays' => user_settings($uid)['weeklyGoalDays'], 'studiedDays' => count($days), 'weekStart' => iso($weekStart)],
     'stats' => [
         'courses' => count($courses),
         'archivedCourses' => count($all) - count($courses),

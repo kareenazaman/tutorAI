@@ -623,3 +623,23 @@ function study_record(int $lectureId, string $kind): ?array
         'model' => $r['model'], 'createdAt' => iso($r['created_at']),
     ];
 }
+
+/* ---- User settings ------------------------------------------------------------------- */
+
+const DEFAULT_NOTIFICATIONS = ['lectureReady' => true, 'quizReady' => true, 'weeklySummary' => true, 'studyReminders' => false];
+
+/** Settings with defaults for anything not saved yet. */
+function user_settings(int $uid): array
+{
+    $rows = q('SELECT setting_name, setting_value, updated_at FROM user_settings WHERE user_id = ?', [$uid])->fetchAll();
+    $v = array_column($rows, 'setting_value', 'setting_name');
+    $saved = isset($v['notifications']) ? (json_decode($v['notifications'], true) ?: []) : [];
+    $goal = isset($v['weekly_goal_days']) ? (int)$v['weekly_goal_days'] : 4;
+    $updated = $rows ? max(array_column($rows, 'updated_at')) : null;
+    return [
+        'notifications' => array_merge(DEFAULT_NOTIFICATIONS, array_intersect_key(array_map('boolval', $saved), DEFAULT_NOTIFICATIONS)),
+        'weeklyGoalDays' => $goal >= 1 && $goal <= 7 ? $goal : 4,
+        'reducedMotion' => ($v['reduced_motion'] ?? '') === 'reduce' ? 'reduce' : 'system',
+        'updatedAt' => iso($updated),
+    ];
+}
