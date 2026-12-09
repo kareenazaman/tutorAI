@@ -2185,6 +2185,7 @@
     notifications: {
       /** GET /api/notifications */
       list: () => request('GET', '/notifications', {
+        real: { service: 'notifications', file: 'notifications', action: 'list' },
         mock: () => {
           const user = sessionUser();
           return db.notifications
@@ -2194,6 +2195,7 @@
       }),
       /** PATCH /api/notifications/read-all */
       markAllRead: () => request('PATCH', '/notifications/read-all', {
+        real: { service: 'notifications', file: 'notifications', action: 'read-all' },
         mock: () => {
           const user = sessionUser();
           db.notifications.forEach(n => { if (n.userId === user.id) n.isRead = true; });
@@ -2203,6 +2205,7 @@
       /** PATCH /api/notifications/{id} */
       markRead: (id) => request('PATCH', `/notifications/${id}`, {
         body: { isRead: true },
+        real: { service: 'notifications', file: 'notifications', action: 'mark-read', query: { id } },
         mock: () => {
           const n = db.notifications.find(x => x.id === id && x.userId === me());
           if (!n) return notFound('Notification', id);

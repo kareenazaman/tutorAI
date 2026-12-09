@@ -215,6 +215,8 @@ function submit_attempt(array $user): void
       [now_db(), $g['score'], $g['total'], $g['percent'], past_deadline($a, 0) ? 1 : 0, $aid]);
     $qz = q('SELECT quiz_title, course_id FROM quizzes WHERE quiz_id = ?', [$a['quiz_id']])->fetch();
     log_activity($uid, 'quiz_submitted', (int)$qz['course_id'], "Scored {$g['percent']}% on “{$qz['quiz_title']}”", pub_id('att', $aid));
+    notify_user($uid, 'quiz', 'Quiz submitted', "You scored {$g['percent']}% on “{$qz['quiz_title']}”.",
+                'pages/student/quiz-results.html?attempt=' . pub_id('att', $aid), $uid);
     $pdo->commit();
     json_ok(['id' => pub_id('att', $aid), 'percent' => $g['percent'], 'score' => $g['score'], 'total' => $g['total']]);
 }

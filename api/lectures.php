@@ -191,7 +191,11 @@ function set_status(array $user): void
 
     $uid = (int)$user['user_id'];
     if ($status !== $l['status']) {
-        if ($status === 'ready') log_activity($uid, 'lecture_uploaded', (int)$l['course_id'], "Uploaded “{$l['title']}”", pub_id('lec', $l['lecture_id']));
+        if ($status === 'ready') {
+            log_activity($uid, 'lecture_uploaded', (int)$l['course_id'], "Uploaded “{$l['title']}”", pub_id('lec', $l['lecture_id']));
+            notify_user($uid, 'lecture', 'Lecture ready', "“{$l['title']}” is ready for the AI Tutor.",
+                        'pages/student/lecture.html?id=' . pub_id('lec', $l['lecture_id']), $uid);
+        }
         if ($status === 'failed') log_activity($uid, 'lecture_failed', (int)$l['course_id'], "Processing failed: “{$l['title']}”", pub_id('lec', $l['lecture_id']));
     }
     json_ok(lecture_out(q('SELECT * FROM lectures WHERE lecture_id = ?', [$l['lecture_id']])->fetch()));

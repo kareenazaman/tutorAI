@@ -643,3 +643,25 @@ function user_settings(int $uid): array
         'updatedAt' => iso($updated),
     ];
 }
+
+/* ---- Notifications ----------------------------------------------------------------- */
+
+/** Notification type → the switch in Settings that turns it off ('system' can't be turned off). */
+const NOTIFY_PREF = ['lecture' => 'lectureReady', 'quiz' => 'quizReady', 'progress' => 'weeklySummary', 'reminder' => 'studyReminders'];
+
+/** Add a notification for a user (unless they switched that type off). created_by: who caused it. */
+function notify_user(int $userId, string $type, string $title, string $message, ?string $link = null, ?int $createdBy = null): void
+{
+    if (isset(NOTIFY_PREF[$type]) && (user_settings($userId)['notifications'][NOTIFY_PREF[$type]] ?? true) === false) return;
+    q('INSERT INTO notifications (user_id, type, title, message, link, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+      [$userId, $type, mb_substr($title, 0, 120), mb_substr($message, 0, 300), $link, $createdBy ?? actor_id()]);
+}
+
+function notification_out(array $n): array
+{
+    return [
+        'id' => pub_id('ntf', $n['notification_id']), 'userId' => pub_id('usr', $n['user_id']), 'type' => $n['type'],
+        'title' => $n['title'], 'message' => $n['message'], 'link' => $n['link'], 'isRead' => (bool)$n['is_read'],
+        'createdAt' => iso($n['created_at']),
+    ];
+}

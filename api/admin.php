@@ -11,7 +11,7 @@
  * Admins see account details and usage COUNTS only — never chats, notes or answers.
  */
 declare(strict_types=1);
-require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/quiz_lib.php';   // notify_user()
 
 $admin = require_role('admin');
 
@@ -130,6 +130,10 @@ function set_status(array $admin): void
     q('UPDATE users SET status = ?, status_changed_at = ? WHERE user_id = ?', [$status, $now, $id]);
     q('INSERT INTO admin_actions (admin_id, user_id, action, from_status, to_status, reason, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       [$admin['user_id'], $id, $status === 'active' ? 'activate' : 'deactivate', $user['status'], $status, $why, $now, $admin['user_id']]);
+    // The student is told (system notices can't be switched off); they see it when they can sign in again
+    notify_user($id, 'system', $status === 'active' ? 'Your account was reactivated' : 'Your account was deactivated',
+                $status === 'active' ? 'An administrator reactivated your account. Welcome back!' : "An administrator deactivated your account. Reason: $why",
+                null, (int)$admin['user_id']);
     $pdo->commit();
     // A deactivated student's open sessions end on their next request (current_user() re-checks status)
     json_ok(user_rows('AND u.user_id = ?', [$id])[0]);

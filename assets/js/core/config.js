@@ -62,7 +62,8 @@ TutorAI.config = Object.freeze({
                       // by OpenAI in PHP and saved in MySQL. With no OPENAI_API_KEY on the server, the demo
                       // generator in the browser is used instead (its results are saved to MySQL too)
     settings: true,   // api/settings.php — notifications, weekly goal and reduced motion in user_settings
-    account: true     // api/account.php — Download my data (JSON export) and Delete account (password + DELETE)
+    account: true,    // api/account.php — Download my data (JSON export) and Delete account (password + DELETE)
+    notifications: true   // api/notifications.php — the bell: lecture ready, quiz submitted, account (de)activated
   }),
 
   /** PHP + MySQL endpoints, relative to the project root (api/auth.php …) */
