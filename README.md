@@ -1,79 +1,493 @@
 # TutorAI
 
-**Learn. Practise. Improve.** An AI study app for university and college students: add your courses, upload lecture PDFs, ask an AI Tutor that answers only from your own notes, take practice quizzes, and track your progress. Admins get a one-page console to manage student accounts.
+**Learn. Practise. Improve.** TutorAI is a study app for university and college students. Students add their courses and upload lecture PDFs. They can ask an AI Tutor that answers only from their own notes, take practice quizzes, and track their progress. Admins get a console to manage student accounts and platform settings.
 
-Frontend: HTML, CSS, JavaScript, Bootstrap 5. Backend: plain PHP (PDO) + MySQL/MariaDB. The AI Tutor calls OpenAI from PHP.
+---
 
-## Run it with XAMPP
+## 1. How the application was developed
 
-1. **Start** Apache and MySQL in the XAMPP control panel.
-2. **Put the project in `htdocs`:** copy (or clone) this folder to `htdocs/tutorai`
-   (macOS: `/Applications/XAMPP/htdocs/tutorai`, Windows: `C:\xampp\htdocs\tutorai`).
-   On macOS, Apache runs as another user, so let it save uploads: `chmod 777 /Applications/XAMPP/htdocs/tutorai/uploads`
-3. **Create the database:** in phpMyAdmin → *Import* → `db/tutorai_schema.sql`
-   (creates the `tutorai` database with 18 tables; re-importing resets it).
-   Command line: `mysql -u root < db/tutorai_schema.sql`
-4. **Configure:** copy `.env.example` to `.env`. XAMPP's defaults (`root`, empty password) already match.
-   For the AI features (tutor chat, quiz writing, summaries, study notes), set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-4o-mini`). The key stays in PHP; it is never sent to the browser.
+TutorAI was built in stages. Each stage was finished and tested before the next one started.
+
+1. **Frontend design system.** A small design system came first: colour tokens (lavender, powder, sage, butter, pink, peach), typography (Inter + DM Serif Display), spacing and components such as cards, buttons, form fields, segmented tabs, toasts, empty states and skeletons. It is built on Bootstrap 5 and documented on `pages/styleguide.html`.
+2. **Pages.** All the pages were built with HTML, CSS and JavaScript on top of the design system: sign-in and registration, dashboard, courses, lecture upload, lecture viewer, AI Tutor, quizzes, progress, profile, settings and the admin console. They share one app shell (sidebar, top bar, notification bell).
+3. **Mock API.** Before there was a server, every page talked to a mock API in the browser (`assets/js/services/mock-api.js`, stored in `localStorage`). It had the same request and response shapes as the real API. This let the whole app be designed and tested end to end first.
+4. **PHP + MySQL.** The mock services were then replaced one by one with plain PHP (PDO, prepared statements) and a MySQL/MariaDB database. `assets/js/core/config.js → realServices` switches each service between the PHP API and the mock. All services now use PHP. The covered areas are:
+   - authentication and sessions
+   - profile
+   - admin
+   - courses
+   - lectures and PDF upload
+   - quizzes and server-side grading
+   - attempts
+   - analytics and dashboard
+   - settings
+   - notifications
+   - account export and delete
+5. **OpenAI.** The AI features are called from PHP only, so the API key never reaches the browser. They are the AI Tutor chat, quiz writing, lecture summaries and study notes. They use only the student's own lecture pages for that course, found with a MySQL FULLTEXT search, and cite their sources by lecture and page.
+6. **Part 3 requirements.** These were added at the end:
+   - Every table has a single-column ID, `created_at` and `created_by`.
+   - An `admin_settings` table and an Admin settings section.
+   - Notifications stored in MySQL.
+   - A real "Remember me" cookie backed by `remember_tokens`.
+
+**AI-assisted development.** I developed the project with the help of an AI coding assistant (Claude). I described each feature and its rules, and the assistant proposed and wrote code. I reviewed every change and tested it in the browser and with the database myself, checking:
+
+- the browser console and PHP logs for errors
+- the database contents
+- that one user cannot see another user's data
+
+Then I committed each stage to Git.
+
+---
+
+## 2. Database structure
+
+The database is called `tutorai` (InnoDB, `utf8mb4`). It is created by [`db/tutorai_schema.sql`](db/tutorai_schema.sql).
+
+**Rules that apply to every table:**
+
+- a **single-column primary key**
+- `created_at DATETIME(3)`
+- `created_by INT UNSIGNED NULL`, a foreign key to `users.user_id` with **ON DELETE SET NULL**. It holds the user who created the row:
+  - the signed-in user, for normal actions
+  - the user themselves, for self-registration
+  - the admin, for seed data
+
+Tables that used to have a two-column key now have an `id` primary key, and the old pair is kept as a `UNIQUE` key. You can check all of this with [`db/verify-schema.sql`](db/verify-schema.sql).
+
+Key legend: **PK** primary key · **FK** foreign key · **UQ** unique.
+
+### Relationship diagram
+
+```
+users ─┬─< password_resets          (user_id)
+       ├─< remember_tokens          (user_id)
+       ├─< user_settings            (user_id)
+       ├─< notifications            (user_id)
+       ├─< activity_log             (user_id) >── courses (course_id, optional)
+       ├─< admin_actions            (user_id = target, admin_id = admin)
+       ├─< courses ─┬─< lectures ─┬─< lecture_pages
+       │            │             ├─── lecture_summaries (1 per lecture)
+       │            │             └─── lecture_notes     (1 per lecture)
+       │            ├─< conversations ─< messages
+       │            │      (lecture_id optional → lectures)
+       │            └─< quizzes ─┬─< quiz_lectures >── lectures
+       │                         ├─< questions        (lecture_id → lectures)
+       │                         └─< attempts ─< attempt_answers >── questions
+       ├─< quizzes / attempts / conversations (user_id: owner)
+       └─< every table . created_by          (ON DELETE SET NULL)
+
+admin_settings   (stand-alone key/value table; created_by → users)
+
+─<  one-to-many        ───  one-to-one
+```
+
+Deleting a user cascades to everything that user owns: courses, lectures, quizzes, attempts, chats, settings, notifications and tokens. Deleting a course cascades to its lectures, quizzes and conversations.
+
+### Tables
+
+#### `users`: accounts (students and admins)
+
+| Column | Type | Key / notes |
+|---|---|---|
+| user_id | INT UNSIGNED AUTO_INCREMENT | **PK** (starts at 1001) |
+| role | ENUM('student','admin') | default student |
+| first_name, last_name | VARCHAR(60) | |
+| email | VARCHAR(254) | **UQ** |
+| password_hash | VARCHAR(255) | `password_hash()` (bcrypt) |
+| institution, program | VARCHAR(120) | |
+| year_of_study | TINYINT UNSIGNED NULL | |
+| bio | VARCHAR(280) | |
+| avatar_url | VARCHAR(500) NULL | |
+| title | VARCHAR(80) NULL | e.g. "Platform Owner" |
+| avatar_color | ENUM(6 colours) | |
+| status | ENUM('active','deactivated') | |
+| status_changed_at, last_login_at | DATETIME(3) NULL | |
+| created_at | DATETIME(3) | |
+| created_by | INT UNSIGNED NULL | **FK** → users.user_id (self-reference) |
+
+#### `password_resets`: forgot-password tokens
+
+| Column | Type | Key / notes |
+|---|---|---|
+| reset_id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| reset_token_hash | CHAR(64) | **UQ**, SHA-256 of the token (the raw token is never stored) |
+| expires_at | DATETIME(3) | 30 minutes |
+| used_at | DATETIME(3) NULL | single use |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `remember_tokens`: "Remember me" sign-ins
+
+| Column | Type | Key / notes |
+|---|---|---|
+| id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| selector | CHAR(24) | **UQ**, the public half of the cookie, used to find the row |
+| token_hash | CHAR(64) | SHA-256 of the secret half (the validator is never stored) |
+| expires_at | DATETIME(3) | 30 days |
+| last_used_at | DATETIME(3) NULL | |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `user_settings`: per-user preferences (weekly goal, notification switches, reduced motion)
+
+| Column | Type | Key / notes |
+|---|---|---|
+| id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| setting_name | VARCHAR(100) | **UQ** (user_id, setting_name) |
+| setting_value | TEXT NULL | |
+| updated_at, created_at | DATETIME(3) | |
+| created_by | INT UNSIGNED NULL | **FK** → users |
+
+#### `admin_settings`: platform settings edited by admins
+
+| Column | Type | Key / notes |
+|---|---|---|
+| setting_id | INT UNSIGNED AI | **PK** |
+| setting_key | VARCHAR(60) | **UQ** |
+| setting_value | TEXT | |
+| description | VARCHAR(255) | |
+| created_at, updated_at | DATETIME(3) | |
+| created_by | INT UNSIGNED NULL | **FK** → users |
+
+The app ships with these settings:
+
+| Setting | Default | What it controls |
+|---|---|---|
+| `max_upload_mb` | 20 | upload size limit |
+| `allowed_file_types` | pdf | accepted upload types |
+| `default_quiz_questions` | 10 | preselected number of questions on a new quiz |
+| `ai_enabled` | 1 | when 0, every AI endpoint returns 503 |
+| `registration_open` | 1 | when 0, registration returns 403 |
+| `maintenance_message` | empty | when not empty, shown as a banner on every page |
+
+#### `admin_actions`: log of account activations and deactivations
+
+| Column | Type | Key / notes |
+|---|---|---|
+| action_id | INT UNSIGNED AI | **PK** |
+| admin_id | INT UNSIGNED NULL | **FK** → users (SET NULL) |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE), the affected student |
+| action | ENUM('activate','deactivate') | |
+| from_status, to_status | ENUM('active','deactivated') | |
+| reason | VARCHAR(300) | required |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `notifications`: the bell in the top bar
+
+| Column | Type | Key / notes |
+|---|---|---|
+| notification_id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| type | ENUM('lecture','quiz','progress','reminder','system') | |
+| title | VARCHAR(120) | |
+| message | VARCHAR(300) | |
+| link | VARCHAR(300) NULL | |
+| is_read | TINYINT(1) | |
+| created_at, created_by | | created_by **FK** → users |
+
+Notifications are created when a lecture is ready, when a quiz is submitted, and when an admin deactivates or reactivates an account.
+
+#### `activity_log`: recent activity on the dashboard
+
+| Column | Type | Key / notes |
+|---|---|---|
+| activity_id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| type | ENUM(course_created, lecture_uploaded, quiz_submitted, …) | |
+| course_id | INT UNSIGNED NULL | **FK** → courses (SET NULL) |
+| ref_id | VARCHAR(20) NULL | e.g. `qz_4002` |
+| title | VARCHAR(200) | |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `courses`
+
+| Column | Type | Key / notes |
+|---|---|---|
+| course_id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE), the owner |
+| code | VARCHAR(20) | **UQ** (user_id, code) |
+| title, instructor | VARCHAR(120) | |
+| term | VARCHAR(40) | |
+| color | ENUM(6 colours) | |
+| description | VARCHAR(500) | |
+| status | ENUM('active','archived') | |
+| created_at, last_accessed_at | DATETIME(3) | |
+| created_by | INT UNSIGNED NULL | **FK** → users |
+
+#### `lectures`: uploaded PDFs
+
+| Column | Type | Key / notes |
+|---|---|---|
+| lecture_id | INT UNSIGNED AI | **PK** |
+| course_id | INT UNSIGNED | **FK** → courses (CASCADE) |
+| title | VARCHAR(150) | |
+| lecture_number | SMALLINT UNSIGNED NULL | |
+| topic | VARCHAR(120) | |
+| description | VARCHAR(500) | |
+| file_name | VARCHAR(255) | |
+| file_size_kb | INT UNSIGNED | |
+| storage_path | VARCHAR(500) | under `uploads/`, never a public URL |
+| page_count | SMALLINT UNSIGNED NULL | |
+| status | ENUM('uploading','extracting','processing','ready','failed') | |
+| failure_reason | VARCHAR(255) NULL | |
+| uploaded_at, created_at | DATETIME(3) | |
+| created_by | INT UNSIGNED NULL | **FK** → users |
+
+#### `lecture_pages`: extracted text of each PDF page (what the AI searches and cites)
+
+| Column | Type | Key / notes |
+|---|---|---|
+| id | INT UNSIGNED AI | **PK** |
+| lecture_id | INT UNSIGNED | **FK** → lectures (CASCADE) |
+| page_number | SMALLINT UNSIGNED | **UQ** (lecture_id, page_number) |
+| heading | VARCHAR(200) | |
+| body | MEDIUMTEXT | **FULLTEXT** (heading, body) |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `lecture_summaries` and `lecture_notes`: AI summary and study notes (one of each per lecture)
+
+| Column | Type | Key / notes |
+|---|---|---|
+| summary_id / notes_id | INT UNSIGNED AI | **PK** |
+| lecture_id | INT UNSIGNED | **UQ**, **FK** → lectures (CASCADE) |
+| content | MEDIUMTEXT | Markdown |
+| sources | JSON | `[{lectureId, page, snippet}]` |
+| model | VARCHAR(60) NULL | OpenAI model, or `demo` |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `conversations`: AI Tutor chats
+
+| Column | Type | Key / notes |
+|---|---|---|
+| conversation_id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| course_id | INT UNSIGNED | **FK** → courses (CASCADE) |
+| lecture_id | INT UNSIGNED NULL | **FK** → lectures (SET NULL) |
+| title | VARCHAR(255) | |
+| created_at, updated_at | DATETIME(3) | |
+| created_by | INT UNSIGNED NULL | **FK** → users |
+
+#### `messages`
+
+| Column | Type | Key / notes |
+|---|---|---|
+| message_id | INT UNSIGNED AI | **PK** |
+| conversation_id | INT UNSIGNED | **FK** → conversations (CASCADE) |
+| sender_type | ENUM('user','assistant') | |
+| message_content | MEDIUMTEXT | Markdown |
+| sources | JSON NULL | cited pages |
+| context | JSON NULL | learner data used |
+| status | ENUM('complete','stopped','error') | |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `quizzes`
+
+| Column | Type | Key / notes |
+|---|---|---|
+| quiz_id | INT UNSIGNED AI | **PK** |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| course_id | INT UNSIGNED | **FK** → courses (CASCADE) |
+| quiz_title | VARCHAR(255) | |
+| description | TEXT NULL | |
+| source | ENUM('ai','lecture','weak-topics','retry') | |
+| difficulty | ENUM('easy','medium','hard','mixed') | |
+| include_explanations | TINYINT(1) | |
+| time_limit_min | SMALLINT UNSIGNED NULL | |
+| status | ENUM('draft','ready') | draft = preview, not saved yet |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `quiz_lectures`: which lectures a quiz covers (many-to-many)
+
+| Column | Type | Key / notes |
+|---|---|---|
+| id | INT UNSIGNED AI | **PK** |
+| quiz_id | INT UNSIGNED | **FK** → quizzes (CASCADE); **UQ** (quiz_id, lecture_id) |
+| lecture_id | INT UNSIGNED | **FK** → lectures (CASCADE) |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `questions`
+
+| Column | Type | Key / notes |
+|---|---|---|
+| question_id | INT UNSIGNED AI | **PK** |
+| quiz_id | INT UNSIGNED | **FK** → quizzes (CASCADE) |
+| position | SMALLINT UNSIGNED | **UQ** (quiz_id, position) |
+| question_type | ENUM('mcq','multi','true_false','short') | |
+| question_text | TEXT | |
+| options_json | JSON NULL | |
+| correct_answer | JSON | never sent to the browser before you submit |
+| explanation | TEXT NULL | |
+| lecture_id | INT UNSIGNED NULL | **FK** → lectures (SET NULL) |
+| page_number | SMALLINT UNSIGNED NULL | |
+| topic | VARCHAR(120) | |
+| difficulty | ENUM('easy','medium','hard') | |
+| points | DECIMAL(6,2) | |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `attempts`
+
+| Column | Type | Key / notes |
+|---|---|---|
+| attempt_id | INT UNSIGNED AI | **PK** |
+| quiz_id | INT UNSIGNED | **FK** → quizzes (CASCADE) |
+| user_id | INT UNSIGNED | **FK** → users (CASCADE) |
+| status | ENUM('in_progress','submitted') | |
+| current_index | SMALLINT UNSIGNED | for resuming a quiz |
+| flagged, question_order | JSON NULL | |
+| shuffle_options, timed_out | TINYINT(1) | |
+| score, total | DECIMAL(8,2) NULL | graded in PHP |
+| percent | DECIMAL(5,2) NULL | |
+| started_at, submitted_at, results_viewed_at | DATETIME(3) | |
+| created_at, created_by | | created_by **FK** → users |
+
+#### `attempt_answers`
+
+| Column | Type | Key / notes |
+|---|---|---|
+| id | INT UNSIGNED AI | **PK** |
+| attempt_id | INT UNSIGNED | **FK** → attempts (CASCADE); **UQ** (attempt_id, question_id) |
+| question_id | INT UNSIGNED | **FK** → questions (CASCADE) |
+| selected_answer | JSON NULL | |
+| is_correct | TINYINT(1) NULL | |
+| points_awarded | DECIMAL(6,2) | |
+| feedback | TEXT NULL | |
+| answered_at, created_at | DATETIME(3) | |
+| created_by | INT UNSIGNED NULL | **FK** → users |
+
+---
+
+## 3. Structure of the web pages
+
+Every URL below is relative to **http://localhost/tutorai/**.
+
+**How the pages work.** Each page is a static HTML file with its own script in `assets/js/pages/`. The script calls the PHP API in `api/`, and every PHP endpoint checks the session and who owns the data.
+
+**What every signed-in page shares.** The app shell gives every signed-in page:
+
+- a session check (`users`)
+- the notification bell (`notifications`)
+- the maintenance banner (`admin_settings`)
+
+| Page | URL | Purpose | Tables used |
+|---|---|---|---|
+| Home | `index.html` | Landing page with links to sign in or create an account | none (session check only) |
+| Sign in | `pages/auth/login.html` | Email and password sign-in, with "Remember me" | users, remember_tokens, user_settings |
+| Create account | `pages/auth/register.html` | Student registration (refused when registration is closed) | users, admin_settings |
+| Forgot password | `pages/auth/forgot-password.html` | Requests a reset link | users, password_resets |
+| Reset password | `pages/auth/reset-password.html` | Sets a new password from the link | password_resets, users, remember_tokens |
+| Dashboard | `pages/student/dashboard.html` | Overview: courses, progress, recent activity, suggested next steps | courses, lectures, quizzes, attempts, activity_log |
+| My Courses | `pages/student/courses.html` | List, create, edit and archive courses | courses, lectures, quizzes, attempts |
+| Course | `pages/student/course.html?id=crs_…` | One course, with tabs for its lectures, quizzes, progress and AI Tutor | courses, lectures, quizzes, attempts, attempt_answers, questions, conversations, messages |
+| Upload lecture | `pages/student/course-upload.html?course=crs_…` | Uploads a PDF; its text is extracted page by page | lectures, lecture_pages, courses, admin_settings, notifications, activity_log |
+| Lecture | `pages/student/lecture.html?id=lec_…` | PDF viewer plus AI Summary and Study notes tabs | lectures, lecture_pages, lecture_summaries, lecture_notes, admin_settings |
+| AI Tutor | `pages/student/ai-tutor.html` | Chat that answers from one course's lectures, with numbered sources | conversations, messages, courses, lectures, lecture_pages, admin_settings |
+| Quizzes | `pages/student/quizzes.html` | All quizzes, their scores and retries | quizzes, quiz_lectures, attempts, courses |
+| Create a quiz | `pages/student/quiz-create.html` | Choose lectures, difficulty and number of questions; AI writes the quiz | quizzes, quiz_lectures, questions, lectures, lecture_pages, admin_settings |
+| Take a quiz | `pages/student/quiz-attempt.html?attempt=att_…` | Answer questions with autosave and an optional timer, then submit (graded in PHP) | attempts, attempt_answers, questions, notifications, activity_log |
+| Quiz results | `pages/student/quiz-results.html?attempt=att_…` | Score, the correct answers and explanations, weak topics | attempts, attempt_answers, questions, quizzes |
+| My Progress | `pages/student/progress.html` | Charts of progress, average score and weak topics per course | attempts, attempt_answers, questions, lectures, courses, quizzes |
+| My Profile | `pages/student/profile.html` | Edit your name, email, school and bio; change your password | users, remember_tokens |
+| Settings | `pages/student/settings.html` | Notifications, weekly goal and reduced motion; download my data; delete account | user_settings, plus every table you own (export and delete) |
+| Admin Dashboard | `pages/admin/dashboard.html` | Admin only: stats, user search, activate or deactivate with a reason, **Admin settings** (`#settings`) | users, admin_actions, admin_settings, notifications, remember_tokens, courses, lectures, attempts |
+| Page not found | `pages/404.html` | Friendly 404 | none |
+| Design system | `pages/styleguide.html` | Reference for colours and components (development) | none |
+
+The PHP endpoints are in `api/`:
+
+- `auth.php`, `users.php`, `account.php`
+- `admin.php`, `app.php`, `settings.php`
+- `courses.php`, `lectures.php`
+- `quizzes.php`, `attempts.php`
+- `analytics.php`, `dashboard.php`, `activity.php`
+- `notifications.php`, `conversations.php`
+- `ai/chat.php`, `ai/quiz.php`, `ai/study.php`
+
+They share `config.php`, `db.php`, `helpers.php`, `quiz_lib.php`, `tutor_lib.php` and `ai/lib.php`. Every endpoint replies with `{ "success": true, "data": … }` or `{ "success": false, "message": …, "errors": … }`.
+
+---
+
+## 4. Tools and languages
+
+| Tool / language | Used for |
+|---|---|
+| **HTML5** | Page structure, accessible markup (labels, landmarks, ARIA live regions) |
+| **CSS3** | Design system (custom properties for colours, spacing and type), page styles in `assets/css/` |
+| **JavaScript** (vanilla, ES2020) | All page logic, the API client (`assets/js/services/api.js`), form validation |
+| **Bootstrap 5.3** | Grid, form controls, dropdowns, modals |
+| **Lucide** | Icons |
+| **Chart.js 4** | Progress and score charts |
+| **PDF.js 3** | Displaying lecture PDFs and extracting their text page by page in the browser |
+| **marked**, **DOMPurify**, **KaTeX** (+ highlight.js) | Rendering the AI's Markdown answers safely, with maths and code |
+| **PHP 8** (PDO) | The API: sessions, validation, prepared statements, file uploads, grading, OpenAI calls |
+| **MySQL / MariaDB** | The database (InnoDB, foreign keys, FULLTEXT search) |
+| **XAMPP** | Local Apache + PHP + MariaDB server |
+| **OpenAI API** (`gpt-4o-mini` by default) | AI Tutor answers, quiz questions, summaries and study notes |
+| **Git / GitHub** | Version control: one commit for each feature or step |
+
+---
+
+## 5. Setup and deployment
+
+### Install and run with XAMPP
+
+1. **Install XAMPP** (PHP 8 or newer) from apachefriends.org, then start **Apache** and **MySQL** in the XAMPP control panel.
+2. **Copy the project** into `htdocs/tutorai`:
+   - macOS: `/Applications/XAMPP/htdocs/tutorai`
+   - Windows: `C:\xampp\htdocs\tutorai`
+3. **Import the schema.** Use either:
+   - phpMyAdmin (http://localhost/phpmyadmin) → *Import* → `db/tutorai_schema.sql`
+   - the command line: `mysql -u root < db/tutorai_schema.sql`
+
+   This creates the `tutorai` database, all its tables, and the default admin settings. Re-importing it resets everything.
+   *Already have an older TutorAI database?* Run `php db/migrate.php` instead. It upgrades the database in place and is safe to run more than once.
+4. **Create `.env`.** Copy `.env.example` to `.env`. XAMPP's defaults (`root`, empty password) already match.
+   - *Optional:* put your own OpenAI key in `OPENAI_API_KEY` (and `OPENAI_MODEL` if you want a different model).
+   - The key stays in PHP and is never sent to the browser. `.env` is not committed to Git.
+   - Without a key, the chat shows a friendly "couldn't answer" message. Quiz writing, summaries and notes fall back to a built-in demo generator (marked *Demo response*).
 5. **Load the demo data:** `php db/seed.php`
-   (already have the database from an earlier version? run `php db/migrate.php` first)
-   (macOS XAMPP: `/Applications/XAMPP/bin/php db/seed.php`), or open
-   http://localhost/tutorai/db/seed.php from the same computer. Safe to re-run: it resets the demo accounts.
-6. Open **http://localhost/tutorai/**
+   - On macOS XAMPP: `/Applications/XAMPP/bin/php db/seed.php`
+   - Or open http://localhost/tutorai/db/seed.php from the same computer.
 
-No Apache? From the project folder: `php -S localhost:8080 router.php`, then open http://localhost:8080
-(`router.php` blocks `.env` and `uploads/` the way `.htaccess` does under Apache).
+   The seed resets the demo accounts and their data.
+6. **Let Apache save uploads.** On macOS and Linux, Apache runs as a different user, so run:
+   `chmod 777 /Applications/XAMPP/htdocs/tutorai/uploads`
+7. **Open http://localhost/tutorai/**
+
+No Apache? From the project folder, run `php -S localhost:8080 router.php` and open http://localhost:8080. `router.php` blocks `.env` and `uploads/` the same way `.htaccess` does under Apache.
 
 ### Demo accounts
 
-Password for every account: `Practise2026!`
+Every demo account uses the password `Practise2026!`.
 
 | Account | Email |
 |---|---|
-| Student | `maya.chen@university.ca` (courses, lectures and lecture text) |
-| Admin (Kareena Zaman) | `owner@tutorai.app` (opens the admin console) |
-| Other sample students | e.g. `jordan.okoro@student.example.edu` (two are deactivated, to test the block) |
+| Student (with courses, lectures and quizzes) | `maya.chen@university.ca` |
+| Admin (opens the admin console) | `owner@tutorai.app` |
+| Other sample students | e.g. `jordan.okoro@student.example.edu` (two of them are deactivated, to test the block) |
 
-## What is real and what is still demo
+### Cookies
 
-`assets/js/core/config.js → realServices` switches each service between the PHP API and the in-browser mock store. Demo notices on the pages follow the same switches (`data-when-real` / `data-when-mock`), so a notice only says "demo" while that feature really is.
-Rows from the real services are mirrored into the mock store, so the services that are still mock keep working with the same IDs.
+| Cookie | Lifetime | Flags | What it holds |
+|---|---|---|---|
+| `TUTORAISESSID` | Session (deleted when the browser closes) | HttpOnly, SameSite=Lax (+ Secure on HTTPS) | The PHP session id. The user id is kept on the server in `$_SESSION`. A new id is issued at every sign-in to prevent session fixation. |
+| `tutorai_remember` | 30 days, set only when **Remember me** is ticked | HttpOnly, SameSite=Lax (+ Secure on HTTPS) | `selector:validator`, two random values. The `remember_tokens` table stores the selector and only the SHA-256 hash of the validator, so a copy of the database can't be used to sign in. |
 
-| Area | Status |
-|---|---|
-| Sign in, register, sign out, session check | **Real** (`api/auth.php`): `password_hash` / `password_verify`, `session_regenerate_id`, httponly cookie, deactivated accounts blocked |
-| Password reset | **Real** token (only its SHA-256 hash is stored, expires in 30 min, single use). No email server: the link is shown on the page, labelled *Demo: email not configured* (`DEMO_RESET_LINKS=false` turns that off) |
-| Profile, change password | **Real** (`api/users.php`) |
-| Admin console: stats, user search/filter, activate/deactivate with reason | **Real** (`api/admin.php`); the role is checked in PHP on every action; changes are logged in `admin_actions` |
-| Courses | **Real** (`api/courses.php`): owner-only CRUD |
-| Lectures, PDF upload | **Real** (`api/lectures.php`): PHP validates the PDF (extension, MIME type, `%PDF-` header, 20 MB) and stores it in `uploads/{userId}/`. PDF.js reads each page's text in the browser and it is saved to `lecture_pages` |
-| AI Tutor chat | **Real** (`api/conversations.php`, `api/ai/chat.php`): conversations and messages are stored in MySQL. Replies come from OpenAI using up to 3 matching pages from **that course only** (FULLTEXT search), with citations like *(Lecture 3, p. 6)*. Without an API key, or when OpenAI fails, the chat shows a friendly error with **Retry** |
-| Quizzes | **Real** (`api/quizzes.php`, `api/ai/quiz.php`): questions are written by OpenAI in PHP from **that course's pages only**, returned as JSON, validated (one retry if invalid) and tagged with lecture, page and topic. A generated quiz is saved in MySQL as a preview (`status = 'draft'`) until you save or start it; the browser never receives answers before submitting |
-| Attempts and grading | **Real** (`api/attempts.php`): start/resume, autosave, submit. **Graded in PHP** from `questions.correct_answer`, with per-answer results; correct answers and explanations are only sent after submitting; time limits are enforced on the server |
-| Progress, average score, analytics, dashboard, activity | **Real** (`api/analytics.php`, `dashboard.php`, `activity.php`): computed from submitted attempts, each question crediting its own lecture; the AI Tutor's suggestions use the same data. **Progress** = ready lectures quizzed ÷ ready lectures. **Average score** = your best result on each quizzed lecture, averaged (API field `mastery`). **Quiz average** = the mean of all submitted attempts (API field `averageScore`) |
-| Settings | **Real** (`api/settings.php`): notifications, weekly goal and reduced motion in `user_settings` |
-| Summaries, study notes | **Real** (`api/ai/study.php`): written by OpenAI from that lecture's pages, cited by page, saved in `lecture_summaries` / `lecture_notes` and shown again from there (regenerated only on request) |
-| Notifications | **Demo**: still in the browser's mock store (`localStorage`) |
-| Download my data, delete account (Settings) | **Real** (`api/account.php`): one JSON export (profile without password hash, settings, courses, lecture metadata, quizzes, attempts, chats; quiz answers only for submitted quizzes). Delete needs the current password and typing DELETE; the MySQL foreign keys cascade, `uploads/{userId}/` is removed, the session ends. Admin accounts can't delete themselves there |
-| No API key | Quiz writing, summaries and notes fall back to the **demo generator** in the browser (marked *Demo response*); its results are still saved to MySQL. The chat shows its friendly error. With a key, any OpenAI failure shows a friendly error with **Try again** |
+How "Remember me" behaves:
 
-## Project layout
+- **When the session has expired**, PHP checks the remember cookie, signs the user in again, and replaces the token with a new one (rotation).
+- **If an old or forged validator is used**, every token for that user is deleted.
+- **Tokens are removed** when you sign out (this browser's token and cookie), change or reset your password, are deactivated by an admin, or delete your account.
 
-```
-api/            PHP endpoints: auth, users, admin, courses, lectures, quizzes, attempts, analytics,
-                dashboard, activity, settings, conversations, ai/chat, ai/quiz, ai/study
-                (+ config, db, helpers, quiz_lib, ai/lib)
-db/             tutorai_schema.sql, migrate.php, seed.php, seed-data.json
-                (rebuild it from the frontend's mock data with: node db/tools/export-seed.js)
-uploads/        uploaded PDFs (not in git, not served)
-assets/, pages/ the frontend
-```
+JavaScript can't read either cookie.
 
-Every endpoint replies with `{ "success": true, "data": … }` or `{ "success": false, "message": … }` (plus `errors` per field for form validation), and uses prepared statements only.
+### Known limitations
 
-## Docs
-
-- [Developer guide](docs/GUIDE.md): pages, structure, conventions, data model, grading and analytics
-- [API](docs/API.md): the full planned API, with request and response
-- [Database schema](db/tutorai_schema.sql): MySQL tables
-- [QA report](docs/QA-REPORT.md): what was tested and known limitations
+- **No email server.** The password-reset link is shown on the page (labelled *Demo*). `DEMO_RESET_LINKS=false` in `.env` turns this off.
+- **PDF only.** PDF.js extracts the text in the browser, so scanned PDFs (images with no text layer) give the AI nothing to read.
+- **Upload size.** The upload limit can't be higher than PHP's `upload_max_filesize` / `post_max_size`. The admin setting accepts at most 40 MB.
+- **AI needs your own key and costs.** The AI features need your own OpenAI key and use paid API calls. Short answers are marked by keyword matching, not by the AI.
+- **No background jobs.** Notifications are created only when something happens (lecture ready, quiz submitted, account status changed). There is no scheduled reminder email.
+- **No extra request protection.** There are no CSRF tokens beyond SameSite=Lax cookies and JSON request bodies, and sign-in attempts are not rate-limited.
+- **Tested on one setup only.** Testing was done in Chrome on XAMPP (PHP 8.2, MariaDB 10.4). Other browsers and hosting set-ups were not tested.
