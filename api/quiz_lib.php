@@ -605,3 +605,21 @@ function quiz_meta(array $in, array $course, array $courseLectureIds): array
         'lectureIds' => array_values(array_unique($lectureIds)),
     ], $errors];
 }
+
+/* ---- Saved summaries and study notes ------------------------------------------- */
+
+/** The lecture's saved summary or notes (with source lecture titles), or null. */
+function study_record(int $lectureId, string $kind): ?array
+{
+    $table = $kind === 'summary' ? 'lecture_summaries' : 'lecture_notes';
+    $idCol = $kind === 'summary' ? 'summary_id' : 'notes_id';
+    $r = q("SELECT s.*, l.course_id, l.title, l.lecture_number FROM $table s JOIN lectures l ON l.lecture_id = s.lecture_id WHERE s.lecture_id = ?", [$lectureId])->fetch();
+    if (!$r) return null;
+    $sources = array_map(fn($s) => $s + ['lectureTitle' => $r['title'], 'lectureNumber' => $r['lecture_number'] === null ? null : (int)$r['lecture_number'], 'missing' => false],
+                         json_decode($r['sources'], true) ?: []);
+    return [
+        'id' => pub_id($kind === 'summary' ? 'sum' : 'note', $r[$idCol]), 'lectureId' => pub_id('lec', $lectureId),
+        'courseId' => pub_id('crs', $r['course_id']), 'content' => $r['content'], 'sources' => $sources,
+        'model' => $r['model'], 'createdAt' => iso($r['created_at']),
+    ];
+}

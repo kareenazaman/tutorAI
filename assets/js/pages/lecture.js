@@ -331,7 +331,7 @@ document.addEventListener('tutorai:ready', async () => {
       el.innerHTML = `
         <div class="tai-prose lw-result">${MD.renderMarkdown(s.content)}</div>
         <div class="lw-result__foot">
-          <span class="tai-badge tai-badge--outline">Demo response</span>
+          ${s.model && s.model !== 'demo' ? '' : '<span class="tai-badge tai-badge--outline">Demo response</span>'}
           <span class="tai-small tai-muted">Generated ${escape(timeAgo(s.createdAt).toLowerCase())}</span>
           <button type="button" class="btn btn-ghost btn-sm ms-auto" data-action="summarize">${T.ui.icon('refresh-cw')}<span>Regenerate</span></button>
         </div>`;
@@ -354,7 +354,7 @@ document.addEventListener('tutorai:ready', async () => {
           <button type="button" class="btn btn-secondary btn-sm" data-action="download-notes">${T.ui.icon('download')}<span>Download .md</span></button>
           <button type="button" class="btn btn-ghost btn-sm" data-action="notes">${T.ui.icon('refresh-cw')}<span>Regenerate</span></button>
         </div>
-        <p class="tai-small tai-muted mb-0 mt-2"><span class="tai-badge tai-badge--outline me-1">Demo response</span>Created ${escape(timeAgo(n.createdAt).toLowerCase())}</p>`;
+        <p class="tai-small tai-muted mb-0 mt-2">${n.model && n.model !== 'demo' ? '' : '<span class="tai-badge tai-badge--outline me-1">Demo response</span>'}Created ${escape(timeAgo(n.createdAt).toLowerCase())}</p>`;
     }
     T.ui.icons(el);
   }

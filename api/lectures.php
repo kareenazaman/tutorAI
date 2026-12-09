@@ -38,6 +38,9 @@ switch (action()) {
         $quizzes = q('SELECT qz.* FROM quizzes qz JOIN quiz_lectures ql ON ql.quiz_id = qz.quiz_id
                       WHERE ql.lecture_id = ? AND qz.user_id = ? AND qz.status = \'ready\' ORDER BY qz.created_at DESC, qz.quiz_id DESC', [$l['lecture_id'], $uid])->fetchAll();
         $out['quizzes'] = array_map(fn($qz) => quiz_row($qz, $uid), $quizzes);
+        // Saved (cached) summary and study notes — regenerated only when the student asks
+        $out['summary'] = study_record((int)$l['lecture_id'], 'summary');
+        $out['notes'] = study_record((int)$l['lecture_id'], 'notes');
         json_ok($out);
     case 'pages':
         require_method('GET');

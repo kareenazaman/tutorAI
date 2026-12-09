@@ -598,6 +598,10 @@
    * generator below run in the browser; its quiz is saved to MySQL at once and the
    * browser copy is deleted.
    */
+  /** The demo generator's summary / notes → MySQL (only accepted when the server has no API key). */
+  const saveDemoStudy = (lectureId, kind, rec) => php('POST', 'ai/study', 'save-demo', {
+    query: { lectureId }, body: { kind, content: rec.content, sources: (rec.sources || []).map(({ lectureId: l, page, snippet }) => ({ lectureId: l, page, snippet })) }
+  });
   const aiNotConfigured = (err) => !!(err && err.details && err.details.code === 'AI_NOT_CONFIGURED');
   const orDemo = (promise, demo) => promise.catch(err => (aiNotConfigured(err) ? demo() : Promise.reject(err)));
 
@@ -1493,7 +1497,12 @@
         real: { service: 'lectures', file: 'lectures', action: 'get', query: { id }, after: (row, mock) => {
           mirrorLecture(row);
           const out = mock();
-          return out instanceof ApiError || !isReal('quizzes') ? out : { ...out, quizzes: row.quizzes };
+          if (out instanceof ApiError) return out;
+          return {
+            ...out,
+            ...(isReal('quizzes') ? { quizzes: row.quizzes } : {}),
+            ...(isReal('ai') ? { summary: row.summary, notes: row.notes } : {})   // cached in MySQL
+          };
         } },
         mock: () => {
           const l = db.lectures.find(x => x.id === id);
@@ -2445,7 +2454,13 @@
        * POST {aiBaseUrl}/lectures/{id}/summary — FastAPI. body: { options }
        * Saves (replaces) the lecture's summary. → { id, lectureId, courseId, content, sources, createdAt }
        */
-      summarize: ({ lectureId, options = {} } = {}) => request('POST', `/lectures/${encodeURIComponent(lectureId)}/summary`, {
+      summarize: ({ lectureId, options = {} } = {}) => (isReal('ai')
+        ? orDemo(php('POST', 'ai/study', 'summary', { query: { lectureId } }),
+            () => T.api.ai.summarizeDemo({ lectureId, options }).then(rec => saveDemoStudy(lectureId, 'summary', rec)))
+        : T.api.ai.summarizeDemo({ lectureId, options })),
+
+      /** Demo (mock) generator — used only when there is no AI service or no API key. */
+      summarizeDemo: ({ lectureId, options = {} } = {}) => request('POST', `/lectures/${encodeURIComponent(lectureId)}/summary`, {
         base: cfg.aiBaseUrl, body: { options }, latency: cfg.mockAiLatencyMs,
         mock: () => {
           const t = studyTarget(lectureId);
@@ -2464,7 +2479,13 @@
        * POST {aiBaseUrl}/lectures/{id}/notes — FastAPI. body: { options }
        * Saves (replaces) the lecture's study notes (Markdown). → { id, lectureId, courseId, content, sources, createdAt }
        */
-      studyNotes: ({ lectureId, options = {} } = {}) => request('POST', `/lectures/${encodeURIComponent(lectureId)}/notes`, {
+      studyNotes: ({ lectureId, options = {} } = {}) => (isReal('ai')
+        ? orDemo(php('POST', 'ai/study', 'notes', { query: { lectureId } }),
+            () => T.api.ai.studyNotesDemo({ lectureId, options }).then(rec => saveDemoStudy(lectureId, 'notes', rec)))
+        : T.api.ai.studyNotesDemo({ lectureId, options })),
+
+      /** Demo (mock) generator — used only when there is no AI service or no API key. */
+      studyNotesDemo: ({ lectureId, options = {} } = {}) => request('POST', `/lectures/${encodeURIComponent(lectureId)}/notes`, {
         base: cfg.aiBaseUrl, body: { options }, latency: cfg.mockAiLatencyMs,
         mock: () => {
           const t = studyTarget(lectureId);
