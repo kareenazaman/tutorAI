@@ -13,9 +13,19 @@ const AI_UNAVAILABLE = 'The AI couldn’t do that just now. Please try again.';
 
 function ai_configured(): bool { return OPENAI_API_KEY !== ''; }
 
+/** The admin can switch AI features off (admin_settings.ai_enabled = 0): a friendly 503, no demo fallback. */
+function require_ai_enabled(): void
+{
+    if (app_setting('ai_enabled') === '1') return;
+    http_response_code(503);
+    echo json_encode(['success' => false, 'code' => 'AI_DISABLED', 'message' => 'AI features are turned off by the administrator right now.']);
+    exit;
+}
+
 /** 503 with code AI_NOT_CONFIGURED: the browser may use its demo generator instead. */
 function require_ai_configured(): void
 {
+    require_ai_enabled();
     if (ai_configured()) return;
     http_response_code(503);
     echo json_encode(['success' => false, 'code' => 'AI_NOT_CONFIGURED', 'message' => 'AI generation isn’t configured on this server.']);

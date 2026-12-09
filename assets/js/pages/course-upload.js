@@ -22,7 +22,13 @@ document.addEventListener('tutorai:ready', async () => {
   const { $, $$, escape, url, formatFileSize } = T.utils;
 
   const root = document.querySelector('[data-upload-root]');
-  const MAX_BYTES = 20 * 1024 * 1024;
+  let MAX_MB = 20;                       // admin setting max_upload_mb (PHP enforces it too)
+  let MAX_BYTES = MAX_MB * 1024 * 1024;
+  T.api.app.settings().then((st) => {
+    MAX_MB = st.maxUploadMb || 20;
+    MAX_BYTES = MAX_MB * 1024 * 1024;
+    document.querySelectorAll('[data-max-mb]').forEach((el) => { el.textContent = MAX_MB; });
+  });
   const STEPS = ['uploading', 'extracting', 'processing', 'ready'];
   const courseId = new URLSearchParams(window.location.search).get('id');
 
@@ -121,7 +127,7 @@ document.addEventListener('tutorai:ready', async () => {
       return `“${f.name}” isn’t a PDF. Export your slides or notes as PDF, then try again.`;
     }
     if (f.size === 0) return `“${f.name}” is empty (0 bytes). Choose a PDF that has content.`;
-    if (f.size > MAX_BYTES) return `“${f.name}” is ${formatFileSize(f.size / 1024)}. The limit is 20 MB — try compressing it or splitting it in two.`;
+    if (f.size > MAX_BYTES) return `“${f.name}” is ${formatFileSize(f.size / 1024)}. The limit is ${MAX_MB} MB — try compressing it or splitting it in two.`;
     return '';
   }
 

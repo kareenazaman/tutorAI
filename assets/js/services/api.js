@@ -224,6 +224,7 @@
     return fd;
   }
 
+  let appSettingsPromise = null;   // T.api.app.settings() cache
   /* ---- Real PHP services (switched per service in config.realServices) ---- */
   const isReal = (service) => !!(cfg.realServices && cfg.realServices[service]);
   /** Absolute URL of the api/ folder, wherever the project is served from. */
@@ -2769,6 +2770,25 @@
           return { ok: true };
         }
       })
+    },
+
+    app: {
+      /**
+       * GET api/app.php?action=settings — the admin's platform settings that pages may use
+       * (upload limit, file types, default quiz length, AI on/off, registration, maintenance
+       * message). PHP enforces them; pages use them for defaults and early checks. Cached.
+       */
+      settings: () => {
+        if (!appSettingsPromise) {
+          const defaults = { maxUploadMb: 20, allowedFileTypes: ['pdf'], defaultQuizQuestions: 10, aiEnabled: true, registrationOpen: true, maintenanceMessage: '' };
+          appSettingsPromise = isReal('auth')
+            ? php('GET', 'app', 'settings').then(s => ({ ...defaults, ...s })).catch(() => defaults)
+            : Promise.resolve(defaults);
+        }
+        return appSettingsPromise;
+      },
+      /** Forget the cached copy (after the admin saves new settings). */
+      refreshSettings: () => { appSettingsPromise = null; return T.api.app.settings(); }
     },
 
     dev: {

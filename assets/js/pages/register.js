@@ -11,6 +11,12 @@ document.addEventListener('tutorai:ready', () => {
 
   const formEl = document.getElementById('register-form');
   const submit = formEl.querySelector('[type="submit"]');
+  // Admin setting registration_open (register.php refuses new accounts when it is off)
+  T.api.app.settings().then((st) => {
+    if (st.registrationOpen) return;
+    V.formAlert(formEl, { variant: 'warning', title: 'Registration is closed', message: 'New accounts can’t be created right now. Please try again later.' });
+    submit.disabled = true;
+  });
   const view = document.querySelector('[data-register-view]');
   const success = document.querySelector('[data-register-success]');
 

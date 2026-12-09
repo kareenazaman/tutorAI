@@ -81,7 +81,7 @@ function upload(array $user): void
 {
     // A body over post_max_size arrives with empty $_POST and $_FILES
     if (empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
-        json_invalid(['file' => 'The file is larger than 20 MB.'], 'The file is larger than 20 MB.', 413);
+        json_invalid(['file' => 'The file is larger than ' . app_setting('max_upload_mb') . ' MB.'], 'The file is larger than ' . app_setting('max_upload_mb') . ' MB.', 413);
     }
     $c = own_course($user, $_GET['courseId'] ?? '');
     $title = str_in($_POST, 'title');
@@ -108,12 +108,13 @@ function upload(array $user): void
         $errors['file'] = 'Choose a PDF to upload.';
     } elseif (is_array($f['error'])) {
         $errors['file'] = 'Upload one PDF at a time.';
-    } elseif (in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $f['size'] > MAX_UPLOAD_BYTES) {
-        json_invalid(['file' => 'The file is larger than 20 MB.'], 'The file is larger than 20 MB.', 413);
+    } elseif (in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $f['size'] > upload_limit_bytes()) {
+        $mb = app_setting('max_upload_mb');
+        json_invalid(['file' => "The file is larger than $mb MB."], "The file is larger than $mb MB.", 413);
     } elseif ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
         $errors['file'] = 'The upload didn’t finish. Please try again.';
-    } elseif (!preg_match('/\.pdf$/i', $origName)) {
-        $errors['file'] = 'Only PDF files can be uploaded.';
+    } elseif (!in_array(strtolower(pathinfo($origName, PATHINFO_EXTENSION)), public_app_settings()['allowedFileTypes'], true)) {
+        $errors['file'] = 'Only ' . strtoupper(implode(', ', public_app_settings()['allowedFileTypes'])) . ' files can be uploaded.';
     } elseif ($f['size'] <= 0) {
         $errors['file'] = 'This file is empty.';
     } else {
@@ -194,4 +195,11 @@ function set_status(array $user): void
         if ($status === 'failed') log_activity($uid, 'lecture_failed', (int)$l['course_id'], "Processing failed: “{$l['title']}”", pub_id('lec', $l['lecture_id']));
     }
     json_ok(lecture_out(q('SELECT * FROM lectures WHERE lecture_id = ?', [$l['lecture_id']])->fetch()));
+}
+
+/** The admin's max_upload_mb, never above PHP's own upload limits. */
+function upload_limit_bytes(): int
+{
+    $mb = max(1, (int)app_setting('max_upload_mb'));
+    return min($mb * 1024 * 1024, MAX_UPLOAD_BYTES * 2);
 }

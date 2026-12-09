@@ -12,7 +12,7 @@ document.addEventListener('tutorai:ready', async () => {
 
   const T = window.TutorAI;
   const V = T.validation;
-  const { $, escape, formatDate, timeAgo, initials, debounce } = T.utils;
+  const { $, $$, escape, formatDate, timeAgo, initials, debounce } = T.utils;
   const root = document.getElementById('page-content');
   const live = $('[data-live]', root);
   const announce = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 30); };
@@ -189,7 +189,7 @@ document.addEventListener('tutorai:ready', async () => {
     const btn = e.target.closest('[data-set-status]');
     if (btn) return openStatusModal(btn);
     const retry = e.target.closest('[data-retry]');
-    if (retry) ({ stats: loadStats, users: loadUsers, processing: loadProcessing, activity: loadActivity })[retry.dataset.retry]();
+    if (retry) ({ stats: loadStats, users: loadUsers, processing: loadProcessing, activity: loadActivity, settings: loadSettings })[retry.dataset.retry]();
   });
 
   /* ---- Lecture processing ----------------------------------------------------- */
@@ -225,6 +225,68 @@ document.addEventListener('tutorai:ready', async () => {
   /* ---- Recent activity -------------------------------------------------------- */
   const ACTIVITY_ICON = { lecture_uploaded: 'upload', lecture_failed: 'file-x', lecture_deleted: 'trash-2', lecture_viewed: 'book-open-text', chat_message: 'messages-square', notes_generated: 'notebook-pen', quiz_created: 'wand-sparkles', quiz_submitted: 'list-checks', course_created: 'folder-plus', course_updated: 'pencil', course_deleted: 'folder-minus' };
 
+  /* ---- Admin settings (admin_settings table) -------------------------------- */
+  const settingsForm = $('[data-admin-settings]', root);
+  const settingsFields = $('[data-settings-fields]', settingsForm);
+  const settingsSave = $('[data-settings-save]', settingsForm);
+  const SETTING_LABELS = {
+    max_upload_mb: 'Max upload size (MB)', allowed_file_types: 'Allowed file types', default_quiz_questions: 'Default quiz questions',
+    ai_enabled: 'AI features', registration_open: 'Registration', maintenance_message: 'Maintenance message'
+  };
+  function settingInput(s) {
+    const id = `as-${s.key}`;
+    const v = escape(s.value);
+    if (s.key === 'ai_enabled' || s.key === 'registration_open') {
+      return `<div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="${id}" name="${s.key}"${s.value === '1' ? ' checked' : ''}>
+        <label class="form-check-label" for="${id}">${s.key === 'ai_enabled' ? 'On' : 'Open'}</label></div>`;
+    }
+    if (s.key === 'default_quiz_questions') {
+      return `<select class="form-select" id="${id}" name="${s.key}">${['5', '10', '15', '20'].map(n => `<option value="${n}"${n === s.value ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+    }
+    if (s.key === 'max_upload_mb') return `<input class="form-control" type="number" min="1" max="40" step="1" id="${id}" name="${s.key}" value="${v}">`;
+    if (s.key === 'maintenance_message') return `<textarea class="form-control" rows="2" maxlength="300" id="${id}" name="${s.key}" placeholder="Empty = no banner">${v}</textarea>`;
+    return `<input class="form-control" type="text" id="${id}" name="${s.key}" value="${v}">`;
+  }
+  function renderSettings(rows) {
+    settingsFields.innerHTML = `<div class="ad-settings">${rows.map(s => `
+      <div class="tai-field ad-settings__row">
+        <div class="ad-settings__label"><label class="form-label mb-1" for="as-${escape(s.key)}">${escape(SETTING_LABELS[s.key] || s.key)}</label>
+          <p class="tai-small tai-muted mb-0">${escape(s.description)} <span class="tai-mono">${escape(s.key)}</span></p></div>
+        <div class="ad-settings__input">${settingInput(s)}</div>
+      </div>`).join('')}</div>`;
+    settingsSave.disabled = false;
+  }
+  async function loadSettings() {
+    try {
+      renderSettings(await T.api.request('GET', '/admin/settings', { real: { service: 'admin', file: 'admin', action: 'settings' } }));
+    } catch (err) {
+      settingsFields.innerHTML = errorState('Couldn’t load the settings', err, 'settings');
+    }
+  }
+  settingsForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    V.clearFormAlert(settingsForm);
+    $$('.is-invalid', settingsForm).forEach(el => V.clearError(el));
+    const body = {};
+    Array.from(settingsForm.elements).forEach(el => {
+      if (!el.name) return;
+      body[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
+    });
+    T.ui.setButtonLoading(settingsSave, true);
+    try {
+      renderSettings(await T.api.request('PATCH', '/admin/settings', { body, real: { service: 'admin', file: 'admin', action: 'settings-update' } }));
+      T.api.app.refreshSettings();
+      T.ui.toast({ title: 'Settings saved', message: 'The new values apply straight away.', variant: 'success' });
+      announce('Admin settings saved.');
+    } catch (err) {
+      const errors = (err.details && err.details.errors) || {};
+      Object.entries(errors).forEach(([k, msg]) => { const el = settingsForm.elements[k]; if (el) V.showError(el, msg); });
+      V.formAlert(settingsForm, { title: 'Couldn’t save the settings', message: err.message });
+    } finally {
+      T.ui.setButtonLoading(settingsSave, false);
+    }
+  });
+
   async function loadActivity() {
     const box = $('[data-activity]', root);
     try {
@@ -244,6 +306,8 @@ document.addEventListener('tutorai:ready', async () => {
   }
 
   /* ---- Boot --------------------------------------------------------------------- */
-  await Promise.all([loadStats(), loadUsers(), loadProcessing(), loadActivity()]);
+  await Promise.all([loadStats(), loadUsers(), loadProcessing(), loadActivity(), loadSettings()]);
   root.removeAttribute('aria-busy');
+  // Sidebar "Admin settings" → dashboard.html#settings
+  if (window.location.hash === '#settings') document.getElementById('settings').scrollIntoView({ block: 'start', behavior: 'instant' });
 });

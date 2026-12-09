@@ -23,6 +23,7 @@ const PAGE_CHARS = 3500;      // per page sent to the model
 
 require_method('POST');
 $user = require_login();
+require_ai_enabled();   // admin setting ai_enabled
 $uid = (int)$user['user_id'];
 $in = read_json_body();
 

@@ -65,6 +65,7 @@ function start_user_session(int $userId, bool $remember): void
 function register(): void
 {
     require_method('POST');
+    if (app_setting('registration_open') !== '1') json_error('Registration is closed right now. Please try again later.', 403);
     $in = read_json_body();
     $first = str_in($in, 'firstName');
     $last = str_in($in, 'lastName');

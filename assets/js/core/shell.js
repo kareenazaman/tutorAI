@@ -265,6 +265,14 @@
 
     const [user] = await Promise.all([loadUser().catch(() => null), loadNotifications()]);
     T.utils.serviceNotices();
+    // Admin setting maintenance_message: a banner for everyone while it isn't empty
+    T.api.app.settings().then((st) => {
+      const msg = (st.maintenanceMessage || '').trim();
+      const host = document.getElementById('page-content');
+      if (!msg || !host || document.querySelector('[data-maintenance]')) return;
+      host.insertAdjacentHTML('afterbegin', `<div class="alert alert-warning tai-maintenance" role="status" data-maintenance>${T.ui.icon('megaphone')}<div class="alert-body"><p class="mb-0">${T.utils.escape(msg)}</p></div></div>`);
+      T.ui.icons(host.firstElementChild);
+    });
     document.dispatchEvent(new CustomEvent('tutorai:ready', { detail: { role, user } }));
   }
 

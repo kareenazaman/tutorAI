@@ -289,3 +289,35 @@ function delete_upload(?string $storagePath): void
     $base = realpath(UPLOAD_DIR);
     if ($real && $base && strpos($real, $base . DIRECTORY_SEPARATOR) === 0 && is_file($real)) unlink($real);
 }
+
+/* ---- Admin settings (table admin_settings, edited in the admin console) ---- */
+const APP_SETTING_DEFAULTS = [
+    'max_upload_mb' => '20', 'allowed_file_types' => 'pdf', 'default_quiz_questions' => '10',
+    'ai_enabled' => '1', 'registration_open' => '1', 'maintenance_message' => '',
+];
+
+/** One admin setting (string), falling back to the default when the row/table is missing. */
+function app_setting(string $key): string
+{
+    static $cache = null;
+    if ($cache === null) {
+        $cache = APP_SETTING_DEFAULTS;
+        try {
+            foreach (q('SELECT setting_key, setting_value FROM admin_settings')->fetchAll() as $r) $cache[$r['setting_key']] = $r['setting_value'];
+        } catch (PDOException $e) { /* table not created yet: defaults */ }
+    }
+    return $cache[$key] ?? '';
+}
+
+/** The settings the browser may know (no secrets). */
+function public_app_settings(): array
+{
+    return [
+        'maxUploadMb' => (int)app_setting('max_upload_mb'),
+        'allowedFileTypes' => array_values(array_filter(array_map('trim', explode(',', strtolower(app_setting('allowed_file_types')))))),
+        'defaultQuizQuestions' => (int)app_setting('default_quiz_questions'),
+        'aiEnabled' => app_setting('ai_enabled') === '1',
+        'registrationOpen' => app_setting('registration_open') === '1',
+        'maintenanceMessage' => app_setting('maintenance_message'),
+    ];
+}

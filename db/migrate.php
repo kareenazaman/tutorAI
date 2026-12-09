@@ -100,6 +100,7 @@ foreach ($createdByFrom as $table => $backfill) {
 foreach (glob(__DIR__ . '/migrations/*.sql') ?: [] as $file) {
     $table = basename($file, '.sql');
     if ($tableExists($table)) { $say('ok', "table $table"); continue; }
-    db()->exec(file_get_contents($file));
+    // One statement at a time (CREATE TABLE, then its seed INSERT)
+    foreach (array_filter(array_map('trim', preg_split('/;\s*\n/', preg_replace('/^--.*$/m', '', file_get_contents($file))))) as $sql) db()->exec($sql);
     $say('created', "table $table");
 }

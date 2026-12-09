@@ -145,6 +145,9 @@ try {
         }
     }
 
+    // Admin settings rows are created by the admin
+    q('UPDATE admin_settings SET created_by = ? WHERE created_by IS NULL', [$adminId]);
+
     $pdo->commit();
 } catch (Throwable $e) {
     $pdo->rollBack();

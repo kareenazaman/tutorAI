@@ -6,6 +6,8 @@
  *   PATCH admin.php?action=user-status&id=usr_1002   { status, reason }
  *   GET   admin.php?action=lectures
  *   GET   admin.php?action=activity&limit=12
+ *   GET   admin.php?action=settings                  admin_settings rows
+ *   PATCH admin.php?action=settings-update           { key: value, … } (validated per key)
  * Admins see account details and usage COUNTS only — never chats, notes or answers.
  */
 declare(strict_types=1);
@@ -19,6 +21,8 @@ switch (action()) {
     case 'user-status': require_method('PATCH'); set_status($admin); break;
     case 'lectures':    require_method('GET'); lectures(); break;
     case 'activity':    require_method('GET'); activity(); break;
+    case 'settings':    require_method('GET'); json_ok(admin_settings_rows());
+    case 'settings-update': require_method('PATCH'); update_admin_settings($admin);
     default:            json_error('Unknown action.', 404);
 }
 
@@ -168,4 +172,51 @@ function activity(): void
         'student' => ['id' => pub_id('usr', $r['user_id']), 'name' => trim($r['first_name'] . ' ' . $r['last_name'])],
         'course' => $r['code'] ? ['code' => $r['code']] : null,
     ], $rows));
+}
+
+/* ---- Admin settings ---------------------------------------------------------- */
+function admin_settings_rows(): array
+{
+    return array_map(fn($r) => [
+        'id' => (int)$r['setting_id'], 'key' => $r['setting_key'], 'value' => $r['setting_value'], 'description' => $r['description'],
+        'updatedAt' => iso($r['updated_at']), 'createdBy' => pub_id('usr', $r['created_by']),
+    ], q('SELECT * FROM admin_settings ORDER BY setting_id')->fetchAll());
+}
+
+function update_admin_settings(array $admin): void
+{
+    $in = read_json_body();
+    $known = array_column(admin_settings_rows(), 'value', 'key');
+    $save = [];
+    $errors = [];
+    $serverMaxMb = (int)min(40, (int)ini_get('upload_max_filesize') ?: 40, (int)ini_get('post_max_size') ?: 40);
+    foreach ($in as $key => $value) {
+        if (!array_key_exists($key, $known)) { $errors[$key] = 'Unknown setting.'; continue; }
+        $v = trim((string)$value);
+        switch ($key) {
+            case 'max_upload_mb':
+                if (filter_var($v, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $serverMaxMb]]) === false) $errors[$key] = "Use a whole number from 1 to $serverMaxMb (the server's PHP upload limit).";
+                break;
+            case 'allowed_file_types':
+                $types = array_values(array_unique(array_filter(array_map('trim', explode(',', strtolower($v))))));
+                if (!$types || array_diff($types, ['pdf'])) $errors[$key] = 'TutorAI can only read PDF lecture files, so this must be “pdf”.';
+                $v = implode(',', $types);
+                break;
+            case 'default_quiz_questions':
+                if (!in_array($v, ['5', '10', '15', '20'], true)) $errors[$key] = 'Choose 5, 10, 15 or 20.';
+                break;
+            case 'ai_enabled':
+            case 'registration_open':
+                if (!in_array($v, ['0', '1'], true)) $errors[$key] = 'Use 1 (on) or 0 (off).';
+                break;
+            case 'maintenance_message':
+                if (mb_len($v) > 300) $errors[$key] = 'Use 300 characters or fewer.';
+                break;
+        }
+        $save[$key] = $v;
+    }
+    if ($errors) json_invalid($errors, 'Check the highlighted settings.');
+    $stmt = db()->prepare('UPDATE admin_settings SET setting_value = ? WHERE setting_key = ?');
+    foreach ($save as $key => $v) $stmt->execute([$v, $key]);
+    json_ok(admin_settings_rows());
 }

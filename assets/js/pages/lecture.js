@@ -558,6 +558,11 @@ document.addEventListener('tutorai:ready', async () => {
 
   // Quiz form (validation.js keeps it consistent with other forms)
   const quizForm = document.getElementById('quiz-form');
+  // Admin setting default_quiz_questions (this form offers 5 or 10)
+  T.api.app.settings().then((st) => {
+    const c = quizForm.querySelector(`input[name="count"][value="${st.defaultQuizQuestions >= 10 ? 10 : 5}"]`);
+    if (c) c.checked = true;
+  });
   const quizBtn = $('[type="submit"]', quizForm);
   T.validation.bind(quizForm, {
     count: [(v) => (['5', '10'].includes(String(v)) ? null : 'Choose 5 or 10 questions.')],

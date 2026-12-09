@@ -48,6 +48,7 @@
           label: 'Admin',
           items: [
             { id: 'admin-dashboard', label: 'Admin Dashboard', icon: 'gauge', href: 'pages/admin/dashboard.html' },
+            { id: 'admin-settings', label: 'Admin settings', icon: 'sliders-horizontal', href: 'pages/admin/dashboard.html#settings' },
             // An action, not a page: rendered as a button that signs out
             { id: 'sign-out', label: 'Sign out', icon: 'log-out', action: 'sign-out' }
           ]

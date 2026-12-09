@@ -676,3 +676,10 @@ body.tai-focus { background: var(--tai-gray-50); }
 @media (max-width: 767.98px) {
   .page-lecture .lw-result-view { padding: var(--tai-space-4); }
 }
+
+/* Admin settings (admin console) */
+.page-admin .ad-settings { display: grid; gap: var(--tai-space-4); }
+.page-admin .ad-settings__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: var(--tai-space-4); align-items: center; margin: 0; padding-bottom: var(--tai-space-4); border-bottom: 1px solid var(--tai-border); }
+.page-admin .ad-settings__row:last-child { border-bottom: 0; padding-bottom: 0; }
+@media (max-width: 767.98px) { .page-admin .ad-settings__row { grid-template-columns: minmax(0, 1fr); gap: var(--tai-space-2); } }
+.tai-maintenance { margin-bottom: var(--tai-space-4); }

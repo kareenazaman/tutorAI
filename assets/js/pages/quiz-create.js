@@ -291,6 +291,12 @@ document.addEventListener('tutorai:ready', async () => {
     const courseId = (opts && opts.courseId) || params.get('course') || (courses.find(c => c.status !== 'archived') || {}).id || '';
     f.elements.course_id.value = courses.some(c => c.id === courseId) ? courseId : '';
     await loadLectures(f.elements.course_id.value, opts ? opts.lectureIds : params.get('lecture') ? [params.get('lecture')] : null);
+    if (!opts) {
+      // Admin setting default_quiz_questions
+      const st = await T.api.app.settings();
+      const c = f.querySelector(`input[name="count"][value="${st.defaultQuizQuestions}"]`);
+      if (c) c.checked = true;
+    }
     if (opts) {
       f.elements.difficulty.value = opts.difficulty;
       const c = f.querySelector(`input[name="count"][value="${opts.count}"]`); if (c) c.checked = true;
