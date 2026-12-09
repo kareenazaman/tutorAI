@@ -263,7 +263,7 @@ Unanswered questions score 0. `percent = round(score ÷ total × 100)`. The same
 One set of bands is used everywhere (results, hub, course tabs, progress page, AI suggestions): **strong ≥ 80 · okay 65–79 · revise < 65**. (Before stage 5 the revision threshold was 75%; it is now 65% in every view.)
 
 - **Progress (coverage)**: ready lectures that have at least one question in a submitted attempt ÷ ready lectures. A question counts toward the lecture it came from, not the quiz.
-- **Lecture score** for one attempt: the points from that lecture's questions ÷ the number of those questions. **Mastery** is the mean, across attempted ready lectures, of each lecture's **best** score.
+- **Lecture score** for one attempt: the points from that lecture's questions ÷ the number of those questions. **Average score** (API field `mastery`; shown as "Your best result on each quizzed lecture, averaged") is the mean, across attempted ready lectures, of each lecture's **best** score. Not to be confused with **Quiz average** (`averageScore`), the mean of all submitted attempts.
 - **Topic average**: the mean of the per-attempt topic percentages (a topic is the lecture's topic, e.g. "Normalization"). Topics under 65% appear in **Topics to revise**, dashboard recommendations and the AI Tutor's suggestions.
 - **Average score**: the mean `percent` of submitted attempts in the filter, retakes included.
 - **Quiz performance over time**: one point per course per day, the mean percent of that day's attempts.

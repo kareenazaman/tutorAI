@@ -122,23 +122,23 @@ document.addEventListener('tutorai:ready', async () => {
 
   function drawCourses(rows) {
     const withData = rows.filter(r => r.attempts > 0 || r.progress > 0);
-    if (!withData.length) return emptyChart('courses', 'Quiz results in this range will show each course’s progress and mastery.');
-    charts.push(new Chart(canvas('courses', 'Bar chart comparing mastery and progress per course'), {
+    if (!withData.length) return emptyChart('courses', 'Quiz results in this range will show each course’s progress and average score.');
+    charts.push(new Chart(canvas('courses', 'Bar chart comparing average score and progress per course'), {
       type: 'bar',
       data: {
         labels: withData.map(r => r.code),
         datasets: [
-          { label: 'Mastery', data: withData.map(r => r.mastery ?? 0), backgroundColor: withData.map(r => (PASTEL[r.color] || PASTEL.lavender)[1]), borderColor: C.ink, borderWidth: 1.5, borderRadius: 8 },
+          { label: 'Average score', data: withData.map(r => r.mastery ?? 0), backgroundColor: withData.map(r => (PASTEL[r.color] || PASTEL.lavender)[1]), borderColor: C.ink, borderWidth: 1.5, borderRadius: 8 },
           { label: 'Progress', data: withData.map(r => r.progress), backgroundColor: C.ink, borderRadius: 8 }
         ]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
         scales: { y: { min: 0, max: 100, ticks: { callback: v => `${v}%` } }, x: { grid: { display: false } } },
-        plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.dataset.label === 'Mastery' && withData[ctx.dataIndex].mastery == null ? '—' : `${ctx.raw}%`}` } } }
+        plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.dataset.label === 'Average score' && withData[ctx.dataIndex].mastery == null ? '—' : `${ctx.raw}%`}` } } }
       }
     }));
-    table('courses', 'Course progress and mastery', ['Course', 'Progress', 'Mastery', 'Attempts'], withData.map(r => [r.code, `${r.progress}%`, r.mastery == null ? '—' : `${r.mastery}%`, String(r.attempts)]));
+    table('courses', 'Course progress and average score', ['Course', 'Progress', 'Average score', 'Attempts'], withData.map(r => [r.code, `${r.progress}%`, r.mastery == null ? '—' : `${r.mastery}%`, String(r.attempts)]));
   }
 
   function drawTopics(topics) {
@@ -252,14 +252,14 @@ document.addEventListener('tutorai:ready', async () => {
     const rangeLabel = RANGES[state.range].toLowerCase();
     body.innerHTML = `
       <div class="tai-bento mb-4">
-        ${tile('peach', 'percent', 'Overall average', summary.averageScore, '%', summary.averageScore == null ? `No quizzes ${rangeLabel}` : `Across ${summary.quizzesCompleted} attempt${summary.quizzesCompleted === 1 ? '' : 's'}`)}
+        ${tile('peach', 'percent', 'Quiz average', summary.averageScore, '%', summary.averageScore == null ? `No quizzes ${rangeLabel}` : `Across ${summary.quizzesCompleted} attempt${summary.quizzesCompleted === 1 ? '' : 's'}`)}
         ${tile('sage', 'list-checks', 'Quizzes completed', summary.quizzesCompleted, '', `${RANGES[state.range]}${summary.inProgress ? ` · ${summary.inProgress} in progress` : ''}`)}
         ${tile('powder', 'book-open', 'Courses studied', summary.coursesStudied, '', 'With quizzes or study activity')}
         ${tile(summary.topicsToRevise ? 'pink' : 'lavender', 'target', 'Topics to revise', summary.topicsToRevise, '', 'Topics averaging under 65%')}
       </div>
       <div class="row g-4 mb-4">
         ${chartCard('perf', 'Quiz performance over time', 'Score per quiz day, one line per course')}
-        ${chartCard('courses', 'Course performance', 'Mastery vs progress (lectures covered)')}
+        ${chartCard('courses', 'Course performance', 'Average score (your best result on each quizzed lecture, averaged) vs progress (lectures covered)')}
         ${chartCard('topics', 'Topic strengths and weaknesses', 'Average per topic · strong ≥ 80 · okay 65–79 · revise < 65')}
         ${chartCard('activity', 'Study activity', 'Quizzes, lectures read, AI Tutor and uploads per day')}
       </div>

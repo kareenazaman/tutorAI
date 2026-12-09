@@ -39,7 +39,7 @@ document.addEventListener('tutorai:ready', async () => {
     return `
       <div class="tai-bento mb-4">
         ${tile('sage', 'list-checks', 'Quizzes completed', summary.quizzesCompleted, '', summary.quizzesCompleted ? 'Submitted attempts, all time' : 'Take your first quiz')}
-        ${tile('peach', 'percent', 'Average score', summary.averageScore, '%', summary.averageScore == null ? 'No results yet' : 'Across all attempts')}
+        ${tile('peach', 'percent', 'Quiz average', summary.averageScore, '%', summary.averageScore == null ? 'No results yet' : 'Across all attempts')}
         ${tile('butter', 'hourglass', 'In progress', summary.inProgress, '', summary.inProgress ? 'Pick up where you left off' : 'Nothing half-finished')}
         <section class="tai-tile tai-tile--dark span-3 qz-weak" aria-labelledby="weak-title">
           <span class="tai-tile__label">${T.ui.icon('target')}Practise weak topics</span>
@@ -118,7 +118,7 @@ document.addEventListener('tutorai:ready', async () => {
   function listHtml() {
     if (!quizzes.length) {
       return T.ui.emptyState(courses.length
-        ? { icon: 'list-checks', title: 'No quizzes yet', text: 'Create a quiz from your lecture PDFs — or ask the AI Tutor to “quiz me on…”. Your results feed your progress and mastery.', actions: [{ label: 'Create quiz', icon: 'plus', href: url('pages/student/quiz-create.html') }] }
+        ? { icon: 'list-checks', title: 'No quizzes yet', text: 'Create a quiz from your lecture PDFs — or ask the AI Tutor to “quiz me on…”. Your results feed your progress and average score.', actions: [{ label: 'Create quiz', icon: 'plus', href: url('pages/student/quiz-create.html') }] }
         : { icon: 'book-open', title: 'Add a course first', text: 'Quizzes are made from a course’s lectures.', actions: [{ label: 'Go to My Courses', icon: 'arrow-right', href: url('pages/student/courses.html?new=1') }] });
     }
     const list = filtered();
@@ -132,7 +132,7 @@ document.addEventListener('tutorai:ready', async () => {
   function render() {
     root.innerHTML = `
       ${T.ui.pageHeader({
-        eyebrow: 'Practice', title: 'Quizzes', subtitle: 'Practise from your own lectures. Every result updates your progress, mastery and the AI Tutor’s suggestions.',
+        eyebrow: 'Practice', title: 'Quizzes', subtitle: 'Practise from your own lectures. Every result updates your progress, average score and the AI Tutor’s suggestions.',
         actions: `<a class="btn btn-primary" href="${escape(url('pages/student/quiz-create.html'))}">${T.ui.icon('plus')}<span>Create quiz</span></a>`
       })}
       ${stats()}
@@ -170,7 +170,7 @@ document.addEventListener('tutorai:ready', async () => {
     if (!q) return;
     const ok = await T.ui.confirm({
       title: `Delete “${q.title}”?`,
-      message: `${q.attemptCount ? `Its ${q.attemptCount} attempt${q.attemptCount === 1 ? '' : 's'} will be deleted too, and your progress and mastery recalculated. ` : ''}This can’t be undone.`,
+      message: `${q.attemptCount ? `Its ${q.attemptCount} attempt${q.attemptCount === 1 ? '' : 's'} will be deleted too, and your progress and average score recalculated. ` : ''}This can’t be undone.`,
       confirmLabel: 'Delete quiz', danger: true
     });
     if (!ok) return;

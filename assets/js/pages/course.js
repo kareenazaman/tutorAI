@@ -75,13 +75,13 @@ document.addEventListener('tutorai:ready', async () => {
             </div>
             <div class="course-head__metric">
               <div class="d-flex justify-content-between align-items-baseline mb-2">
-                <span class="tai-meta">Mastery</span>
+                <span class="tai-meta">Average score</span>
                 <span class="course-head__pct"${c.mastery === null ? '>—' : ` data-count-to="${c.mastery}" data-count-suffix="%">0%`}</span>
               </div>
-              <div class="progress" role="progressbar" aria-label="Mastery: average best quiz score" aria-valuenow="${c.mastery || 0}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress" role="progressbar" aria-label="Average score: your best result on each quizzed lecture, averaged" aria-valuenow="${c.mastery || 0}" aria-valuemin="0" aria-valuemax="100">
                 <div class="progress-bar is-${UI.scoreTone(c.mastery) === 'outline' ? 'lavender' : UI.scoreTone(c.mastery)}" data-meter="${c.mastery || 0}"></div>
               </div>
-              <span class="tai-small tai-muted d-block mt-2">${c.mastery === null ? 'No quizzes attempted yet' : 'Average best score'}</span>
+              <span class="tai-small tai-muted d-block mt-2">${c.mastery === null ? 'No quizzes attempted yet' : 'Your best result on each quizzed lecture, averaged'}</span>
             </div>
           </div>
           <div class="course-head__actions">
@@ -162,7 +162,7 @@ document.addEventListener('tutorai:ready', async () => {
       <div class="tai-bento mb-4">
         <div class="tai-tile tai-tile--powder span-3"><span class="tai-tile__label">${T.ui.icon('file-text')}Lectures</span><div class="tai-tile__value" data-count-to="${c.lectureCount}">0</div><p class="tai-tile__meta">${c.readyLectureCount} ready</p></div>
         <div class="tai-tile tai-tile--sage span-3"><span class="tai-tile__label">${T.ui.icon('list-checks')}Quizzes done</span><div class="tai-tile__value" data-count-to="${c.completedQuizCount}">0</div><p class="tai-tile__meta">of ${c.quizCount}</p></div>
-        <div class="tai-tile tai-tile--peach span-3"><span class="tai-tile__label">${T.ui.icon('percent')}Average score</span><div class="tai-tile__value"${c.averageScore === null ? '>—' : ` data-count-to="${c.averageScore}" data-count-suffix="%">0%`}</div><p class="tai-tile__meta">${c.averageScore === null ? 'No quizzes yet' : 'Across completed quizzes'}</p></div>
+        <div class="tai-tile tai-tile--peach span-3"><span class="tai-tile__label">${T.ui.icon('percent')}Quiz average</span><div class="tai-tile__value"${c.averageScore === null ? '>—' : ` data-count-to="${c.averageScore}" data-count-suffix="%">0%`}</div><p class="tai-tile__meta">${c.averageScore === null ? 'No quizzes yet' : 'Across completed quizzes'}</p></div>
         <a class="tai-tile tai-tile--butter tai-tile--interactive span-3" href="${escape(UI.courseUrl(c.id, 'progress'))}" data-tab="progress"><span class="tai-tile__label">${T.ui.icon('target')}Topics to revise</span><div class="tai-tile__value" data-count-to="${weakCount}">0</div><p class="tai-tile__meta">${weakCount ? 'Averaging under 65%' : 'None under 65%'}</p></a>
       </div>
       <div class="row g-4">
@@ -277,7 +277,7 @@ document.addEventListener('tutorai:ready', async () => {
     if (!quizzes.length) {
       return `<div class="tai-card">${T.ui.emptyState({
         icon: 'list-checks', title: 'No quizzes yet',
-        text: lectures.some(l => l.status === 'ready') ? `Create a quiz from ${course.code}’s lectures — your results feed this course’s progress and mastery.` : 'Upload a lecture first — quizzes are generated from it.',
+        text: lectures.some(l => l.status === 'ready') ? `Create a quiz from ${course.code}’s lectures — your results feed this course’s progress and average score.` : 'Upload a lecture first — quizzes are generated from it.',
         actions: [lectures.some(l => l.status === 'ready')
           ? { label: 'Create quiz', icon: 'plus', href: url(`pages/student/quiz-create.html?course=${encodeURIComponent(course.id)}`) }
           : { label: 'Upload lecture', icon: 'upload', href: UI.uploadUrl(course.id) }]
@@ -307,7 +307,7 @@ document.addEventListener('tutorai:ready', async () => {
     return topics.map(t => ({ topic: t.topic, score: t.average, attempts: t.attempts, band: t.band })).sort((a, b) => b.score - a.score);
   }
 
-  /** Coverage + mastery tiles and the per-lecture table they're calculated from. */
+  /** Progress + average score tiles and the per-lecture table they're calculated from. */
   function progressSummary() {
     const c = course;
     const ready = lectures.filter(l => l.status === 'ready')
@@ -321,9 +321,9 @@ document.addEventListener('tutorai:ready', async () => {
           <span class="tai-tile__deco">${T.ui.icon('layers')}</span>
         </div>
         <div class="tai-tile tai-tile--${c.mastery === null ? 'white' : { sage: 'sage', butter: 'butter', pink: 'pink' }[UI.scoreTone(c.mastery)]} span-6">
-          <span class="tai-tile__label">${T.ui.icon('target')}Mastery</span>
+          <span class="tai-tile__label">${T.ui.icon('target')}Average score</span>
           <div class="tai-tile__value"${c.mastery === null ? '>—' : ` data-count-to="${c.mastery}" data-count-suffix="%">0%`}</div>
-          <p class="tai-tile__meta">${c.mastery === null ? 'Take a quiz on a lecture to see your mastery.' : `Average of your best score on each of the ${c.attemptedLectureCount} attempted lecture${c.attemptedLectureCount === 1 ? '' : 's'} (each question counts for its own lecture).`}</p>
+          <p class="tai-tile__meta">${c.mastery === null ? 'Take a quiz on a lecture to see your average score.' : `Your best result on each quizzed lecture, averaged — ${c.attemptedLectureCount} quizzed lecture${c.attemptedLectureCount === 1 ? '' : 's'} (each question counts for its own lecture).`}</p>
           <span class="tai-tile__deco">${T.ui.icon('target')}</span>
         </div>
       </div>

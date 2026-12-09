@@ -335,7 +335,7 @@
   function planAnswer(ctx) {
     const { learner, top, course } = ctx;
     const steps = [];
-    const items = [{ type: 'progress', label: `Progress ${pct(learner.progress)} · mastery ${learner.mastery == null ? '—' : pct(learner.mastery)}`, link: rootLink.progress(learner.courseId), ref: { courseId: learner.courseId } }];
+    const items = [{ type: 'progress', label: `Progress ${pct(learner.progress)} · average score ${learner.mastery == null ? '—' : pct(learner.mastery)}`, link: rootLink.progress(learner.courseId), ref: { courseId: learner.courseId } }];
     const lectureOf = (id) => learner.lectures.find(l => l.id === id);
     learner.weakTopics.slice(0, 2).forEach((w, i) => {
       const lec = lectureOf(w.lectureId);
@@ -352,7 +352,7 @@
       steps.push(`**Finish “${q.title}”** — it’s waiting in Quizzes ([open it](${rel(rootLink.quiz(learner.courseId, q.id))})).`);
       items.push({ type: 'quiz', label: `Quiz waiting: ${q.title}`, link: rootLink.quiz(learner.courseId, q.id), ref: { quizId: q.id } });
     });
-    const head = `**Progress ${pct(learner.progress)}** (${learner.attemptedLectureCount} of ${learner.readyLectureCount} lectures quizzed) · **Mastery ${learner.mastery == null ? '—' : pct(learner.mastery)}**`;
+    const head = `**Progress ${pct(learner.progress)}** (${learner.attemptedLectureCount} of ${learner.readyLectureCount} lectures quizzed) · **Average score ${learner.mastery == null ? '—' : pct(learner.mastery)}**`;
     const content = [
       `### Your study plan for ${course.code}`,
       `Based on your quiz results and the lectures in ${course.code}:`,

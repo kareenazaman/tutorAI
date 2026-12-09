@@ -69,11 +69,11 @@ document.addEventListener('tutorai:ready', async () => {
     return `
       <button type="button" class="tutor-card${c.status === 'archived' ? ' is-archived' : ''}" style="${UI.coverStyle(c.color)}"
               data-course="${escape(c.id)}" aria-pressed="${on}" tabindex="${on ? 0 : -1}" aria-controls="tutor-stage"
-              aria-label="${escape(`${c.code}: ${c.title}. ${c.mastery == null ? 'No mastery yet' : `Mastery ${c.mastery}%`}. ${s.conversationCount} chat${s.conversationCount === 1 ? '' : 's'}${c.status === 'archived' ? '. Archived' : ''}`)}">
+              aria-label="${escape(`${c.code}: ${c.title}. ${c.mastery == null ? 'No average score yet' : `Average score ${c.mastery}%`}. ${s.conversationCount} chat${s.conversationCount === 1 ? '' : 's'}${c.status === 'archived' ? '. Archived' : ''}`)}">
         <span class="tutor-card__code">${T.ui.icon(UI.courseIcon(c))}${escape(c.code)}</span>
         <span class="tutor-card__title">${escape(c.title)}</span>
         <span class="tutor-card__meta" aria-hidden="true">
-          <span class="tutor-card__chip">${c.mastery == null ? 'Mastery —' : `Mastery ${c.mastery}%`}</span>
+          <span class="tutor-card__chip">${c.mastery == null ? 'Average score —' : `Average score ${c.mastery}%`}</span>
           <span class="tutor-card__chip">${T.ui.icon('messages-square')}${s.conversationCount}</span>
         </span>
       </button>`;
@@ -110,7 +110,7 @@ document.addEventListener('tutorai:ready', async () => {
     });
   }
 
-  /** Refresh mastery / chat counts on the cards (after a chat is created or deleted). */
+  /** Refresh average score / chat counts on the cards (after a chat is created or deleted). */
   async function refreshCards() {
     try {
       spaces = await T.api.tutor.spaces();

@@ -385,7 +385,7 @@
             <p class="tai-eyebrow mb-2">Progress · ${lectures.length} lecture${lectures.length === 1 ? '' : 's'}${readyCount !== lectures.length ? `, ${readyCount} ready` : ''}</p>
             <div class="d-grid gap-3">
               ${bar('Progress', ctx.progress)}
-              ${bar('Mastery', ctx.mastery, ctx.mastery == null ? null : UI.scoreTone(ctx.mastery) === 'outline' ? null : UI.scoreTone(ctx.mastery))}
+              ${bar('Average score', ctx.mastery, ctx.mastery == null ? null : UI.scoreTone(ctx.mastery) === 'outline' ? null : UI.scoreTone(ctx.mastery))}
             </div>
             <p class="tai-small tai-muted mb-0 mt-2">${ctx.attemptedLectureCount} of ${ctx.readyLectureCount} ready lectures quizzed</p>
           </section>
@@ -417,7 +417,7 @@
         T.ui.icons($('[data-context]'));
       } else {
         $('[data-strip]').innerHTML = `
-          <div class="tai-chat__strip-stats"><span>Progress <strong>${ctx.progress}%</strong></span><span>Mastery <strong>${ctx.mastery == null ? '—' : `${ctx.mastery}%`}</strong></span></div>
+          <div class="tai-chat__strip-stats"><span>Progress <strong>${ctx.progress}%</strong></span><span>Average score <strong>${ctx.mastery == null ? '—' : `${ctx.mastery}%`}</strong></span></div>
           ${ctx.weakTopics.length ? `<div class="tai-chat__weaks"><span class="tai-small tai-muted">Weak:</span>${weakChips(3)}</div>` : ''}
           ${suggestionButton()}`;
         T.ui.icons($('[data-strip]'));

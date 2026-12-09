@@ -84,7 +84,7 @@ document.addEventListener('tutorai:ready', async () => {
           <div class="tai-meter flex-grow-1" role="presentation"><span data-meter="${course.progress}"></span></div>
           <span class="fw-semibold text-white">${course.progress}%</span>
         </div>
-        <p class="tai-tile__meta mt-2 mb-0">${escape(UI.coverageText(course))}${course.mastery === null ? '' : ` · mastery ${course.mastery}%`}</p>
+        <p class="tai-tile__meta mt-2 mb-0">${escape(UI.coverageText(course))}${course.mastery === null ? '' : ` · average score ${course.mastery}%`}</p>
         <span class="tai-tile__deco">${T.ui.icon(UI.courseIcon(course))}</span>
       </a>`;
   }
@@ -168,7 +168,7 @@ document.addEventListener('tutorai:ready', async () => {
         ${statTile({ label: 'Courses', icon: 'book-open', value: st.courses, tone: 'powder', href: url('pages/student/courses.html?status=active'), meta: st.archivedCourses ? `Active · ${st.archivedCourses} archived` : 'Active this term' })}
         ${statTile({ label: 'Lectures uploaded', icon: 'file-text', value: st.lectures, tone: 'butter', href: s.continueCourse ? UI.courseUrl(s.continueCourse.id, 'lectures') : url('pages/student/courses.html'), meta: `${st.readyLectures} ready for the AI Tutor` })}
         ${statTile({ label: 'Quizzes completed', icon: 'list-checks', value: st.quizzesCompleted, tone: 'sage', href: url('pages/student/quizzes.html'), meta: st.quizzesWaiting ? `${st.quizzesWaiting} waiting to start` : 'None waiting' })}
-        ${statTile({ label: 'Average score', icon: 'target', value: st.averageScore, suffix: '%', tone: 'peach', href: url('pages/student/progress.html'), meta: st.averageScore === null ? 'No quizzes yet' : 'Across all quizzes' })}
+        ${statTile({ label: 'Quiz average', icon: 'target', value: st.averageScore, suffix: '%', tone: 'peach', href: url('pages/student/progress.html'), meta: st.averageScore === null ? 'No quizzes yet' : 'Across all quizzes' })}
       </div>
 
       <section class="tai-section" aria-labelledby="dash-courses-title">

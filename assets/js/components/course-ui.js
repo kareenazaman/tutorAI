@@ -89,11 +89,11 @@
         : `<span class="tai-badge tai-badge--${scoreTone(score)}">${Math.round(score)}%</span>`;
     },
 
-    /** "Mastery 77%" badge, toned by score; muted when nothing has been attempted. */
-    masteryBadge(mastery, { label = 'Mastery' } = {}) {
+    /** "Average score 77%" badge (API field: mastery), toned by score; muted when nothing has been attempted. */
+    masteryBadge(mastery, { label = 'Average score' } = {}) {
       return mastery == null
         ? `<span class="tai-badge tai-badge--outline" title="No quizzes attempted yet">${escape(label)} —</span>`
-        : `<span class="tai-badge tai-badge--${scoreTone(mastery)}" title="Average best quiz score across attempted lectures">${escape(label)} ${Math.round(mastery)}%</span>`;
+        : `<span class="tai-badge tai-badge--${scoreTone(mastery)}" title="Your best result on each quizzed lecture, averaged">${escape(label)} ${Math.round(mastery)}%</span>`;
     },
 
     /** "3 of 4 lectures quizzed" — what the progress (coverage) number means. */

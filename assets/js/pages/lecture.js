@@ -142,7 +142,7 @@ document.addEventListener('tutorai:ready', async () => {
       <section class="tai-card lw-tool" aria-labelledby="tool-quiz-title">
         <div class="lw-tool__head">
           <span class="tai-icon-tile tai-icon-tile--sage">${T.ui.icon('list-checks')}</span>
-          <div><h3 class="tai-card__title" id="tool-quiz-title">Practice quiz</h3><p class="tai-card__subtitle">Preview it, then take it — results count towards your mastery</p></div>
+          <div><h3 class="tai-card__title" id="tool-quiz-title">Practice quiz</h3><p class="tai-card__subtitle">Preview it, then take it — results count towards your average score</p></div>
         </div>
         <form class="lw-quiz-form" id="quiz-form" action="/lectures/${escape(lecture.id)}/quiz" method="post" novalidate>
           <div data-form-status></div>
