@@ -344,7 +344,8 @@
 }
 
 /* AI Tutor (pages/student/ai-tutor.html) — card row + the selected course's space (.tai-chat in components.css) */
-.page-tutor .tai-sidebar__footer { display: none; }                       /* no "Ask AI Tutor" promo on the AI Tutor page */
+.page-tutor .tai-sidebar__footer,
+.page-course[data-course-tab="ai-tutor"] .tai-sidebar__footer { display: none; } /* no "Ask AI Tutor" promo on the AI Tutor page or a course's AI Tutor tab */
 .page-tutor .tai-content, .page-lecture .tai-content { max-width: none; } /* use the full content width */
 .page-tutor .tai-content {
   display: flex; flex-direction: column;

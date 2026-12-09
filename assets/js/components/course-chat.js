@@ -719,17 +719,20 @@
       form = $('.tai-chat__composer');
       sendBtn = $('[data-send]');
       stopBtn = $('[data-chat="stop"]');
-      V.bind(form, {
-        message: [V.required('Type a question first.'), V.maxLength(MAX, `Keep questions under ${MAX} characters.`)]
-      }, {
-        onSubmit: async (values) => {
-          const text = values.message.trim();
-          input.value = '';
-          autoGrow();
-          await send(text);
-        }
+      // Composer check runs ONLY on submit (not on blur): an empty composer after a send is normal.
+      // The message clears as soon as the student types, and after a successful send.
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        V.clearFormAlert(form);
+        const text = input.value.trim();
+        if (!text) { V.showError(input, 'Type a question first.'); input.focus(); return; }
+        if (text.length > MAX) { V.showError(input, `Keep questions under ${MAX} characters.`); input.focus(); return; }
+        V.clearError(input);
+        input.value = '';
+        autoGrow();
+        await send(text);
       });
-      input.addEventListener('input', autoGrow);
+      input.addEventListener('input', () => { autoGrow(); if (input.value.trim()) V.clearError(input); });
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
           e.preventDefault();

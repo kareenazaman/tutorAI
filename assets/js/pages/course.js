@@ -430,6 +430,7 @@ document.addEventListener('tutorai:ready', async () => {
     if (chart) { chart.destroy(); chart = null; }
     if (chatInstance) { chatInstance.destroy(); chatInstance = null; }
     const panel = $('[data-tab-panel]', root);
+    document.body.dataset.courseTab = tab;   // CSS hook (data-course-tab): no "Ask AI Tutor" card on the AI Tutor tab. Not data-tab: tab links use [data-tab]
     panel.innerHTML = RENDERERS[tab]();
     T.ui.enhance(panel);
     if (tab === 'ai-tutor') mountChat(panel);
