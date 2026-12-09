@@ -314,24 +314,10 @@
 .page-lecture .lw-result h2, .page-lecture .lw-result h3 { font-size: 1rem; }
 .page-lecture .lw-result__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tai-space-2); margin-top: var(--tai-space-3); padding-top: var(--tai-space-3); border-top: 1px solid var(--tai-border); }
 .page-lecture .lw-result__actions { display: flex; flex-wrap: wrap; gap: var(--tai-space-2); margin-top: var(--tai-space-2); }
-/* Centre views: Document | Summary | Study notes */
-.page-lecture .lw-tabs {
-  display: flex; gap: 4px; min-width: 0; height: 44px; padding: 4px; flex-shrink: 0;
-  background: var(--tai-gray-50); border-radius: 999px; width: max-content; max-width: 100%;
-  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  scroll-margin-top: calc(var(--tai-topbar-h, 64px) + 12px);
-}
-.page-lecture .lw-tabs::-webkit-scrollbar { display: none; }
-.page-lecture .lw-tab {
-  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 36px; padding: 0 14px;
-  border: 0; border-radius: 999px; background: transparent; color: var(--tai-text-muted);
-  font-size: var(--tai-fs-sm); font-weight: var(--tai-fw-semibold); white-space: nowrap;
-  transition: background var(--tai-dur-fast) var(--tai-ease), color var(--tai-dur-fast) var(--tai-ease);
-}
-.page-lecture .lw-tab .lucide { width: 16px; height: 16px; }
-.page-lecture .lw-tab:hover { color: var(--tai-black); }
-.page-lecture .lw-tab.is-active { background: var(--tai-white); color: var(--tai-black); box-shadow: var(--tai-shadow-sm); }
-.page-lecture .lw-tab:focus-visible { box-shadow: var(--tai-focus-ring); outline: none; }
+/* Centre views: Document | Summary | Study notes — the app's segmented control (.tai-segmented) */
+.page-lecture .lw-tabs { align-self: flex-start; flex-shrink: 0; overscroll-behavior-x: contain; scroll-margin-top: calc(var(--tai-topbar-h, 64px) + 12px); }
+.page-lecture .lw-tabs .tai-segmented__item .lucide { width: 16px; height: 16px; flex-shrink: 0; }
+.page-lecture .lw-tabs .tai-segmented__item:focus-visible { outline: none; box-shadow: var(--tai-focus-ring); }
 .page-lecture .lw-view { display: flex; flex-direction: column; gap: var(--tai-space-4); min-width: 0; }
 .page-lecture .lw-view[hidden] { display: none; }
 .page-lecture .lw-result-view { padding: var(--tai-space-6); gap: var(--tai-space-5); }

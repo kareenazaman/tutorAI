@@ -214,6 +214,9 @@
           group.dispatchEvent(new CustomEvent('tai:segment', { bubbles: true, detail: { value: btn.dataset.value || btn.textContent.trim() } }));
         });
         window.addEventListener('resize', move);
+        // Pages can switch the active item (or show / hide items) without a click — follow that too
+        new MutationObserver(() => requestAnimationFrame(move))
+          .observe(group, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
         move();
         // Fonts can shift widths after load
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(move);

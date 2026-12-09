@@ -211,9 +211,9 @@ document.addEventListener('tutorai:ready', async () => {
           </div>
         </header>
 
-        <div class="lw-tabs" role="tablist" aria-label="Lecture views" data-tabs>
-          <button type="button" class="lw-tab is-active" role="tab" id="lw-tab-document" aria-selected="true" aria-controls="lw-view-document" data-action="view" data-view="document">${T.ui.icon('file-text')}<span>Document</span></button>
-          ${['summary', 'notes'].map(kind => `<button type="button" class="lw-tab" role="tab" id="lw-tab-${kind}" aria-selected="false" aria-controls="lw-view-${kind}" tabindex="-1" data-action="view" data-view="${kind}" hidden>${T.ui.icon(TOOLS[kind].icon)}<span>${TOOLS[kind].name}</span></button>`).join('')}
+        <div class="tai-segmented lw-tabs" data-segmented role="tablist" aria-label="Lecture views" data-tabs>
+          <button type="button" class="tai-segmented__item active" role="tab" id="lw-tab-document" aria-selected="true" aria-controls="lw-view-document" data-action="view" data-view="document">${T.ui.icon('file-text')}<span>Document</span></button>
+          ${['summary', 'notes'].map(kind => `<button type="button" class="tai-segmented__item" role="tab" id="lw-tab-${kind}" aria-selected="false" aria-controls="lw-view-${kind}" tabindex="-1" data-action="view" data-view="${kind}" hidden>${T.ui.icon(TOOLS[kind].icon)}<span>${TOOLS[kind].name}</span></button>`).join('')}
         </div>
 
         <div class="lw-view" id="lw-view-document" role="tabpanel" aria-labelledby="lw-tab-document" data-view-panel="document">
@@ -343,6 +343,9 @@ document.addEventListener('tutorai:ready', async () => {
   const reduced = () => T.utils.reducedMotion();
   const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
+  /** The view has its own title, so a heading on the first line of the Markdown isn't shown again (Copy/Download keep it). */
+  const withoutLeadingTitle = (md) => String(md || '').replace(/^\s*#{1,6}[ \t]+[^\n]*\n+/, '');
+
   /** Saved result → full-width view with Markdown, Copy, Download .md, Regenerate. */
   function renderResult(kind) {
     const r = results[kind];
@@ -357,7 +360,7 @@ document.addEventListener('tutorai:ready', async () => {
           <p class="tai-card__subtitle mb-0">${escape(label)} · ${demo ? '<span class="tai-badge tai-badge--outline tai-badge--sm me-1">Demo response</span>' : ''}${kind === 'summary' ? 'Generated' : 'Created'} ${escape(timeAgo(r.createdAt).toLowerCase())}</p>
         </div>
       </header>
-      <div class="tai-prose lw-result">${MD.renderMarkdown(r.content)}</div>
+      <div class="tai-prose lw-result">${MD.renderMarkdown(withoutLeadingTitle(r.content))}</div>
       <div class="lw-result__actions">
         <button type="button" class="btn btn-secondary btn-sm" data-action="copy-result" data-kind="${kind}">${T.ui.icon('copy')}<span>Copy</span></button>
         <button type="button" class="btn btn-secondary btn-sm" data-action="download-result" data-kind="${kind}">${T.ui.icon('download')}<span>Download .md</span></button>
@@ -394,7 +397,7 @@ document.addEventListener('tutorai:ready', async () => {
     view = next;
     ['document', 'summary', 'notes'].forEach(v => {
       const tab = tabFor(v); const panel = panelFor(v); const on = v === next;
-      tab.classList.toggle('is-active', on);
+      tab.classList.toggle('active', on);   // the segmented control's sliding indicator follows .active
       tab.setAttribute('aria-selected', String(on));
       tab.tabIndex = on ? 0 : -1;
       panel.hidden = !on;
