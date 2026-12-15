@@ -1,3 +1,6 @@
+-- NOTE: This is an older copy of the schema (18 tables), kept for history.
+-- It is superseded by db/tutorai_schema.sql, which is the schema the app uses.
+
 -- =============================================================================
 -- TutorAI — draft MySQL schema (MySQL 8.0+, InnoDB, utf8mb4)
 -- -----------------------------------------------------------------------------

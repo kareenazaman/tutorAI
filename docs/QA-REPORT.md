@@ -1,3 +1,5 @@
+> **Historical document, written when the backend was planned in FastAPI. The final backend is PHP + MySQL; see README.md and docs/API.md.**
+
 # TutorAI v1.0.0 — QA report (Stage 6)
 
 Review date: 16 Nov 2026 · Build: static frontend on the mock backend (`config.useMockData = true`) · Browser: Chrome (desktop), served by `dev-server.py`.

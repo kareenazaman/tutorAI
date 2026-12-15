@@ -1,3 +1,5 @@
+> **Historical document, written when the backend was planned in FastAPI. The final backend is PHP + MySQL; see README.md and docs/API.md.**
+
 # TutorAI — Developer guide (v1.0.0)
 
 **Learn. Practise. Improve.** An AI-powered study app for university and college students. Students add their courses, upload lecture PDFs, ask an AI Tutor that answers only from their own lecture notes, generate practice quizzes, and track progress and mastery.
